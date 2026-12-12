@@ -1,0 +1,19 @@
+{
+  "venvPath": "backend",
+  "venv": ".venv",
+  "pythonVersion": "3.12",
+  "extraPaths": [
+    "backend"
+  ],
+  "include": [
+    "backend/app",
+    "backend/tests",
+    "backend/alembic"
+  ],
+  "exclude": [
+    "**/__pycache__",
+    "**/.venv",
+    "**/.pytest_cache",
+    "**/node_modules"
+  ]
+}
