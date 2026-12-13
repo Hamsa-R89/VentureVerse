@@ -1,19 +1,100 @@
 @import "tailwindcss";
 @import "@xyflow/react/dist/style.css";
 
+:root {
+  --vv-bg-deep: #0b1020;
+  --vv-bg-secondary: #111a2e;
+  --vv-bg-elevated: #18243a;
+  --vv-accent-primary: #8b7cff;
+  --vv-accent-secondary: #37d6c0;
+  --vv-accent-ai: #a78bfa;
+  --vv-positive: #39d9a5;
+  --vv-warning: #f6b94b;
+  --vv-critical: #ff647c;
+  --vv-text-primary: #f5f7ff;
+  --vv-text-secondary: #9ba9c2;
+}
+
 @layer base {
+  html,
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: var(--vv-bg-deep);
+    color: var(--vv-text-primary);
+    color-scheme: dark;
   }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
     letter-spacing: -0.015em;
+    color: var(--vv-text-primary);
   }
+
+  input,
+  select,
+  textarea {
+    background-color: rgba(11, 16, 32, 0.78);
+    color: #f5f7ff;
+    border-color: rgba(148, 163, 184, 0.22);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #64748b;
+  }
+
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: #8b7cff;
+    box-shadow: 0 0 0 3px rgba(139, 124, 255, 0.2);
+  }
+}
+
+.vv-ambient-bg {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(139, 124, 255, 0.14), transparent 36%),
+    radial-gradient(circle at 86% 18%, rgba(55, 214, 192, 0.1), transparent 34%),
+    radial-gradient(circle at 50% 92%, rgba(167, 139, 250, 0.08), transparent 40%),
+    #0b1020;
+}
+
+.vv-glass {
+  background: rgba(17, 26, 46, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 12px 32px rgba(3, 7, 18, 0.45);
+}
+
+.vv-glass-elevated {
+  background: rgba(24, 36, 58, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(139, 124, 255, 0.24);
+  box-shadow: 0 16px 40px rgba(3, 7, 18, 0.55);
 }
 
 .react-flow__node {
   font-family: 'Inter', system-ui, sans-serif;
+}
+
+.react-flow__controls button {
+  background-color: #18243a !important;
+  color: #f5f7ff !important;
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

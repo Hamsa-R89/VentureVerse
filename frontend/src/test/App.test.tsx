@@ -4,9 +4,12 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '../context/AuthContext';
+import { AccessibilityProvider } from '../context/AccessibilityContext';
 import { AppRoutes } from '../App';
 import { ApiError } from '../api/client';
 import { ErrorBanner } from '../components/ui/Primitives';
+import { IsometricScene } from '../components/3d/IsometricScene';
+import { AICharacterCard } from '../components/ai/AICharacterCard';
 import { formatINR, formatPercent } from '../lib/format';
 
 function renderAt(initialEntries: string[]) {
@@ -15,19 +18,31 @@ function renderAt(initialEntries: string[]) {
   });
   return render(
     <QueryClientProvider client={qc}>
-      <AuthProvider>
-        <MemoryRouter initialEntries={initialEntries}>
-          <AppRoutes />
-        </MemoryRouter>
-      </AuthProvider>
+      <AccessibilityProvider>
+        <AuthProvider>
+          <MemoryRouter initialEntries={initialEntries}>
+            <AppRoutes />
+          </MemoryRouter>
+        </AuthProvider>
+      </AccessibilityProvider>
     </QueryClientProvider>,
   );
 }
 
-describe('VentureVerse Frontend — Isolated Unit & Integration Tests', () => {
+describe('VentureVerse 3D Frontend — Unit & Integration Tests', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();
+  });
+
+  it('renders Screen 01 Landing Page with hero headline, 3D scene fallback, and 3 AI mentors', async () => {
+    renderAt(['/']);
+    await waitFor(() => {
+      expect(screen.getByText(/Don't Just Learn Business/i)).toBeInTheDocument();
+      expect(screen.getByText(/Concept Connector AI/i)).toBeInTheDocument();
+      expect(screen.getByText(/Socratic Business Mentor/i)).toBeInTheDocument();
+      expect(screen.getByText(/Learning Evaluator AI/i)).toBeInTheDocument();
+    });
   });
 
   it('redirects unauthenticated users from protected routes to /login', async () => {
@@ -35,6 +50,25 @@ describe('VentureVerse Frontend — Isolated Unit & Integration Tests', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: /sign in to ventureverse/i })).toBeInTheDocument();
     });
+  });
+
+  it('renders IsometricScene accessible fallback when WebGL is unavailable and fires onSelectBuilding', async () => {
+    const onSelect = vi.fn();
+    const user = userEvent.setup();
+    render(<IsometricScene onSelectBuilding={onSelect} />);
+
+    // In jsdom WebGL is unavailable, so accessible department grid renders automatically
+    const marketingBtn = screen.getByRole('button', { name: /Marketing Arena/i });
+    await user.click(marketingBtn);
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ id: 'marketing' }));
+  });
+
+  it('renders AICharacterCard states (thinking, ready, error) honestly', () => {
+    const { rerender } = render(<AICharacterCard agent="business_mentor" status="thinking" />);
+    expect(screen.getByText(/Analyzing persisted context/i)).toBeInTheDocument();
+
+    rerender(<AICharacterCard agent="learning_evaluator" status="error" />);
+    expect(screen.getByText(/Provider error \/ unavailable/i)).toBeInTheDocument();
   });
 
   it('renders registration form and submits credentials to real /api/v1/auth/register', async () => {
@@ -76,7 +110,6 @@ describe('VentureVerse Frontend — Isolated Unit & Integration Tests', () => {
         { status: 201, headers: { 'Content-Type': 'application/json' } },
       ),
     );
-    // Onboarding queries after redirect
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify([]), { status: 200, headers: { 'Content-Type': 'application/json' } }),
     );
@@ -85,9 +118,12 @@ describe('VentureVerse Frontend — Isolated Unit & Integration Tests', () => {
     const user = userEvent.setup();
     renderAt(['/register']);
 
+    await waitFor(() => {
+      expect(screen.getByLabelText(/full name/i)).toBeInTheDocument();
+    });
     await user.type(screen.getByLabelText(/full name/i), 'Riya Verma');
     await user.type(screen.getByLabelText(/email address/i), 'founder@quickbite.edu');
-    await user.type(screen.getByLabelText(/password/i), 'QuickBite!2026');
+    await user.type(screen.getByLabelText(/^password$/i), 'QuickBite!2026');
     await user.click(screen.getByRole('button', { name: /create account/i }));
 
     await waitFor(() => {
@@ -224,7 +260,7 @@ describe('VentureVerse Frontend — Isolated Unit & Integration Tests', () => {
     await waitFor(() => {
       expect(screen.getByText(/Welcome, Kiran Rao/i)).toBeInTheDocument();
       expect(screen.getByText('Connect the Dots')).toBeInTheDocument();
-      expect(screen.getByText('Decision Arena')).toBeInTheDocument();
+      expect(screen.getAllByText('Decision Arena').length).toBeGreaterThanOrEqual(1);
       expect(screen.getByText('Theory to Reality')).toBeInTheDocument();
       expect(screen.getByText('QuickBite Bengaluru')).toBeInTheDocument();
     });

@@ -11,18 +11,25 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { CheckCircle2, Megaphone, Rocket, Save } from 'lucide-react';
+import { CheckCircle2, Edit3, Megaphone, Rocket, Save } from 'lucide-react';
 import { marketingApi } from '../api/services';
 import {
   Badge,
-  Card,
+  ChartPanel,
   ErrorBanner,
+  GlassPanel,
+  GlowButton,
   LoadingBlock,
   MetricTile,
   SuccessBanner,
 } from '../components/ui/Primitives';
 import { formatINR, formatLabel, formatPercent, makeIdempotencyKey, toNumber } from '../lib/format';
-import type { BudgetValidationResponse, CampaignLaunchResponse, CampaignObjective } from '../types/api';
+import type {
+  BudgetValidationResponse,
+  CampaignDetail,
+  CampaignLaunchResponse,
+  CampaignObjective,
+} from '../types/api';
 
 const MAX_CAMPAIGN_BUDGET = 100000;
 
@@ -101,7 +108,9 @@ export function MarketingArenaPage() {
           }),
     onSuccess: async (camp) => {
       setEditingDraftId(camp.id);
-      setStatusNotice(`Draft campaign "${camp.name}" persisted to PostgreSQL.`);
+      setStatusNotice(
+        `Draft campaign "${camp.name}" ${editingDraftId ? 'updated' : 'saved'} in PostgreSQL.`,
+      );
       await queryClient.invalidateQueries({ queryKey: ['marketing-campaigns', sessionId] });
     },
   });
@@ -125,8 +134,21 @@ export function MarketingArenaPage() {
     },
   });
 
+  function loadDraftIntoEditor(camp: CampaignDetail) {
+    setEditingDraftId(camp.id);
+    setName(camp.name);
+    setObjective(camp.objective as CampaignObjective);
+    setAudienceSlug(camp.target_segment);
+    const nextMap: Record<string, number> = {};
+    for (const alloc of camp.allocations) {
+      nextMap[alloc.channel] = toNumber(alloc.allocated_amount);
+    }
+    setAllocationsMap(nextMap);
+    setStatusNotice(`Editing draft "${camp.name}". Save changes or launch when ready.`);
+  }
+
   if (audiencesQuery.isLoading || channelsQuery.isLoading || campaignsQuery.isLoading) {
-    return <LoadingBlock label="Loading Marketing Arena audiences, channels, and campaigns..." />;
+    return <LoadingBlock label="Loading Marketing Arena control room..." />;
   }
 
   const err = audiencesQuery.error || channelsQuery.error || campaignsQuery.error;
@@ -142,19 +164,18 @@ export function MarketingArenaPage() {
     channel: formatLabel(ch.channel),
     spend: toNumber(ch.allocated_amount),
     revenue: toNumber(ch.actual_revenue),
-    conversions: ch.actual_conversions,
   }));
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="border-b border-slate-200 pb-5">
-        <Badge variant="indigo">
+    <div className="mx-auto max-w-7xl space-y-6">
+      <div className="border-b border-white/10 pb-5">
+        <Badge variant="teal">
           <Megaphone className="h-3.5 w-3.5" />
-          <span>Marketing Arena · ₹1,00,000 Campaign Budget</span>
+          <span>Marketing Control Room · ₹1,00,000 Budget</span>
         </Badge>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">Plan & Launch QuickBite Marketing Campaign</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Select your target audience, allocate up to ₹1,00,000 across channels, preview deterministic estimates, and launch directly into QuickBite&apos;s simulation engine.
+        <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Plan, Edit &amp; Launch Campaigns</h1>
+        <p className="mt-1 text-sm text-[#9BA9C2]">
+          Allocate up to ₹1,00,000 across QuickBite channels, validate deterministic estimates, save/edit drafts, and launch directly into the simulation engine.
         </p>
       </div>
 
@@ -163,15 +184,25 @@ export function MarketingArenaPage() {
       {saveDraftMutation.error ? <ErrorBanner error={saveDraftMutation.error} /> : null}
       {launchMutation.error ? <ErrorBanner error={launchMutation.error} /> : null}
 
-      {/* Campaign Builder */}
-      <Card className="p-6">
+      <GlassPanel elevated className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-semibold text-slate-900">
-            {editingDraftId ? 'Edit Draft Campaign' : 'Create New Campaign'}
-          </h2>
-          <div className="text-xs font-semibold">
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-semibold text-[#F5F7FF]">
+              {editingDraftId ? 'Edit Draft Campaign' : 'Create New Campaign'}
+            </h2>
+            {editingDraftId ? (
+              <button
+                type="button"
+                onClick={() => setEditingDraftId(null)}
+                className="text-xs font-semibold text-[#9BA9C2] hover:text-[#F5F7FF]"
+              >
+                (Start fresh)
+              </button>
+            ) : null}
+          </div>
+          <div className="text-xs font-semibold text-[#9BA9C2]">
             Allocated:{' '}
-            <span className={totalAllocated > MAX_CAMPAIGN_BUDGET ? 'text-rose-600' : 'text-indigo-700'}>
+            <span className={totalAllocated > MAX_CAMPAIGN_BUDGET ? 'text-[#FF647C]' : 'text-[#37D6C0]'}>
               {formatINR(totalAllocated)}
             </span>{' '}
             / {formatINR(MAX_CAMPAIGN_BUDGET)}
@@ -180,7 +211,7 @@ export function MarketingArenaPage() {
 
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <div>
-            <label htmlFor="camp-name" className="block text-xs font-semibold uppercase text-slate-600">
+            <label htmlFor="camp-name" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
               Campaign Name
             </label>
             <input
@@ -188,18 +219,18 @@ export function MarketingArenaPage() {
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label htmlFor="camp-obj" className="block text-xs font-semibold uppercase text-slate-600">
+            <label htmlFor="camp-obj" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
               Objective
             </label>
             <select
               id="camp-obj"
               value={objective}
               onChange={(e) => setObjective(e.target.value as CampaignObjective)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
             >
               <option value="acquisition">Customer Acquisition</option>
               <option value="awareness">Brand Awareness</option>
@@ -209,14 +240,14 @@ export function MarketingArenaPage() {
             </select>
           </div>
           <div>
-            <label htmlFor="camp-aud" className="block text-xs font-semibold uppercase text-slate-600">
+            <label htmlFor="camp-aud" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
               Target Audience
             </label>
             <select
               id="camp-aud"
               value={effectiveAudience}
               onChange={(e) => setAudienceSlug(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
             >
               {audiences.map((a) => (
                 <option key={a.id} value={a.slug}>
@@ -227,19 +258,18 @@ export function MarketingArenaPage() {
           </div>
         </div>
 
-        {/* Channel Allocations */}
         <div className="mt-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#9BA9C2]">
             Channel Budget Allocations (INR)
           </p>
           <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {channels.map((ch) => (
-              <div key={ch.id} className="rounded-xl border border-slate-200 p-3.5">
+              <div key={ch.id} className="rounded-xl border border-white/10 bg-white/5 p-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-slate-900">{ch.name}</span>
-                  <span className="text-[11px] text-slate-500">CPM {formatINR(ch.cpm_inr)}</span>
+                  <span className="text-sm font-semibold text-[#F5F7FF]">{ch.name}</span>
+                  <span className="text-[11px] text-[#37D6C0]">CPM {formatINR(ch.cpm_inr)}</span>
                 </div>
-                <p className="mt-1 text-xs text-slate-500 line-clamp-2">{ch.description}</p>
+                <p className="mt-1 text-xs text-[#9BA9C2] line-clamp-2">{ch.description}</p>
                 <input
                   aria-label={`${ch.name} allocation`}
                   type="number"
@@ -253,7 +283,7 @@ export function MarketingArenaPage() {
                       [ch.slug]: Math.max(0, Number(e.target.value) || 0),
                     }))
                   }
-                  className="mt-2.5 w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm tabular-nums"
+                  className="mt-2.5 w-full rounded-xl border px-3 py-1.5 text-sm tabular-nums"
                 />
               </div>
             ))}
@@ -261,44 +291,49 @@ export function MarketingArenaPage() {
         </div>
 
         <div className="mt-5 flex flex-wrap gap-3">
-          <button
+          <GlowButton
             type="button"
+            variant="secondary"
             disabled={activeAllocations.length === 0 || validateMutation.isPending}
             onClick={() => validateMutation.mutate()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50"
           >
-            <CheckCircle2 className="h-4 w-4 text-indigo-600" />
-            <span>{validateMutation.isPending ? 'Validating...' : 'Validate Budget & Preview Estimates'}</span>
-          </button>
+            <CheckCircle2 className="h-4 w-4" />
+            <span>{validateMutation.isPending ? 'Validating...' : 'Validate Budget & Preview'}</span>
+          </GlowButton>
 
-          <button
+          <GlowButton
             type="button"
+            variant="primary"
             disabled={activeAllocations.length === 0 || saveDraftMutation.isPending}
             onClick={() => {
               setStatusNotice(null);
               saveDraftMutation.mutate();
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
           >
             <Save className="h-4 w-4" />
-            <span>{saveDraftMutation.isPending ? 'Saving Draft...' : 'Save Campaign Draft'}</span>
-          </button>
+            <span>
+              {saveDraftMutation.isPending
+                ? 'Saving Draft...'
+                : editingDraftId
+                  ? 'Update Draft Campaign'
+                  : 'Save Campaign Draft'}
+            </span>
+          </GlowButton>
         </div>
 
-        {/* Backend Budget Validation Preview */}
         {validation ? (
-          <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
+          <div className="mt-5 rounded-xl border border-white/10 bg-[#0B1020]/70 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge variant={validation.is_valid ? 'emerald' : 'rose'}>
                 {validation.is_valid ? 'Valid Allocation (Pre-Launch Estimate)' : 'Validation Errors'}
               </Badge>
-              <span className="text-xs text-slate-600">
+              <span className="text-xs text-[#9BA9C2]">
                 Available cash: {formatINR(validation.available_business_cash)} · Remaining budget:{' '}
                 {formatINR(validation.remaining_budget)}
               </span>
             </div>
             {validation.errors.length > 0 ? (
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-rose-700">
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-[#FF647C]">
                 {validation.errors.map((e, i) => (
                   <li key={i}>{e}</li>
                 ))}
@@ -306,13 +341,13 @@ export function MarketingArenaPage() {
             ) : (
               <div className="mt-3 grid gap-2 sm:grid-cols-3">
                 {validation.channel_estimates.map((ce) => (
-                  <div key={ce.channel} className="rounded-lg bg-white p-3 text-xs ring-1 ring-slate-200">
-                    <p className="font-semibold text-slate-900">{ce.channel_name}</p>
-                    <p className="mt-1 text-slate-600">
+                  <div key={ce.channel} className="rounded-xl border border-white/10 bg-white/5 p-3 text-xs">
+                    <p className="font-semibold text-[#F5F7FF]">{ce.channel_name}</p>
+                    <p className="mt-1 text-[#9BA9C2]">
                       Est. Reach: {ce.estimated_reach.toLocaleString()} · Conversions: {ce.estimated_conversions}
                     </p>
-                    <p className="text-slate-600">
-                      Est. Demand: {ce.estimated_demand_orders} orders · Est. CAC:{' '}
+                    <p className="text-[#9BA9C2]">
+                      Est. Demand: {ce.estimated_demand_orders} orders · CAC:{' '}
                       {ce.estimated_cac ? formatINR(ce.estimated_cac) : 'N/A'}
                     </p>
                   </div>
@@ -321,28 +356,22 @@ export function MarketingArenaPage() {
             )}
           </div>
         ) : null}
-      </Card>
+      </GlassPanel>
 
-      {/* Latest Launched Campaign Performance */}
       {latestPerf ? (
-        <Card className="p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="text-lg font-semibold text-slate-900">Actual Simulated Campaign Performance</h2>
-              <p className="text-xs text-slate-500">
-                Executed on Turn {latestPerf.executed_turn} · Capacity constrained:{' '}
-                {latestPerf.capacity_constrained ? 'Yes (unfulfilled demand occurred)' : 'No'}
-              </p>
-            </div>
-            <Badge variant="emerald">Authoritative Simulation Result</Badge>
-          </div>
-
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ChartPanel
+          title="Actual Simulated Campaign Performance"
+          subtitle={`Executed on Turn ${latestPerf.executed_turn} · Capacity constrained: ${
+            latestPerf.capacity_constrained ? 'Yes' : 'No'
+          }`}
+          badge={<Badge variant="emerald">Authoritative Simulation Result</Badge>}
+        >
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <MetricTile label="Total Spent" value={formatINR(latestPerf.total_spent)} />
             <MetricTile
               label="Attributable Revenue"
               value={formatINR(latestPerf.attributable_revenue)}
-              subtext={`Marketing ROI: ${formatPercent(latestPerf.marketing_roi)}`}
+              subtext={`ROI: ${formatPercent(latestPerf.marketing_roi)}`}
               tone={toNumber(latestPerf.marketing_roi) >= 0 ? 'positive' : 'danger'}
             />
             <MetricTile
@@ -355,8 +384,8 @@ export function MarketingArenaPage() {
               value={`${latestPerf.orders_fulfilled} / ${latestPerf.demand_generated}`}
               subtext={
                 latestPerf.unfulfilled_orders > 0
-                  ? `${latestPerf.unfulfilled_orders} unfulfilled due to delivery capacity`
-                  : 'All campaign demand fulfilled'
+                  ? `${latestPerf.unfulfilled_orders} unfulfilled`
+                  : '100% fulfilled'
               }
               tone={latestPerf.unfulfilled_orders > 0 ? 'warning' : 'positive'}
             />
@@ -366,63 +395,77 @@ export function MarketingArenaPage() {
             <div className="mt-6 h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={channelChartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="channel" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
+                  <XAxis dataKey="channel" stroke="#9BA9C2" tick={{ fontSize: 11 }} />
+                  <YAxis stroke="#9BA9C2" tick={{ fontSize: 11 }} />
+                  <Tooltip
+                    formatter={(v: number) => formatINR(v)}
+                    contentStyle={{ backgroundColor: '#111A2E', borderColor: 'rgba(139,124,255,0.4)', borderRadius: 12 }}
+                  />
                   <Legend />
-                  <Bar dataKey="spend" name="Spend (INR)" fill="#6366f1" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="revenue" name="Actual Revenue (INR)" fill="#10b981" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="spend" name="Spend (INR)" fill="#8B7CFF" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="revenue" name="Actual Revenue (INR)" fill="#39D9A5" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           ) : null}
-        </Card>
+        </ChartPanel>
       ) : null}
 
-      {/* Session Campaigns List */}
-      <Card className="p-6">
-        <h2 className="text-lg font-semibold text-slate-900">Session Campaigns ({campaigns.length})</h2>
+      <GlassPanel className="p-6">
+        <h2 className="text-lg font-semibold text-[#F5F7FF]">Session Campaigns ({campaigns.length})</h2>
         <div className="mt-4 space-y-3">
           {campaigns.length === 0 ? (
-            <p className="text-sm text-slate-500">No campaigns saved yet for this session.</p>
+            <p className="text-sm text-[#9BA9C2]">No campaigns saved yet for this session.</p>
           ) : (
             campaigns.map((camp) => (
               <div
                 key={camp.id}
-                className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-4 sm:flex-row sm:items-center"
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-900">{camp.name}</span>
+                    <span className="font-semibold text-[#F5F7FF]">{camp.name}</span>
                     <Badge variant={camp.status === 'draft' ? 'amber' : 'emerald'}>
                       {formatLabel(camp.status)}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-xs text-slate-600">
+                  <p className="mt-1 text-xs text-[#9BA9C2]">
                     Audience: {formatLabel(camp.target_segment)} · Objective: {formatLabel(camp.objective)} · Allocated:{' '}
                     {formatINR(camp.total_allocated)}
                   </p>
                 </div>
                 {camp.status === 'draft' ? (
-                  <button
-                    type="button"
-                    disabled={launchMutation.isPending}
-                    onClick={() => {
-                      setStatusNotice(null);
-                      launchMutation.mutate(camp.id);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-                  >
-                    <Rocket className="h-3.5 w-3.5" />
-                    <span>{launchMutation.isPending ? 'Launching...' : 'Launch Campaign'}</span>
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <GlowButton
+                      type="button"
+                      variant="ghost"
+                      onClick={() => loadDraftIntoEditor(camp)}
+                      className="px-3 py-1.5 text-xs"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                      <span>Edit Draft</span>
+                    </GlowButton>
+                    <GlowButton
+                      type="button"
+                      variant="primary"
+                      disabled={launchMutation.isPending}
+                      onClick={() => {
+                        setStatusNotice(null);
+                        launchMutation.mutate(camp.id);
+                      }}
+                      className="px-3 py-1.5 text-xs"
+                    >
+                      <Rocket className="h-3.5 w-3.5" />
+                      <span>{launchMutation.isPending ? 'Launching...' : 'Launch Campaign'}</span>
+                    </GlowButton>
+                  </div>
                 ) : null}
               </div>
             ))
           )}
         </div>
-      </Card>
+      </GlassPanel>
     </div>
   );
 }

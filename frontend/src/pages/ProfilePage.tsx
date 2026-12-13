@@ -52,16 +52,16 @@ export function ProfilePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Learner Profile & Security</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <h1 className="text-2xl font-bold text-[#F5F7FF]">Learner Profile & Security</h1>
+        <p className="mt-1 text-sm text-[#9BA9C2]">
           Manage your account details, academic background, and password.
         </p>
       </div>
 
       <Card className="p-6">
         <div className="mb-4 flex items-center gap-2">
-          <UserCircle className="h-5 w-5 text-indigo-600" />
-          <h2 className="text-lg font-semibold text-slate-900">Profile Details</h2>
+          <UserCircle className="h-5 w-5 text-[#8B7CFF]" />
+          <h2 className="text-lg font-semibold text-[#F5F7FF]">Profile Details</h2>
         </div>
 
         {profileSaved ? (
@@ -84,7 +84,7 @@ export function ProfilePage() {
           className="grid gap-4 sm:grid-cols-2"
         >
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-slate-700" htmlFor="prof-name">
+            <label className="block text-sm font-medium text-[#CBD5E1]" htmlFor="prof-name">
               Full name
             </label>
             <input
@@ -94,12 +94,12 @@ export function ProfilePage() {
               minLength={2}
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700" htmlFor="prof-inst">
+            <label className="block text-sm font-medium text-[#CBD5E1]" htmlFor="prof-inst">
               Institution / University
             </label>
             <input
@@ -108,12 +108,12 @@ export function ProfilePage() {
               value={institution}
               onChange={(e) => setInstitution(e.target.value)}
               placeholder="e.g., IIM Bengaluru"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700" htmlFor="prof-level">
+            <label className="block text-sm font-medium text-[#CBD5E1]" htmlFor="prof-level">
               Academic level
             </label>
             <input
@@ -122,12 +122,12 @@ export function ProfilePage() {
               value={academicLevel}
               onChange={(e) => setAcademicLevel(e.target.value)}
               placeholder="e.g., Undergraduate / MBA"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700" htmlFor="prof-exp">
+            <label className="block text-sm font-medium text-[#CBD5E1]" htmlFor="prof-exp">
               Business simulation experience
             </label>
             <select
@@ -136,7 +136,7 @@ export function ProfilePage() {
               onChange={(e) =>
                 setExperienceLevel(e.target.value as 'beginner' | 'intermediate' | 'advanced')
               }
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
             >
               <option value="beginner">Beginner</option>
               <option value="intermediate">Intermediate</option>
@@ -145,7 +145,7 @@ export function ProfilePage() {
           </div>
 
           <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-slate-700" htmlFor="prof-goals">
+            <label className="block text-sm font-medium text-[#CBD5E1]" htmlFor="prof-goals">
               Learning goals
             </label>
             <textarea
@@ -154,7 +154,7 @@ export function ProfilePage() {
               value={learningGoals}
               onChange={(e) => setLearningGoals(e.target.value)}
               placeholder="What startup finance, operations, or marketing concepts do you want to master?"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
             />
           </div>
 
@@ -173,8 +173,8 @@ export function ProfilePage() {
 
       <Card className="p-6">
         <div className="mb-4 flex items-center gap-2">
-          <KeyRound className="h-5 w-5 text-indigo-600" />
-          <h2 className="text-lg font-semibold text-slate-900">Change Password</h2>
+          <KeyRound className="h-5 w-5 text-[#8B7CFF]" />
+          <h2 className="text-lg font-semibold text-[#F5F7FF]">Change Password</h2>
         </div>
 
         {passwordSaved ? (
@@ -197,7 +197,7 @@ export function ProfilePage() {
           className="space-y-4"
         >
           <div>
-            <label className="block text-sm font-medium text-slate-700" htmlFor="curr-pass">
+            <label className="block text-sm font-medium text-[#CBD5E1]" htmlFor="curr-pass">
               Current password
             </label>
             <input
@@ -206,11 +206,11 @@ export function ProfilePage() {
               required
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700" htmlFor="new-pass">
+            <label className="block text-sm font-medium text-[#CBD5E1]" htmlFor="new-pass">
               New password
             </label>
             <input
@@ -220,13 +220,13 @@ export function ProfilePage() {
               minLength={8}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
             />
           </div>
           <button
             type="submit"
             disabled={passwordMutation.isPending}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+            className="rounded-lg bg-[#8B7CFF] text-[#0B1020] px-4 py-2 text-sm font-semibold text-white hover:bg-[#9D90FF] disabled:opacity-60"
           >
             {passwordMutation.isPending ? 'Updating...' : 'Update password'}
           </button>

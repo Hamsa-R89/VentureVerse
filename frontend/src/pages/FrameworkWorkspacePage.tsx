@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Calculator, Layers, Plus, Save, Sparkles } from 'lucide-react';
+import { Calculator, Edit3, Layers, Plus, Save, Sparkles } from 'lucide-react';
 import { aiApi, frameworkApi } from '../api/services';
+import { AICharacterCard } from '../components/ai/AICharacterCard';
 import {
   Badge,
-  Card,
   ErrorBanner,
+  GlassPanel,
+  GlowButton,
   LoadingBlock,
   SuccessBanner,
 } from '../components/ui/Primitives';
@@ -18,18 +20,19 @@ export function FrameworkWorkspacePage() {
   const queryClient = useQueryClient();
 
   const [activeTab, setActiveTab] = useState<FrameworkType>('swot');
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState('QuickBite Bengaluru Framework Analysis');
   const [summaryNotes, setSummaryNotes] = useState('');
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const [evalResult, setEvalResult] = useState<LearningEvaluationSubmissionResponse | null>(null);
 
-  // SWOT fields
+  // SWOT
   const [strengths, setStrengths] = useState('Hyperlocal Bengaluru delivery speed\nStrong tech-enabled order tracking');
   const [weaknesses, setWeaknesses] = useState('Limited initial 350 orders/turn delivery capacity');
   const [opportunities, setOpportunities] = useState('Growing demand from Bengaluru working professionals');
   const [threats, setThreats] = useState('Discount wars from larger food delivery incumbents');
 
-  // Customer Segmentation fields
+  // Customer Segmentation
   const [segments, setSegments] = useState([
     {
       name: 'Working Professionals',
@@ -45,7 +48,7 @@ export function FrameworkWorkspacePage() {
     },
   ]);
 
-  // Break-Even fields
+  // Break-Even
   const [fixedCosts, setFixedCosts] = useState('120000');
   const [variableCost, setVariableCost] = useState('195');
   const [pricePerOrder, setPricePerOrder] = useState('320');
@@ -57,25 +60,35 @@ export function FrameworkWorkspacePage() {
     enabled: Boolean(sessionId),
   });
 
+  function buildContentJson(): Record<string, unknown> {
+    if (activeTab === 'swot') {
+      return {
+        strengths: strengths.split('\n').map((s) => s.trim()).filter(Boolean),
+        weaknesses: weaknesses.split('\n').map((s) => s.trim()).filter(Boolean),
+        opportunities: opportunities.split('\n').map((s) => s.trim()).filter(Boolean),
+        threats: threats.split('\n').map((s) => s.trim()).filter(Boolean),
+      };
+    }
+    if (activeTab === 'customer_segmentation') {
+      return { segments };
+    }
+    return {
+      fixed_costs_inr: fixedCosts,
+      variable_cost_per_order_inr: variableCost,
+      price_per_order_inr: pricePerOrder,
+      assumptions,
+    };
+  }
+
   const saveMutation = useMutation({
     mutationFn: () => {
-      let content_json: Record<string, unknown>;
-      if (activeTab === 'swot') {
-        content_json = {
-          strengths: strengths.split('\n').map((s) => s.trim()).filter(Boolean),
-          weaknesses: weaknesses.split('\n').map((s) => s.trim()).filter(Boolean),
-          opportunities: opportunities.split('\n').map((s) => s.trim()).filter(Boolean),
-          threats: threats.split('\n').map((s) => s.trim()).filter(Boolean),
-        };
-      } else if (activeTab === 'customer_segmentation') {
-        content_json = { segments };
-      } else {
-        content_json = {
-          fixed_costs_inr: fixedCosts,
-          variable_cost_per_order_inr: variableCost,
-          price_per_order_inr: pricePerOrder,
-          assumptions,
-        };
+      const content_json = buildContentJson();
+      if (editingId) {
+        return frameworkApi.update(editingId, {
+          title: title.trim(),
+          content_json,
+          summary_notes: summaryNotes.trim(),
+        });
       }
       return frameworkApi.create(sessionId!, {
         framework_type: activeTab,
@@ -85,7 +98,12 @@ export function FrameworkWorkspacePage() {
       });
     },
     onSuccess: async (saved) => {
-      setSavedNotice(`Saved "${saved.title}" (${formatLabel(saved.framework_type)}) to PostgreSQL.`);
+      setSavedNotice(
+        editingId
+          ? `Updated "${saved.title}" to Revision ${saved.revision_number} (prior version archived).`
+          : `Saved "${saved.title}" (${formatLabel(saved.framework_type)}) to PostgreSQL.`,
+      );
+      setEditingId(null);
       setSummaryNotes('');
       await queryClient.invalidateQueries({ queryKey: ['frameworks', sessionId] });
     },
@@ -105,6 +123,30 @@ export function FrameworkWorkspacePage() {
     },
   });
 
+  function startEditing(item: FrameworkAnalysis) {
+    setEditingId(item.id);
+    setActiveTab(item.framework_type);
+    setTitle(item.title);
+    setSummaryNotes(item.summary_notes);
+    if (item.framework_type === 'swot') {
+      const c = item.content_json as Record<string, string[]>;
+      setStrengths((c.strengths ?? []).join('\n'));
+      setWeaknesses((c.weaknesses ?? []).join('\n'));
+      setOpportunities((c.opportunities ?? []).join('\n'));
+      setThreats((c.threats ?? []).join('\n'));
+    } else if (item.framework_type === 'customer_segmentation') {
+      const c = item.content_json as { segments?: typeof segments };
+      if (Array.isArray(c.segments) && c.segments.length > 0) setSegments(c.segments);
+    } else if (item.framework_type === 'break_even') {
+      const c = item.content_json as Record<string, string>;
+      if (c.fixed_costs_inr) setFixedCosts(String(c.fixed_costs_inr));
+      if (c.variable_cost_per_order_inr) setVariableCost(String(c.variable_cost_per_order_inr));
+      if (c.price_per_order_inr) setPricePerOrder(String(c.price_per_order_inr));
+      if (c.assumptions) setAssumptions(String(c.assumptions));
+    }
+    setSavedNotice(`Editing "${item.title}" (Rev ${item.revision_number}). Saving will archive the previous revision.`);
+  }
+
   if (listQuery.isLoading) {
     return <LoadingBlock label="Loading Theory-to-Reality Framework Workspace..." />;
   }
@@ -113,18 +155,24 @@ export function FrameworkWorkspacePage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="border-b border-slate-200 pb-5">
+      <div className="border-b border-white/10 pb-5">
         <Badge variant="indigo">
           <Layers className="h-3.5 w-3.5" />
           <span>Theory to Reality · Business Framework Workspace</span>
         </Badge>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">Apply Management Frameworks to QuickBite</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Build and persist SWOT, Customer Segmentation, and Break-Even analyses directly to PostgreSQL, then submit them for live Gemini Learning Evaluator feedback.
+        <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Apply Management Frameworks to QuickBite</h1>
+        <p className="mt-1 text-sm text-[#9BA9C2]">
+          Create, edit (with full revision history), and persist SWOT, Customer Segmentation, and Decimal Break-Even analyses to PostgreSQL.
         </p>
       </div>
 
-      {/* Framework Tabs */}
+      <AICharacterCard
+        agent="learning_evaluator"
+        status={evaluateMutation.isPending ? 'thinking' : evaluateMutation.error ? 'error' : 'ready'}
+        compact
+        message="Save your structured framework analysis below, then click 'Evaluate with Gemini AI' for 5-criterion rubric feedback."
+      />
+
       <div className="flex flex-wrap gap-2">
         {(
           [
@@ -136,23 +184,33 @@ export function FrameworkWorkspacePage() {
           <button
             key={tab.id}
             type="button"
+            disabled={Boolean(editingId) && activeTab !== tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+            className={`rounded-xl px-4 py-2 text-xs font-semibold transition-all disabled:opacity-40 ${
               activeTab === tab.id
-                ? 'bg-indigo-600 text-white'
-                : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'
+                ? 'bg-[#8B7CFF] text-[#0B1020]'
+                : 'border border-white/10 bg-white/5 text-[#9BA9C2] hover:text-[#F5F7FF]'
             }`}
           >
             {tab.label}
           </button>
         ))}
+        {editingId ? (
+          <button
+            type="button"
+            onClick={() => setEditingId(null)}
+            className="rounded-xl px-3 py-2 text-xs font-semibold text-[#F6B94B] hover:underline"
+          >
+            Cancel Edit
+          </button>
+        ) : null}
       </div>
 
       {savedNotice ? <SuccessBanner message={savedNotice} /> : null}
       {saveMutation.error ? <ErrorBanner error={saveMutation.error} /> : null}
       {evaluateMutation.error ? <ErrorBanner error={evaluateMutation.error} title="Learning Evaluator unavailable" /> : null}
 
-      <Card className="p-6">
+      <GlassPanel elevated className="p-6">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -162,7 +220,7 @@ export function FrameworkWorkspacePage() {
           className="space-y-4"
         >
           <div>
-            <label htmlFor="fw-title" className="block text-xs font-semibold uppercase text-slate-600">
+            <label htmlFor="fw-title" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
               Analysis Title
             </label>
             <input
@@ -172,63 +230,35 @@ export function FrameworkWorkspacePage() {
               minLength={3}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
             />
           </div>
 
           {activeTab === 'swot' ? (
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="swot-s" className="block text-xs font-semibold text-emerald-700">
+                <label htmlFor="swot-s" className="block text-xs font-semibold text-[#39D9A5]">
                   Strengths (one per line)
                 </label>
-                <textarea
-                  id="swot-s"
-                  rows={3}
-                  required
-                  value={strengths}
-                  onChange={(e) => setStrengths(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
+                <textarea id="swot-s" rows={3} required value={strengths} onChange={(e) => setStrengths(e.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2 text-sm" />
               </div>
               <div>
-                <label htmlFor="swot-w" className="block text-xs font-semibold text-amber-700">
+                <label htmlFor="swot-w" className="block text-xs font-semibold text-[#F6B94B]">
                   Weaknesses (one per line)
                 </label>
-                <textarea
-                  id="swot-w"
-                  rows={3}
-                  required
-                  value={weaknesses}
-                  onChange={(e) => setWeaknesses(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
+                <textarea id="swot-w" rows={3} required value={weaknesses} onChange={(e) => setWeaknesses(e.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2 text-sm" />
               </div>
               <div>
-                <label htmlFor="swot-o" className="block text-xs font-semibold text-indigo-700">
+                <label htmlFor="swot-o" className="block text-xs font-semibold text-[#8B7CFF]">
                   Opportunities (one per line)
                 </label>
-                <textarea
-                  id="swot-o"
-                  rows={3}
-                  required
-                  value={opportunities}
-                  onChange={(e) => setOpportunities(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
+                <textarea id="swot-o" rows={3} required value={opportunities} onChange={(e) => setOpportunities(e.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2 text-sm" />
               </div>
               <div>
-                <label htmlFor="swot-t" className="block text-xs font-semibold text-rose-700">
+                <label htmlFor="swot-t" className="block text-xs font-semibold text-[#FF647C]">
                   Threats (one per line)
                 </label>
-                <textarea
-                  id="swot-t"
-                  rows={3}
-                  required
-                  value={threats}
-                  onChange={(e) => setThreats(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
+                <textarea id="swot-t" rows={3} required value={threats} onChange={(e) => setThreats(e.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2 text-sm" />
               </div>
             </div>
           ) : null}
@@ -236,69 +266,22 @@ export function FrameworkWorkspacePage() {
           {activeTab === 'customer_segmentation' ? (
             <div className="space-y-3">
               {segments.map((seg, idx) => (
-                <div key={idx} className="grid gap-3 rounded-xl border border-slate-200 p-4 sm:grid-cols-2">
-                  <input
-                    type="text"
-                    required
-                    value={seg.name}
-                    onChange={(e) =>
-                      setSegments((prev) =>
-                        prev.map((s, i) => (i === idx ? { ...s, name: e.target.value } : s)),
-                      )
-                    }
-                    placeholder="Segment name"
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                  />
-                  <input
-                    type="text"
-                    value={seg.primary_channel}
-                    onChange={(e) =>
-                      setSegments((prev) =>
-                        prev.map((s, i) => (i === idx ? { ...s, primary_channel: e.target.value } : s)),
-                      )
-                    }
-                    placeholder="Primary channel"
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                  />
-                  <input
-                    type="text"
-                    required
-                    value={seg.needs}
-                    onChange={(e) =>
-                      setSegments((prev) =>
-                        prev.map((s, i) => (i === idx ? { ...s, needs: e.target.value } : s)),
-                      )
-                    }
-                    placeholder="Core customer needs"
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                  />
-                  <input
-                    type="text"
-                    required
-                    value={seg.value_proposition}
-                    onChange={(e) =>
-                      setSegments((prev) =>
-                        prev.map((s, i) => (i === idx ? { ...s, value_proposition: e.target.value } : s)),
-                      )
-                    }
-                    placeholder="QuickBite value proposition"
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
-                  />
+                <div key={idx} className="grid gap-3 rounded-xl border border-white/10 bg-white/5 p-4 sm:grid-cols-2">
+                  <input type="text" required value={seg.name} onChange={(e) => setSegments((prev) => prev.map((s, i) => (i === idx ? { ...s, name: e.target.value } : s)))} placeholder="Segment name" className="rounded-xl border px-3 py-1.5 text-sm" />
+                  <input type="text" value={seg.primary_channel} onChange={(e) => setSegments((prev) => prev.map((s, i) => (i === idx ? { ...s, primary_channel: e.target.value } : s)))} placeholder="Primary channel" className="rounded-xl border px-3 py-1.5 text-sm" />
+                  <input type="text" required value={seg.needs} onChange={(e) => setSegments((prev) => prev.map((s, i) => (i === idx ? { ...s, needs: e.target.value } : s)))} placeholder="Core customer needs" className="rounded-xl border px-3 py-1.5 text-sm" />
+                  <input type="text" required value={seg.value_proposition} onChange={(e) => setSegments((prev) => prev.map((s, i) => (i === idx ? { ...s, value_proposition: e.target.value } : s)))} placeholder="QuickBite value proposition" className="rounded-xl border px-3 py-1.5 text-sm" />
                 </div>
               ))}
-              <button
+              <GlowButton
                 type="button"
-                onClick={() =>
-                  setSegments((prev) => [
-                    ...prev,
-                    { name: '', needs: '', value_proposition: '', primary_channel: '' },
-                  ])
-                }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                variant="ghost"
+                onClick={() => setSegments((prev) => [...prev, { name: '', needs: '', value_proposition: '', primary_channel: '' }])}
+                className="px-3 py-1.5 text-xs"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Segment</span>
-              </button>
+              </GlowButton>
             </div>
           ) : null}
 
@@ -306,70 +289,32 @@ export function FrameworkWorkspacePage() {
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <label htmlFor="be-fixed" className="block text-xs font-semibold text-slate-700">
-                    Fixed Costs (INR)
-                  </label>
-                  <input
-                    id="be-fixed"
-                    type="number"
-                    min={0}
-                    required
-                    value={fixedCosts}
-                    onChange={(e) => setFixedCosts(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
-                  />
+                  <label htmlFor="be-fixed" className="block text-xs font-semibold text-[#9BA9C2]">Fixed Costs (INR)</label>
+                  <input id="be-fixed" type="number" min={0} required value={fixedCosts} onChange={(e) => setFixedCosts(e.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2 text-sm tabular-nums" />
                 </div>
                 <div>
-                  <label htmlFor="be-var" className="block text-xs font-semibold text-slate-700">
-                    Variable Cost / Order (INR)
-                  </label>
-                  <input
-                    id="be-var"
-                    type="number"
-                    min={0}
-                    required
-                    value={variableCost}
-                    onChange={(e) => setVariableCost(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
-                  />
+                  <label htmlFor="be-var" className="block text-xs font-semibold text-[#9BA9C2]">Variable Cost / Order (INR)</label>
+                  <input id="be-var" type="number" min={0} required value={variableCost} onChange={(e) => setVariableCost(e.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2 text-sm tabular-nums" />
                 </div>
                 <div>
-                  <label htmlFor="be-price" className="block text-xs font-semibold text-slate-700">
-                    Price / Order (INR)
-                  </label>
-                  <input
-                    id="be-price"
-                    type="number"
-                    min={1}
-                    required
-                    value={pricePerOrder}
-                    onChange={(e) => setPricePerOrder(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
-                  />
+                  <label htmlFor="be-price" className="block text-xs font-semibold text-[#9BA9C2]">Price / Order (INR)</label>
+                  <input id="be-price" type="number" min={1} required value={pricePerOrder} onChange={(e) => setPricePerOrder(e.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2 text-sm tabular-nums" />
                 </div>
               </div>
               <div>
-                <label htmlFor="be-assump" className="block text-xs font-semibold text-slate-700">
-                  Cost & Volume Assumptions
-                </label>
-                <input
-                  id="be-assump"
-                  type="text"
-                  value={assumptions}
-                  onChange={(e) => setAssumptions(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                />
+                <label htmlFor="be-assump" className="block text-xs font-semibold text-[#9BA9C2]">Cost &amp; Volume Assumptions</label>
+                <input id="be-assump" type="text" value={assumptions} onChange={(e) => setAssumptions(e.target.value)} className="mt-1 w-full rounded-xl border px-3 py-2 text-sm" />
               </div>
-              <p className="flex items-center gap-1.5 text-xs text-slate-500">
-                <Calculator className="h-3.5 w-3.5 text-indigo-600" />
+              <p className="flex items-center gap-1.5 text-xs text-[#37D6C0]">
+                <Calculator className="h-3.5 w-3.5" />
                 <span>Break-even orders, revenue, and contribution margin are computed deterministically on the backend using Decimal math.</span>
               </p>
             </div>
           ) : null}
 
           <div>
-            <label htmlFor="fw-summary" className="block text-xs font-semibold uppercase text-slate-600">
-              Strategic Synthesis & Actionable Takeaway (minimum 10 characters)
+            <label htmlFor="fw-summary" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
+              Strategic Synthesis &amp; Actionable Takeaway (min 10 chars)
             </label>
             <textarea
               id="fw-summary"
@@ -379,78 +324,91 @@ export function FrameworkWorkspacePage() {
               value={summaryNotes}
               onChange={(e) => setSummaryNotes(e.target.value)}
               placeholder="Explain how this framework informs your next QuickBite operating decision..."
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
             />
           </div>
 
-          <button
-            type="submit"
-            disabled={saveMutation.isPending}
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-          >
+          <GlowButton type="submit" disabled={saveMutation.isPending}>
             <Save className="h-4 w-4" />
-            <span>{saveMutation.isPending ? 'Saving...' : 'Save Framework Analysis'}</span>
-          </button>
+            <span>
+              {saveMutation.isPending
+                ? 'Saving...'
+                : editingId
+                  ? 'Save Updated Revision'
+                  : 'Save Framework Analysis'}
+            </span>
+          </GlowButton>
         </form>
-      </Card>
+      </GlassPanel>
 
       {evalResult ? (
-        <Card className="border-indigo-200 bg-indigo-50/40 p-5">
+        <GlassPanel elevated className="p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Badge variant="indigo">Learning Evaluator Feedback · Score {evalResult.evaluation.score}/100</Badge>
-            <Badge variant={evalResult.evaluation.mastery_level === 'mastery' ? 'emerald' : 'slate'}>
+            <Badge variant={evalResult.evaluation.mastery_level === 'mastery' ? 'emerald' : 'teal'}>
               {formatLabel(evalResult.evaluation.mastery_level)}
             </Badge>
           </div>
-          <p className="mt-2 text-sm text-slate-800">{evalResult.evaluation.rubric_breakdown.score_reasoning}</p>
-        </Card>
+          <p className="mt-2 text-sm text-[#F5F7FF]">{evalResult.evaluation.rubric_breakdown.score_reasoning}</p>
+        </GlassPanel>
       ) : null}
 
-      {/* Persisted Framework Analyses */}
-      <Card className="p-6">
-        <h2 className="text-lg font-semibold text-slate-900">Saved Framework Analyses ({savedAnalyses.length})</h2>
+      <GlassPanel className="p-6">
+        <h2 className="text-lg font-semibold text-[#F5F7FF]">Saved Framework Analyses ({savedAnalyses.length})</h2>
         <div className="mt-4 space-y-3">
           {savedAnalyses.length === 0 ? (
-            <p className="text-sm text-slate-500">No framework analyses saved yet in this session.</p>
+            <p className="text-sm text-[#9BA9C2]">No framework analyses saved yet in this session.</p>
           ) : (
             savedAnalyses.map((item) => (
-              <div key={item.id} className="rounded-xl border border-slate-200 p-4">
+              <div key={item.id} className="rounded-xl border border-white/10 bg-white/5 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-slate-900">{item.title}</span>
+                    <span className="font-bold text-[#F5F7FF]">{item.title}</span>
                     <Badge variant="indigo">{formatLabel(item.framework_type)}</Badge>
                     <Badge variant="slate">Rev {item.revision_number}</Badge>
                   </div>
-                  <button
-                    type="button"
-                    disabled={evaluateMutation.isPending}
-                    onClick={() => evaluateMutation.mutate(item)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 disabled:opacity-50"
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    <span>{evaluateMutation.isPending ? 'Evaluating...' : 'Evaluate with Gemini AI'}</span>
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <GlowButton
+                      type="button"
+                      variant="ghost"
+                      onClick={() => startEditing(item)}
+                      className="px-3 py-1.5 text-xs"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                      <span>Edit</span>
+                    </GlowButton>
+                    <GlowButton
+                      type="button"
+                      variant="secondary"
+                      disabled={evaluateMutation.isPending}
+                      onClick={() => evaluateMutation.mutate(item)}
+                      className="px-3 py-1.5 text-xs"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>{evaluateMutation.isPending ? 'Evaluating...' : 'Evaluate with Gemini AI'}</span>
+                    </GlowButton>
+                  </div>
                 </div>
-                <p className="mt-2 text-sm text-slate-700">{item.summary_notes}</p>
+                <p className="mt-2 text-sm text-[#9BA9C2]">{item.summary_notes}</p>
                 {item.framework_type === 'break_even' ? (
-                  <div className="mt-3 flex flex-wrap gap-3 text-xs">
-                    <span className="rounded-lg bg-emerald-50 px-3 py-1 font-semibold text-emerald-800">
+                  <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                    <Badge variant="emerald">
                       Break-Even Orders: {String(item.calculated_metrics_json.break_even_orders)}
-                    </span>
-                    <span className="rounded-lg bg-slate-100 px-3 py-1 font-semibold text-slate-800">
-                      Break-Even Revenue: {formatINR(String(item.calculated_metrics_json.break_even_revenue_inr))}
-                    </span>
-                    <span className="rounded-lg bg-slate-100 px-3 py-1 font-medium text-slate-700">
-                      Contribution Margin: {formatINR(String(item.calculated_metrics_json.contribution_margin_per_order_inr))}/order
-                    </span>
+                    </Badge>
+                    <Badge variant="teal">
+                      Revenue: {formatINR(String(item.calculated_metrics_json.break_even_revenue_inr))}
+                    </Badge>
+                    <Badge variant="slate">
+                      Margin: {formatINR(String(item.calculated_metrics_json.contribution_margin_per_order_inr))}/order
+                    </Badge>
                   </div>
                 ) : null}
-                <p className="mt-2 text-[11px] text-slate-400">Saved {formatDateTime(item.updated_at)}</p>
+                <p className="mt-2 text-[11px] text-[#9BA9C2]/70">Saved {formatDateTime(item.updated_at)}</p>
               </div>
             ))
           )}
         </div>
-      </Card>
+      </GlassPanel>
     </div>
   );
 }

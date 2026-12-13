@@ -6,7 +6,10 @@ import {
   BarChart3,
   BookOpen,
   Compass,
+  EyeOff,
+  Flag,
   GitCompare,
+  GraduationCap,
   Layers,
   LayoutDashboard,
   LogOut,
@@ -14,14 +17,21 @@ import {
   Menu,
   MessageSquare,
   Network,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Rocket,
   Sliders,
+  Sparkles,
   Trophy,
   UserCircle,
+  Users,
+  Wallet,
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useAccessibility } from '../../context/AccessibilityContext';
 import { sessionApi } from '../../api/services';
-import { formatINR } from '../../lib/format';
+import { formatINR, formatLabel } from '../../lib/format';
 
 interface NavItem {
   to: string;
@@ -30,10 +40,12 @@ interface NavItem {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { user, logout } = useAuth();
+  const { user, profile, logout } = useAuth();
+  const { reducedMotion, disable3D, toggleReducedMotion, toggleDisable3D } = useAccessibility();
   const { sessionId } = useParams<{ sessionId?: string }>();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
 
   const sessionQuery = useQuery({
     queryKey: ['session', sessionId],
@@ -42,25 +54,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     staleTime: 10_000,
   });
 
+  const selectedJourney =
+    typeof profile?.metadata_json?.selected_journey === 'string'
+      ? formatLabel(profile.metadata_json.selected_journey)
+      : 'All Journeys';
+
   const sessionNav: NavItem[] = sessionId
     ? [
-        { to: `/sessions/${sessionId}/hub`, label: 'Startup Hub', icon: LayoutDashboard },
-        { to: `/sessions/${sessionId}/connect-the-dots`, label: 'Connect the Dots', icon: Network },
+        { to: `/sessions/${sessionId}/hub`, label: 'Startup Hub 3D', icon: LayoutDashboard },
+        { to: `/sessions/${sessionId}/missions`, label: 'Mission Map', icon: Flag },
+        { to: `/sessions/${sessionId}/connect-the-dots`, label: 'Concept Connector', icon: Network },
         { to: `/sessions/${sessionId}/decision-arena`, label: 'Decision Arena', icon: Sliders },
         { to: `/sessions/${sessionId}/marketing-arena`, label: 'Marketing Arena', icon: Megaphone },
+        { to: `/sessions/${sessionId}/finance`, label: 'Finance Control', icon: Wallet },
         { to: `/sessions/${sessionId}/boardroom-crisis`, label: 'Boardroom Crisis', icon: AlertTriangle },
         { to: `/sessions/${sessionId}/mentor`, label: 'Business Mentor AI', icon: MessageSquare },
-        { to: `/sessions/${sessionId}/frameworks`, label: 'Theory to Reality', icon: Layers },
+        { to: `/sessions/${sessionId}/frameworks`, label: 'Frameworks', icon: Layers },
         { to: `/sessions/${sessionId}/reflections`, label: 'Reflections & Eval', icon: BookOpen },
-        { to: `/sessions/${sessionId}/results`, label: 'Session Results', icon: Trophy },
+        { to: `/sessions/${sessionId}/results`, label: 'Results & Replay', icon: Trophy },
       ]
     : [];
 
   const globalNav: NavItem[] = [
-    { to: '/onboarding', label: 'Scenarios & Sessions', icon: Compass },
-    { to: '/progress', label: 'Learning Progress', icon: BarChart3 },
-    { to: '/compare', label: 'Replay & Compare', icon: GitCompare },
-    { to: '/profile', label: 'Learner Profile', icon: UserCircle },
+    { to: '/dashboard', label: 'Overview', icon: Sparkles },
+    { to: '/onboarding', label: 'Learning Journeys', icon: Compass },
+    { to: '/startup-setup', label: 'Startup Setup', icon: Rocket },
+    { to: '/progress', label: 'Learning Analytics', icon: BarChart3 },
+    { to: '/compare', label: 'Compare Sessions', icon: GitCompare },
+    { to: '/educator', label: 'Educator (Planned)', icon: GraduationCap },
+    { to: '/classrooms', label: 'Classrooms (Planned)', icon: Users },
+    { to: '/profile', label: 'Profile & Settings', icon: UserCircle },
   ];
 
   async function handleLogout() {
@@ -76,115 +99,172 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         key={to}
         to={to}
         onClick={() => setMobileOpen(false)}
+        title={collapsed ? label : undefined}
         className={({ isActive }) =>
-          `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+          `flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-all ${
             isActive
-              ? 'bg-indigo-50 text-indigo-700'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              ? 'bg-[#8B7CFF]/20 text-[#F5F7FF] ring-1 ring-[#8B7CFF]/45'
+              : 'text-[#9BA9C2] hover:bg-white/5 hover:text-[#F5F7FF]'
           }`
         }
       >
-        <Icon className="h-4 w-4 shrink-0" />
-        <span className="truncate">{label}</span>
+        <Icon className="h-4 w-4 shrink-0 text-[#8B7CFF]" />
+        {!collapsed ? <span className="truncate">{label}</span> : null}
       </NavLink>
     ));
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="vv-ambient-bg min-h-screen text-[#F5F7FF]">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-4 lg:px-6">
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0B1020]/85 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-[1520px] items-center justify-between px-4 lg:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
-              aria-label="Toggle navigation"
+              aria-label="Toggle mobile navigation"
               onClick={() => setMobileOpen((v) => !v)}
-              className="rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 lg:hidden"
+              className="rounded-lg p-1.5 text-[#9BA9C2] hover:bg-white/10 lg:hidden"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <Link to="/onboarding" className="flex items-center gap-2 font-bold text-slate-900">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-xs font-extrabold text-white">
+            <Link to="/dashboard" className="flex items-center gap-2 font-bold text-[#F5F7FF]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#8B7CFF] to-[#37D6C0] text-xs font-extrabold text-[#0B1020] shadow-[0_0_16px_rgba(139,124,255,0.4)]">
                 VV
               </span>
               <span className="text-base tracking-tight">VentureVerse</span>
             </Link>
-            {sessionQuery.data ? (
-              <div className="hidden items-center gap-2 border-l border-slate-200 pl-3 text-xs text-slate-600 md:flex">
-                <span className="font-semibold text-slate-900">
-                  QuickBite #{sessionQuery.data.session_number}
-                </span>
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium">
-                  Turn {sessionQuery.data.current_turn}
-                </span>
-                {state ? (
-                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700 tabular-nums">
-                    Cash: {formatINR(state.cash_balance)}
+
+            <div className="hidden items-center gap-2 border-l border-white/10 pl-3 text-xs md:flex">
+              <span className="rounded-full bg-[#8B7CFF]/15 px-2.5 py-0.5 font-medium text-[#C4B5FD] ring-1 ring-[#8B7CFF]/30">
+                {selectedJourney}
+              </span>
+              {sessionQuery.data ? (
+                <>
+                  <span className="font-semibold text-[#F5F7FF]">
+                    QuickBite #{sessionQuery.data.session_number}
                   </span>
-                ) : null}
-              </div>
-            ) : null}
+                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-[#9BA9C2]">
+                    Turn {sessionQuery.data.current_turn}
+                  </span>
+                  {state ? (
+                    <span className="rounded-full bg-[#39D9A5]/15 px-2.5 py-0.5 font-semibold text-[#39D9A5] tabular-nums ring-1 ring-[#39D9A5]/30">
+                      {formatINR(state.cash_balance)}
+                    </span>
+                  ) : null}
+                </>
+              ) : null}
+            </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Link
-              to="/profile"
-              className="hidden text-right text-xs sm:block hover:opacity-80"
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={toggleDisable3D}
+              title="Toggle 3D WebGL scenes for performance or accessibility"
+              className={`hidden items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors sm:inline-flex ${
+                disable3D
+                  ? 'border-[#F6B94B]/40 bg-[#F6B94B]/15 text-[#F6B94B]'
+                  : 'border-white/10 bg-white/5 text-[#9BA9C2] hover:text-[#F5F7FF]'
+              }`}
             >
-              <p className="font-semibold text-slate-900">{user?.full_name}</p>
-              <p className="text-slate-500">{user?.email}</p>
+              <EyeOff className="h-3 w-3" />
+              <span>{disable3D ? '3D Off' : '3D On'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleReducedMotion}
+              title="Toggle reduced motion"
+              className={`hidden rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors md:inline-flex ${
+                reducedMotion
+                  ? 'border-[#37D6C0]/40 bg-[#37D6C0]/15 text-[#37D6C0]'
+                  : 'border-white/10 bg-white/5 text-[#9BA9C2] hover:text-[#F5F7FF]'
+              }`}
+            >
+              {reducedMotion ? 'Motion Reduced' : 'Motion Full'}
+            </button>
+
+            <Link to="/profile" className="hidden text-right text-xs hover:opacity-80 sm:block">
+              <p className="font-semibold text-[#F5F7FF]">{user?.full_name}</p>
+              <p className="text-[#9BA9C2]">{user?.email}</p>
             </Link>
+
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-[#F5F7FF] hover:bg-white/10"
             >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>Sign out</span>
+              <LogOut className="h-3.5 w-3.5 text-[#FF647C]" />
+              <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1440px]">
-        {/* Desktop Sidebar */}
-        <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white lg:block">
-          <div className="sticky top-14 flex h-[calc(100vh-3.5rem)] flex-col justify-between overflow-y-auto p-4">
-            <nav aria-label="Primary navigation" className="space-y-6">
+      <div className="mx-auto flex max-w-[1520px]">
+        {/* Collapsible Desktop Sidebar */}
+        <aside
+          className={`hidden shrink-0 border-r border-white/10 bg-[#0B1020]/70 transition-all lg:block ${
+            collapsed ? 'w-20' : 'w-64'
+          }`}
+        >
+          <div className="sticky top-14 flex h-[calc(100vh-3.5rem)] flex-col justify-between overflow-y-auto p-3">
+            <nav aria-label="Primary navigation" className="space-y-5">
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setCollapsed((v) => !v)}
+                  aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                  className="rounded-lg p-1.5 text-[#9BA9C2] hover:bg-white/10 hover:text-[#F5F7FF]"
+                >
+                  {collapsed ? (
+                    <PanelLeftOpen className="h-4 w-4" />
+                  ) : (
+                    <PanelLeftClose className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+
               {sessionNav.length > 0 ? (
                 <div>
-                  <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    Active Simulation
-                  </p>
+                  {!collapsed ? (
+                    <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#37D6C0]">
+                      Active QuickBite Session
+                    </p>
+                  ) : null}
                   <div className="mt-2 space-y-1">{renderLinks(sessionNav)}</div>
                 </div>
               ) : null}
 
               <div>
-                <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Learner Platform
-                </p>
+                {!collapsed ? (
+                  <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#9BA9C2]/70">
+                    Platform
+                  </p>
+                ) : null}
                 <div className="mt-2 space-y-1">{renderLinks(globalNav)}</div>
               </div>
             </nav>
 
-            <div className="rounded-lg bg-slate-50 p-3 text-[11px] text-slate-500">
-              All business metrics are calculated deterministically by the VentureVerse backend.
-            </div>
+            {!collapsed ? (
+              <div className="rounded-xl border border-white/10 bg-[#111A2E]/80 p-3 text-[11px] text-[#9BA9C2]">
+                Deterministic PostgreSQL simulation · Live Gemini AI mentoring.
+              </div>
+            ) : null}
           </div>
         </aside>
 
         {/* Mobile Drawer */}
         {mobileOpen ? (
           <div className="fixed inset-0 z-40 flex lg:hidden">
-            <div className="fixed inset-0 bg-slate-900/40" onClick={() => setMobileOpen(false)} />
-            <div className="relative z-50 flex w-72 flex-col bg-white p-4 shadow-xl">
+            <div className="fixed inset-0 bg-black/70" onClick={() => setMobileOpen(false)} />
+            <div className="relative z-50 flex w-72 flex-col border-r border-white/10 bg-[#0B1020] p-4 shadow-2xl">
               <div className="mb-4 flex items-center justify-between">
-                <span className="font-bold text-slate-900">Navigation</span>
+                <span className="font-bold text-[#F5F7FF]">VentureVerse Navigation</span>
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
+                  className="rounded-lg p-1 text-[#9BA9C2] hover:bg-white/10"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -192,15 +272,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <nav className="space-y-5 overflow-y-auto">
                 {sessionNav.length > 0 ? (
                   <div>
-                    <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                      Active Simulation
+                    <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#37D6C0]">
+                      Active QuickBite Session
                     </p>
                     <div className="mt-2 space-y-1">{renderLinks(sessionNav)}</div>
                   </div>
                 ) : null}
                 <div>
-                  <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    Learner Platform
+                  <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#9BA9C2]/70">
+                    Platform
                   </p>
                   <div className="mt-2 space-y-1">{renderLinks(globalNav)}</div>
                 </div>
@@ -209,7 +289,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         ) : null}
 
-        {/* Main Content */}
+        {/* Main Workspace */}
         <main className="min-w-0 flex-1 px-4 py-6 lg:px-8">{children}</main>
       </div>
     </div>

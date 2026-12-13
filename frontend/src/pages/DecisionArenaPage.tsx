@@ -11,18 +11,21 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Play, Sliders } from 'lucide-react';
-import { sessionApi } from '../api/services';
+import { Play, Send, Sliders } from 'lucide-react';
+import { aiApi, sessionApi } from '../api/services';
+import { AICharacterCard } from '../components/ai/AICharacterCard';
 import {
   Badge,
-  Card,
+  ChartPanel,
   ErrorBanner,
+  GlassPanel,
+  GlowButton,
   LoadingBlock,
   MetricTile,
   SuccessBanner,
 } from '../components/ui/Primitives';
 import { formatDateTime, formatINR, formatLabel, formatPercent, makeIdempotencyKey, toNumber } from '../lib/format';
-import type { DecisionExecutionResponse, DecisionType } from '../types/api';
+import type { BusinessMentorResponse, DecisionExecutionResponse, DecisionType } from '../types/api';
 
 export function DecisionArenaPage() {
   const { sessionId } = useParams<{ sessionId: string }>();
@@ -38,6 +41,10 @@ export function DecisionArenaPage() {
   const [pricePerOrder, setPricePerOrder] = useState(320);
   const [discountPercent, setDiscountPercent] = useState(5);
   const [lastOutcome, setLastOutcome] = useState<DecisionExecutionResponse | null>(null);
+
+  // Embedded live Gemini Socratic Business Mentor state
+  const [mentorQuestion, setMentorQuestion] = useState('');
+  const [mentorReply, setMentorReply] = useState<BusinessMentorResponse | null>(null);
 
   const stateQuery = useQuery({
     queryKey: ['state', sessionId],
@@ -84,43 +91,58 @@ export function DecisionArenaPage() {
     },
   });
 
+  const mentorMutation = useMutation({
+    mutationFn: () =>
+      aiApi.askMentor(sessionId!, {
+        question: mentorQuestion.trim(),
+        focus_area: 'general',
+      }),
+    onSuccess: (res) => {
+      setMentorReply(res);
+      setMentorQuestion('');
+    },
+  });
+
   if (stateQuery.isLoading || snapshotsQuery.isLoading) {
-    return <LoadingBlock label="Loading Decision Arena simulation state..." />;
+    return <LoadingBlock label="Loading Decision Arena & Business Mentor..." />;
   }
 
-  if (stateQuery.error) {
+  if (stateQuery.error || !stateQuery.data) {
     return <ErrorBanner error={stateQuery.error} onRetry={() => void stateQuery.refetch()} />;
   }
 
-  const state = stateQuery.data!;
+  const state = stateQuery.data;
   const snapshots = snapshotsQuery.data ?? [];
   const decisions = decisionsQuery.data ?? [];
   const totalOutlay = marketingSpend + deliveryInvestment + teamInvestment + techInvestment;
   const availableCash = toNumber(state.cash_balance);
-  const satisfaction = toNumber((state.extra_metrics?.customer_satisfaction as string | number | undefined) ?? state.brand_reputation);
+  const satisfaction = toNumber(
+    (state.extra_metrics?.customer_satisfaction as string | number | undefined) ?? state.brand_reputation,
+  );
 
   const chartData = snapshots.map((snap) => ({
     turn: `T${snap.turn_number}`,
     cash: toNumber(snap.cash_balance),
     revenue: toNumber(snap.period_revenue),
     expenses: toNumber(snap.period_expenses),
-    orders: snap.orders_fulfilled,
   }));
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div className="border-b border-slate-200 pb-5">
+    <div className="mx-auto max-w-7xl space-y-6">
+      <div className="border-b border-white/10 pb-5">
         <Badge variant="indigo">
           <Sliders className="h-3.5 w-3.5" />
-          <span>Decision Arena · Deterministic Simulation</span>
+          <span>Decision Arena &amp; Live AI Mentor · Turn {state.turn_number}</span>
         </Badge>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">Turn {state.turn_number} Business Decisions</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Allocate QuickBite&apos;s capital across marketing, delivery fleet, team, and tech. Every financial and operational outcome is computed deterministically by the backend.
+        <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">
+          Strategic Decision Workspace
+        </h1>
+        <p className="mt-1 text-sm text-[#9BA9C2]">
+          Configure capital allocation and pricing on the left, or consult your Socratic Gemini Business Mentor on the right before executing.
         </p>
       </div>
 
-      {/* Persisted Metrics Grid */}
+      {/* Persisted Metrics Row */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <MetricTile
           label="Cash Balance"
@@ -131,7 +153,7 @@ export function DecisionArenaPage() {
         <MetricTile
           label="Revenue & Expenses"
           value={formatINR(state.cumulative_revenue)}
-          subtext={`Cumulative expenses: ${formatINR(state.cumulative_expenses)}`}
+          subtext={`Expenses: ${formatINR(state.cumulative_expenses)}`}
         />
         <MetricTile
           label="Customers & CAC"
@@ -141,50 +163,23 @@ export function DecisionArenaPage() {
         <MetricTile
           label="Operations & Reputation"
           value={`${state.operational_capacity} cap`}
-          subtext={`Orders: ${state.total_orders} · Sat: ${satisfaction.toFixed(1)} · Morale: ${formatPercent(state.team_morale, '')} · Share: ${formatPercent(state.market_share)}`}
+          subtext={`Orders: ${state.total_orders} · Sat: ${satisfaction.toFixed(1)} · Morale: ${formatPercent(state.team_morale, '')}`}
         />
       </div>
 
-      {/* Recharts Snapshot Visualization */}
-      {chartData.length > 0 ? (
-        <Card className="p-5">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-semibold text-slate-900">Persisted Financial Trajectory</h2>
-              <p className="text-xs text-slate-500">Actual turn-by-turn snapshots from PostgreSQL</p>
-            </div>
-            <Badge variant="emerald">Authoritative Snapshots</Badge>
-          </div>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="turn" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(val: number) => formatINR(val)} />
-                <Legend />
-                <Line type="monotone" dataKey="cash" name="Cash Balance (INR)" stroke="#4f46e5" strokeWidth={2.5} />
-                <Line type="monotone" dataKey="revenue" name="Period Revenue (INR)" stroke="#059669" strokeWidth={2} />
-                <Line type="monotone" dataKey="expenses" name="Period Expenses (INR)" stroke="#e11d48" strokeWidth={2} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-      ) : null}
-
-      <div className="grid gap-6 lg:grid-cols-5">
-        {/* Decision Form */}
-        <Card className="p-6 lg:col-span-3">
-          <h2 className="text-lg font-semibold text-slate-900">Execute Next Business Decision</h2>
-          <p className="mt-1 text-xs text-slate-600">
-            Planned discretionary spend: <strong className="text-slate-900">{formatINR(totalOutlay)}</strong> of{' '}
-            <strong className="text-slate-900">{formatINR(availableCash)}</strong> available cash.
+      {/* Split Workspace: Left Decision Form | Right Live Gemini Business Mentor */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <GlassPanel elevated className="p-6 lg:col-span-7">
+          <h2 className="text-lg font-semibold text-[#F5F7FF]">Execute Turn {state.turn_number + 1} Decision</h2>
+          <p className="mt-1 text-xs text-[#9BA9C2]">
+            Planned discretionary spend: <strong className="text-[#37D6C0]">{formatINR(totalOutlay)}</strong> of{' '}
+            <strong className="text-[#F5F7FF]">{formatINR(availableCash)}</strong> available cash.
           </p>
 
           {lastOutcome ? (
             <div className="mt-4">
               <SuccessBanner
-                message={`Turn ${lastOutcome.executed_turn} executed! Net cash balance is now ${formatINR(
+                message={`Turn ${lastOutcome.executed_turn} executed! Cash balance is now ${formatINR(
                   lastOutcome.business_state.cash_balance,
                 )} with ${lastOutcome.snapshot.orders_fulfilled} orders fulfilled.`}
               />
@@ -206,14 +201,14 @@ export function DecisionArenaPage() {
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="dec-type" className="block text-xs font-semibold uppercase text-slate-600">
+                <label htmlFor="dec-type" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
                   Decision Category
                 </label>
                 <select
                   id="dec-type"
                   value={decisionType}
                   onChange={(e) => setDecisionType(e.target.value as DecisionType)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
                 >
                   <option value="strategy">Strategy</option>
                   <option value="operations">Operations</option>
@@ -224,7 +219,7 @@ export function DecisionArenaPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="dec-summary" className="block text-xs font-semibold uppercase text-slate-600">
+                <label htmlFor="dec-summary" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
                   Decision Summary
                 </label>
                 <input
@@ -235,103 +230,41 @@ export function DecisionArenaPage() {
                   value={summary}
                   onChange={(e) => setSummary(e.target.value)}
                   placeholder="e.g., Expand delivery fleet before scaling marketing"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
                 />
               </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="dec-mkt" className="block text-xs font-semibold text-slate-700">
-                  Marketing Spend (INR)
-                </label>
-                <input
-                  id="dec-mkt"
-                  type="number"
-                  min={0}
-                  step={1000}
-                  value={marketingSpend}
-                  onChange={(e) => setMarketingSpend(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
-                />
-              </div>
-              <div>
-                <label htmlFor="dec-del" className="block text-xs font-semibold text-slate-700">
-                  Delivery Capacity Investment (INR)
-                </label>
-                <input
-                  id="dec-del"
-                  type="number"
-                  min={0}
-                  step={1000}
-                  value={deliveryInvestment}
-                  onChange={(e) => setDeliveryInvestment(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
-                />
-              </div>
-              <div>
-                <label htmlFor="dec-team" className="block text-xs font-semibold text-slate-700">
-                  Team & HR Investment (INR)
-                </label>
-                <input
-                  id="dec-team"
-                  type="number"
-                  min={0}
-                  step={1000}
-                  value={teamInvestment}
-                  onChange={(e) => setTeamInvestment(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
-                />
-              </div>
-              <div>
-                <label htmlFor="dec-tech" className="block text-xs font-semibold text-slate-700">
-                  Technology Investment (INR)
-                </label>
-                <input
-                  id="dec-tech"
-                  type="number"
-                  min={0}
-                  step={1000}
-                  value={techInvestment}
-                  onChange={(e) => setTechInvestment(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
-                />
-              </div>
-              <div>
-                <label htmlFor="dec-price" className="block text-xs font-semibold text-slate-700">
-                  Price per Order (₹150 – ₹800)
-                </label>
-                <input
-                  id="dec-price"
-                  type="number"
-                  min={150}
-                  max={800}
-                  step={10}
-                  value={pricePerOrder}
-                  onChange={(e) => setPricePerOrder(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
-                />
-              </div>
-              <div>
-                <label htmlFor="dec-disc" className="block text-xs font-semibold text-slate-700">
-                  Discount % (0% – 40%)
-                </label>
-                <input
-                  id="dec-disc"
-                  type="number"
-                  min={0}
-                  max={40}
-                  step={1}
-                  value={discountPercent}
-                  onChange={(e) => setDiscountPercent(Number(e.target.value))}
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tabular-nums"
-                />
-              </div>
+              {[
+                { id: 'dec-mkt', label: 'Marketing Spend (INR)', val: marketingSpend, set: setMarketingSpend, min: 0, max: 500000, step: 1000 },
+                { id: 'dec-del', label: 'Delivery Capacity Investment (INR)', val: deliveryInvestment, set: setDeliveryInvestment, min: 0, max: 500000, step: 1000 },
+                { id: 'dec-team', label: 'Team & HR Investment (INR)', val: teamInvestment, set: setTeamInvestment, min: 0, max: 500000, step: 1000 },
+                { id: 'dec-tech', label: 'Technology Investment (INR)', val: techInvestment, set: setTechInvestment, min: 0, max: 500000, step: 1000 },
+                { id: 'dec-price', label: 'Price per Order (₹150 – ₹800)', val: pricePerOrder, set: setPricePerOrder, min: 150, max: 800, step: 10 },
+                { id: 'dec-disc', label: 'Discount % (0% – 40%)', val: discountPercent, set: setDiscountPercent, min: 0, max: 40, step: 1 },
+              ].map((f) => (
+                <div key={f.id}>
+                  <label htmlFor={f.id} className="block text-xs font-semibold text-[#9BA9C2]">
+                    {f.label}
+                  </label>
+                  <input
+                    id={f.id}
+                    type="number"
+                    min={f.min}
+                    max={f.max}
+                    step={f.step}
+                    value={f.val}
+                    onChange={(e) => f.set(Number(e.target.value))}
+                    className="mt-1 w-full rounded-xl border px-3 py-2 text-sm tabular-nums"
+                  />
+                </div>
+              ))}
             </div>
 
             <div>
-              <label htmlFor="dec-rat" className="block text-xs font-semibold uppercase text-slate-600">
-                Strategic Rationale & Expected Trade-offs
+              <label htmlFor="dec-rat" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
+                Strategic Rationale &amp; Expected Trade-offs
               </label>
               <textarea
                 id="dec-rat"
@@ -339,47 +272,135 @@ export function DecisionArenaPage() {
                 value={rationale}
                 onChange={(e) => setRationale(e.target.value)}
                 placeholder="Explain why you chose this allocation and what risks you anticipate..."
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-xl border px-3 py-2 text-sm"
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={submitMutation.isPending}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-            >
+            <GlowButton type="submit" disabled={submitMutation.isPending}>
               <Play className="h-4 w-4" />
               <span>{submitMutation.isPending ? 'Running Simulation...' : 'Submit Decision & Run Turn'}</span>
-            </button>
+            </GlowButton>
           </form>
-        </Card>
+        </GlassPanel>
 
-        {/* Decision History */}
-        <Card className="p-6 lg:col-span-2">
-          <h2 className="text-lg font-semibold text-slate-900">Decision History ({decisions.length})</h2>
-          <div className="mt-4 space-y-3 max-h-[540px] overflow-y-auto">
+        {/* Right Split: Live Gemini Business Mentor */}
+        <div className="space-y-4 lg:col-span-5">
+          <AICharacterCard
+            agent="business_mentor"
+            status={mentorMutation.isPending ? 'thinking' : mentorMutation.error ? 'error' : 'ready'}
+            compact
+            message="Ask me about cash runway, pricing elasticity, or delivery capacity bottlenecks before locking in your turn."
+          />
+
+          <GlassPanel className="space-y-4 p-5">
+            {mentorMutation.error ? (
+              <ErrorBanner error={mentorMutation.error} title="Business Mentor unavailable" />
+            ) : null}
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                mentorMutation.mutate();
+              }}
+              className="space-y-3"
+            >
+              <label htmlFor="inline-mentor-q" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
+                Ask Socratic Mentor (Live Gemini)
+              </label>
+              <textarea
+                id="inline-mentor-q"
+                rows={2}
+                required
+                minLength={5}
+                value={mentorQuestion}
+                onChange={(e) => setMentorQuestion(e.target.value)}
+                placeholder="e.g., How will increasing marketing spend affect delivery capacity this turn?"
+                className="w-full rounded-xl border px-3 py-2 text-sm"
+              />
+              <GlowButton
+                type="submit"
+                variant="secondary"
+                disabled={mentorMutation.isPending}
+                className="w-full text-xs"
+              >
+                <Send className="h-3.5 w-3.5" />
+                <span>{mentorMutation.isPending ? 'Consulting Gemini...' : 'Ask Business Mentor'}</span>
+              </GlowButton>
+            </form>
+
+            {mentorReply ? (
+              <div className="space-y-3 rounded-xl border border-[#8B7CFF]/35 bg-[#0B1020]/70 p-4 text-xs">
+                <p className="leading-relaxed text-[#F5F7FF]">{mentorReply.guidance.socratic_guidance}</p>
+                {Object.keys(mentorReply.guidance.cited_actual_metrics).length > 0 ? (
+                  <div className="rounded-lg bg-[#39D9A5]/10 p-2.5 text-[#A7F3D0]">
+                    <p className="font-bold uppercase text-[10px]">Cited Actual Metrics</p>
+                    {Object.entries(mentorReply.guidance.cited_actual_metrics).map(([k, v]) => (
+                      <p key={k}>
+                        {k}: <strong>{v}</strong>
+                      </p>
+                    ))}
+                  </div>
+                ) : null}
+                {mentorReply.guidance.follow_up_questions.length > 0 ? (
+                  <div className="text-[#C4B5FD]">
+                    <p className="font-bold uppercase text-[10px]">Socratic Follow-up</p>
+                    <p className="mt-0.5">{mentorReply.guidance.follow_up_questions[0]}</p>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </GlassPanel>
+        </div>
+      </div>
+
+      {/* Snapshot Trajectory & Decision History */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          {chartData.length > 0 ? (
+            <ChartPanel title="Persisted Financial Trajectory" subtitle="Actual turn snapshots from PostgreSQL">
+              <div className="h-60 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={chartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
+                    <XAxis dataKey="turn" stroke="#9BA9C2" tick={{ fontSize: 11 }} />
+                    <YAxis stroke="#9BA9C2" tick={{ fontSize: 11 }} />
+                    <Tooltip
+                      formatter={(val: number) => formatINR(val)}
+                      contentStyle={{ backgroundColor: '#111A2E', borderColor: 'rgba(139,124,255,0.4)', borderRadius: 12 }}
+                    />
+                    <Legend />
+                    <Line type="monotone" dataKey="cash" name="Cash Balance" stroke="#8B7CFF" strokeWidth={2.5} />
+                    <Line type="monotone" dataKey="revenue" name="Revenue" stroke="#39D9A5" strokeWidth={2} />
+                    <Line type="monotone" dataKey="expenses" name="Expenses" stroke="#FF647C" strokeWidth={2} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </ChartPanel>
+          ) : null}
+        </div>
+
+        <GlassPanel className="p-5 lg:col-span-5">
+          <h2 className="text-base font-semibold text-[#F5F7FF]">Decision History ({decisions.length})</h2>
+          <div className="mt-3 space-y-2.5 max-h-64 overflow-y-auto">
             {decisions.length === 0 ? (
-              <p className="text-sm text-slate-500">
-                No decisions submitted yet. Your executed decisions and calculated impacts will appear here.
-              </p>
+              <p className="text-xs text-[#9BA9C2]">No decisions submitted yet.</p>
             ) : (
               [...decisions].reverse().map((d) => (
-                <div key={d.id} className="rounded-xl border border-slate-200 p-3.5 text-xs">
+                <div key={d.id} className="rounded-xl border border-white/10 bg-white/5 p-3 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-slate-900">Turn {d.turn_number}</span>
+                    <span className="font-bold text-[#F5F7FF]">Turn {d.turn_number}</span>
                     <Badge variant="slate">{formatLabel(d.decision_type)}</Badge>
                   </div>
-                  <p className="mt-1.5 font-medium text-slate-800">{d.summary}</p>
-                  {d.rationale ? <p className="mt-1 text-slate-600">{d.rationale}</p> : null}
-                  <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2 text-[11px] text-slate-500">
-                    <span>Financial impact: {formatINR(d.financial_impact)}</span>
+                  <p className="mt-1 text-[#F5F7FF]/90">{d.summary}</p>
+                  <div className="mt-1.5 flex justify-between text-[11px] text-[#9BA9C2]">
+                    <span>Impact: {formatINR(d.financial_impact)}</span>
                     <span>{formatDateTime(d.created_at)}</span>
                   </div>
                 </div>
               ))
             )}
           </div>
-        </Card>
+        </GlassPanel>
       </div>
     </div>
   );

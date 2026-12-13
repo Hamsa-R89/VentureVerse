@@ -1,12 +1,12 @@
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
   ArrowRight,
   BookOpen,
-  Building2,
   CheckCircle2,
+  Flag,
   Layers,
   Lock,
   Megaphone,
@@ -15,12 +15,15 @@ import {
   PlayCircle,
   Sliders,
   Trophy,
+  Wallet,
 } from 'lucide-react';
 import { scenarioApi, sessionApi } from '../api/services';
+import { IsometricScene, type SceneBuilding } from '../components/3d/IsometricScene';
 import {
   Badge,
-  Card,
   ErrorBanner,
+  GlassPanel,
+  GlowButton,
   InfoCallout,
   LoadingBlock,
   MetricTile,
@@ -30,6 +33,7 @@ import { formatDateTime, formatINR, formatLabel, formatPercent, toNumber } from 
 
 export function StartupHubPage() {
   const { sessionId } = useParams<{ sessionId: string }>();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [missionBanner, setMissionBanner] = useState<string | null>(null);
 
@@ -72,114 +76,172 @@ export function StartupHubPage() {
     },
   });
 
+  const session = sessionQuery.data;
+  const scenario = scenarioQuery.data;
+  const state = session?.business_state;
+
+  const buildings: SceneBuilding[] = useMemo(() => {
+    if (!state || !sessionId) return [];
+    const cash = toNumber(state.cash_balance);
+    const rep = toNumber(state.brand_reputation);
+    const morale = toNumber(state.team_morale);
+
+    return [
+      {
+        id: 'hq',
+        name: 'QuickBite HQ',
+        department: 'Strategy & Decisions',
+        subtitle: 'Open Decision Arena to execute your next business turn',
+        metricLabel: 'Current Turn',
+        metricValue: `Turn ${state.turn_number}`,
+        color: '#8B7CFF',
+        status: 'healthy',
+        position: [0, 0, 0],
+        size: [2.2, 3.0, 2.2],
+        route: `/sessions/${sessionId}/decision-arena`,
+      },
+      {
+        id: 'marketing',
+        name: 'Marketing Arena',
+        department: 'Marketing',
+        subtitle: 'Plan & launch ₹1,00,000 multi-channel campaigns',
+        metricLabel: 'Active Customers',
+        metricValue: `${state.active_customers} (CAC ${formatINR(state.customer_acquisition_cost)})`,
+        color: '#37D6C0',
+        status: 'healthy',
+        position: [-3.4, 0, -1.6],
+        size: [1.8, 2.1, 1.8],
+        route: `/sessions/${sessionId}/marketing-arena`,
+      },
+      {
+        id: 'finance',
+        name: 'Finance Control',
+        department: 'Finance',
+        subtitle: 'Inspect cash runway, revenue, expenses & break-even',
+        metricLabel: 'Cash Balance',
+        metricValue: formatINR(state.cash_balance),
+        color: '#39D9A5',
+        status: cash < 100000 ? 'critical' : cash < 200000 ? 'warning' : 'healthy',
+        position: [3.4, 0, -1.5],
+        size: [1.8, 2.3, 1.8],
+        route: `/sessions/${sessionId}/finance`,
+      },
+      {
+        id: 'operations',
+        name: 'Operations & Delivery',
+        department: 'Operations',
+        subtitle: 'Monitor fleet capacity, orders & fulfilment rate',
+        metricLabel: 'Delivery Capacity',
+        metricValue: `${state.operational_capacity} orders (${state.total_orders} fulfilled)`,
+        color: '#F6B94B',
+        status: rep < 55 ? 'warning' : 'healthy',
+        position: [-3.2, 0, 2.4],
+        size: [2.0, 1.8, 1.8],
+        route: `/sessions/${sessionId}/decision-arena`,
+      },
+      {
+        id: 'hr',
+        name: 'Boardroom & People',
+        department: 'HR & Executive Crisis',
+        subtitle: 'Team morale & executive boardroom crisis response',
+        metricLabel: 'Team Morale',
+        metricValue: `${formatPercent(state.team_morale, '/100')}`,
+        color: '#FF647C',
+        status: morale < 55 ? 'critical' : morale < 70 ? 'warning' : 'healthy',
+        position: [3.2, 0, 2.4],
+        size: [1.7, 1.9, 1.7],
+        route: `/sessions/${sessionId}/boardroom-crisis`,
+      },
+      {
+        id: 'technology',
+        name: 'Tech & AI Pavilion',
+        department: 'Technology & AI',
+        subtitle: 'Consult the live Gemini Socratic Business Mentor',
+        metricLabel: 'Brand Reputation',
+        metricValue: `${formatPercent(state.brand_reputation, '/100')}`,
+        color: '#A78BFA',
+        status: 'healthy',
+        position: [0, 0, -3.7],
+        size: [1.9, 2.5, 1.7],
+        route: `/sessions/${sessionId}/mentor`,
+      },
+    ];
+  }, [sessionId, state]);
+
   if (sessionQuery.isLoading || scenarioQuery.isLoading || missionsQuery.isLoading) {
-    return <LoadingBlock label="Loading QuickBite Startup Hub..." />;
+    return <LoadingBlock label="Loading Interactive 3D QuickBite Startup Hub..." />;
   }
 
   const err = sessionQuery.error || scenarioQuery.error || missionsQuery.error;
-  if (err) {
+  if (err || !session || !scenario || !state) {
     return <ErrorBanner error={err} onRetry={() => void sessionQuery.refetch()} />;
   }
 
-  const session = sessionQuery.data!;
-  const scenario = scenarioQuery.data!;
-  const state = session.business_state!;
   const missions = missionsQuery.data ?? [];
   const decisions = decisionsQuery.data ?? [];
-
   const completedMissions = missions.filter((m) => m.status === 'completed').length;
-  const activeMission = missions.find((m) => m.status === 'in_progress') ?? null;
   const cashDelta = toNumber(state.cash_balance) - toNumber(scenario.initial_capital);
 
   const workspaces = [
-    {
-      to: `/sessions/${sessionId}/connect-the-dots`,
-      title: 'Connect the Dots',
-      desc: 'Explore the React Flow concept graph and get Gemini Concept Connector feedback.',
-      icon: Network,
-      tag: 'M1 · Concept Map',
-    },
-    {
-      to: `/sessions/${sessionId}/decision-arena`,
-      title: 'Decision Arena',
-      desc: 'Allocate capital, set pricing, and observe deterministic simulation consequences.',
-      icon: Sliders,
-      tag: 'Deterministic Engine',
-    },
-    {
-      to: `/sessions/${sessionId}/marketing-arena`,
-      title: 'Marketing Arena',
-      desc: 'Plan and launch a ₹1,00,000 multi-channel campaign integrated with QuickBite demand.',
-      icon: Megaphone,
-      tag: 'M2 · Marketing',
-    },
-    {
-      to: `/sessions/${sessionId}/boardroom-crisis`,
-      title: 'Boardroom Crisis',
-      desc: 'Review executive perspectives and respond to crises triggered by your business state.',
-      icon: AlertTriangle,
-      tag: 'M3 · Crisis',
-    },
-    {
-      to: `/sessions/${sessionId}/frameworks`,
-      title: 'Theory to Reality',
-      desc: 'Apply SWOT, Customer Segmentation, and Break-Even analysis to QuickBite.',
-      icon: Layers,
-      tag: 'Frameworks',
-    },
-    {
-      to: `/sessions/${sessionId}/mentor`,
-      title: 'Business Mentor AI',
-      desc: 'Ask the Socratic Gemini mentor for trade-off hints grounded in your actual metrics.',
-      icon: MessageSquare,
-      tag: 'Live Gemini AI',
-    },
-    {
-      to: `/sessions/${sessionId}/reflections`,
-      title: 'Reflections & Evaluation',
-      desc: 'Submit structured reflections and earn 5-criterion rubric feedback.',
-      icon: BookOpen,
-      tag: 'M4 · Evaluation',
-    },
-    {
-      to: `/sessions/${sessionId}/results`,
-      title: 'Results & Analytics',
-      desc: 'Inspect full turn snapshots, complete the session, or replay & compare strategies.',
-      icon: Trophy,
-      tag: 'Analytics',
-    },
+    { to: `/sessions/${sessionId}/connect-the-dots`, title: 'Connect the Dots', desc: 'Interactive concept graph + Gemini Concept Connector.', icon: Network, tag: 'M1' },
+    { to: `/sessions/${sessionId}/decision-arena`, title: 'Decision Arena + AI', desc: 'Deterministic turn simulation + live Socratic Mentor.', icon: Sliders, tag: 'Simulation' },
+    { to: `/sessions/${sessionId}/marketing-arena`, title: 'Marketing Arena', desc: '₹1,00,000 campaign planner, draft editor & launch.', icon: Megaphone, tag: 'M2' },
+    { to: `/sessions/${sessionId}/finance`, title: 'Finance Control', desc: 'Cash flow, expenses, snapshots & Decimal break-even.', icon: Wallet, tag: 'Finance' },
+    { to: `/sessions/${sessionId}/boardroom-crisis`, title: 'Boardroom Crisis', desc: '5 Executive Perspectives & crisis response options.', icon: AlertTriangle, tag: 'M3' },
+    { to: `/sessions/${sessionId}/frameworks`, title: 'Theory to Reality', desc: 'SWOT, Customer Segmentation & Break-Even.', icon: Layers, tag: 'Frameworks' },
+    { to: `/sessions/${sessionId}/mentor`, title: 'Business Mentor AI', desc: 'Dedicated live Gemini Socratic coaching workspace.', icon: MessageSquare, tag: 'Gemini AI' },
+    { to: `/sessions/${sessionId}/reflections`, title: 'Reflections & Eval', desc: '6-field reflections + 5-criterion rubric evaluator.', icon: BookOpen, tag: 'M4' },
   ];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-end">
+    <div className="mx-auto max-w-7xl space-y-6">
+      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="indigo">Session #{session.session_number}</Badge>
-            <Badge variant={session.status === 'completed' ? 'emerald' : 'slate'}>
-              {formatLabel(session.status)} · Turn {session.current_turn}
-            </Badge>
+            <Badge variant="teal">Turn {session.current_turn}</Badge>
             <Badge variant="emerald">Persisted Simulation Metrics</Badge>
           </div>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900">{scenario.title} — Startup Hub</h1>
-          <p className="mt-1 text-sm text-slate-600">{scenario.description}</p>
+          <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF] sm:text-3xl">
+            {scenario.title} — Interactive 3D Startup Hub
+          </h1>
+          <p className="mt-1 text-sm text-[#9BA9C2]">
+            Rotate, zoom, hover, and click any department building below to inspect real-time metrics and enter its workspace.
+          </p>
         </div>
-        <Link
-          to={`/sessions/${sessionId}/results`}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-        >
-          <Trophy className="h-4 w-4" />
-          <span>View Results</span>
-        </Link>
+
+        <div className="flex flex-wrap gap-2">
+          <Link to={`/sessions/${sessionId}/missions`}>
+            <GlowButton variant="secondary" className="text-xs">
+              <Flag className="h-3.5 w-3.5" />
+              <span>Mission Map</span>
+            </GlowButton>
+          </Link>
+          <Link to={`/sessions/${sessionId}/results`}>
+            <GlowButton variant="primary" className="text-xs">
+              <Trophy className="h-3.5 w-3.5" />
+              <span>Results &amp; Replay</span>
+            </GlowButton>
+          </Link>
+        </div>
       </div>
 
-      {/* Key Persisted Metrics */}
+      {/* Interactive 3D QuickBite Office */}
+      <IsometricScene
+        buildings={buildings}
+        height={400}
+        title={`QuickBite Bengaluru 3D Office · Turn ${state.turn_number} · Click Building to Open Workspace`}
+        onSelectBuilding={(b) => {
+          if (b.route) navigate(b.route);
+        }}
+      />
+
+      {/* Persisted Financial & Operational KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricTile
           label="Cash Balance"
           value={formatINR(state.cash_balance)}
-          subtext={`Starting capital: ${formatINR(scenario.initial_capital)} (${cashDelta >= 0 ? '+' : ''}${formatINR(cashDelta)})`}
+          subtext={`Seed: ${formatINR(scenario.initial_capital)} (${cashDelta >= 0 ? '+' : ''}${formatINR(cashDelta)})`}
           tone={toNumber(state.cash_balance) < 100000 ? 'danger' : 'positive'}
         />
         <MetricTile
@@ -188,38 +250,34 @@ export function StartupHubPage() {
           subtext={`Expenses: ${formatINR(state.cumulative_expenses)}`}
         />
         <MetricTile
-          label="Customers & Orders"
+          label="Customers & Capacity"
           value={`${state.active_customers} active`}
           subtext={`${state.total_orders} orders · Capacity ${state.operational_capacity}`}
         />
         <MetricTile
-          label="Reputation & Retention"
+          label="Reputation & Morale"
           value={formatPercent(state.brand_reputation, '/100')}
           subtext={`Retention: ${formatPercent(state.customer_retention_rate)} · Morale: ${formatPercent(state.team_morale, '/100')}`}
           tone={toNumber(state.brand_reputation) < 55 ? 'warning' : 'default'}
         />
       </div>
 
-      <InfoCallout title="Persisted Simulation Facts vs. Educational Guidance">
-        All financial and operational numbers above are deterministic records stored in PostgreSQL for
-        Session #{session.session_number}. AI coaching in the Business Mentor workspace is clearly
-        separated from authoritative simulation outcomes.
+      <InfoCallout title="Persisted Simulation Facts vs. AI Guidance">
+        All KPIs above and building status beacons in the 3D scene reflect deterministic PostgreSQL records for Session #{session.session_number}.
       </InfoCallout>
 
-      {/* Mission Progression */}
-      <Card className="p-6">
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+      {/* Mission Progression Strip */}
+      <GlassPanel className="p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">Mission Progression</h2>
-            <p className="text-sm text-slate-600">
-              {completedMissions} of {missions.length} missions completed. Missions unlock strictly when backend evidence requirements are met.
+            <h2 className="text-lg font-semibold text-[#F5F7FF]">Mission Progression</h2>
+            <p className="text-xs text-[#9BA9C2]">
+              {completedMissions} of {missions.length} completed · Verified strictly against PostgreSQL activity evidence.
             </p>
           </div>
-          {activeMission ? (
-            <Badge variant="indigo">Current: {activeMission.title}</Badge>
-          ) : (
-            <Badge variant="emerald">All missions completed</Badge>
-          )}
+          <Link to={`/sessions/${sessionId}/missions`} className="text-xs font-semibold text-[#37D6C0] hover:underline">
+            Full Mission Map →
+          </Link>
         </div>
 
         {missionBanner ? (
@@ -239,18 +297,18 @@ export function StartupHubPage() {
               key={m.progress_id}
               className={`rounded-xl border p-4 ${
                 m.status === 'completed'
-                  ? 'border-emerald-200 bg-emerald-50/40'
+                  ? 'border-[#39D9A5]/35 bg-[#39D9A5]/10'
                   : m.status === 'in_progress'
-                    ? 'border-indigo-200 bg-indigo-50/40'
-                    : 'border-slate-200 bg-slate-50/60 opacity-80'
+                    ? 'border-[#8B7CFF]/45 bg-[#8B7CFF]/10'
+                    : 'border-white/10 bg-white/5 opacity-75'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-xs font-semibold text-slate-500">
+                  <p className="text-[11px] font-semibold text-[#9BA9C2]">
                     Mission {m.sequence_order} · {m.code}
                   </p>
-                  <h3 className="mt-0.5 text-sm font-bold text-slate-900">{m.title}</h3>
+                  <h3 className="mt-0.5 text-sm font-bold text-[#F5F7FF]">{m.title}</h3>
                 </div>
                 {m.status === 'completed' ? (
                   <Badge variant="emerald">
@@ -269,108 +327,82 @@ export function StartupHubPage() {
                   </Badge>
                 )}
               </div>
-              <p className="mt-2 text-xs text-slate-600">{m.description}</p>
+              <p className="mt-2 text-xs text-[#9BA9C2]">{m.description}</p>
               {m.status === 'in_progress' ? (
-                <div className="mt-3 flex items-center justify-between gap-2">
-                  <button
+                <div className="mt-3">
+                  <GlowButton
                     type="button"
                     disabled={completeMissionMutation.isPending}
                     onClick={() => {
                       setMissionBanner(null);
                       completeMissionMutation.mutate(m.mission_id);
                     }}
-                    className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                    className="px-3 py-1.5 text-xs"
                   >
-                    {completeMissionMutation.isPending ? 'Verifying evidence...' : 'Verify & Complete Mission'}
-                  </button>
+                    {completeMissionMutation.isPending ? 'Verifying...' : 'Verify & Complete Mission'}
+                  </GlowButton>
                 </div>
               ) : null}
               {m.completed_at ? (
-                <p className="mt-2 text-[11px] text-emerald-700">
+                <p className="mt-2 text-[11px] text-[#39D9A5]">
                   Completed {formatDateTime(m.completed_at)}
                 </p>
               ) : null}
             </div>
           ))}
         </div>
-      </Card>
+      </GlassPanel>
 
-      {/* Workspaces Grid */}
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-900">Simulation Workspaces</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Workspaces Launcher + Recent Decisions */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid gap-3 sm:grid-cols-2 lg:col-span-8">
           {workspaces.map(({ to, title, desc, icon: Icon, tag }) => (
             <Link
               key={to}
               to={to}
-              className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition-all hover:border-indigo-300 hover:shadow-sm"
+              className="vv-glass group flex flex-col justify-between rounded-2xl p-4 transition-all hover:border-[#8B7CFF]/55"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#8B7CFF]/15 text-[#8B7CFF] group-hover:bg-[#8B7CFF] group-hover:text-[#0B1020] transition-colors">
                     <Icon className="h-4 w-4" />
                   </div>
-                  <span className="text-[11px] font-medium text-slate-500">{tag}</span>
+                  <Badge variant="slate">{tag}</Badge>
                 </div>
-                <h3 className="mt-3 text-sm font-bold text-slate-900">{title}</h3>
-                <p className="mt-1 text-xs text-slate-600">{desc}</p>
+                <h3 className="mt-3 text-sm font-bold text-[#F5F7FF]">{title}</h3>
+                <p className="mt-1 text-xs text-[#9BA9C2]">{desc}</p>
               </div>
-              <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-indigo-600">
+              <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#37D6C0]">
                 <span>Open workspace</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </div>
             </Link>
           ))}
         </div>
-      </section>
 
-      {/* 5 Business Departments & Recent Activity */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="p-6 lg:col-span-2">
-          <div className="mb-4 flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-lg font-semibold text-slate-900">QuickBite Departments</h2>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {scenario.departments.map((dept) => (
-              <div key={dept.id} className="rounded-lg border border-slate-200 p-3.5">
-                <p className="text-sm font-bold text-slate-900">{dept.name}</p>
-                <p className="mt-1 text-xs text-slate-600">{dept.description}</p>
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {dept.kpis_owned.slice(0, 3).map((kpi) => (
-                    <span key={kpi} className="rounded bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700">
-                      {kpi}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        <Card className="p-6">
-          <h2 className="text-lg font-semibold text-slate-900">Recent Decisions</h2>
-          <div className="mt-3 space-y-3">
+        <GlassPanel className="p-5 lg:col-span-4">
+          <h2 className="text-base font-semibold text-[#F5F7FF]">Recent Decisions ({decisions.length})</h2>
+          <div className="mt-3 space-y-2.5">
             {decisions.length === 0 ? (
-              <p className="text-sm text-slate-500">
-                No decisions executed yet. Open the Decision Arena or Marketing Arena to make your first move.
+              <p className="text-xs text-[#9BA9C2]">
+                No decisions executed yet. Open Decision Arena or Marketing Arena to begin.
               </p>
             ) : (
               decisions.slice(-5).reverse().map((d) => (
-                <div key={d.id} className="rounded-lg border border-slate-200 p-3">
+                <div key={d.id} className="rounded-xl border border-white/10 bg-white/5 p-3">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-900">Turn {d.turn_number}</span>
+                    <span className="font-bold text-[#F5F7FF]">Turn {d.turn_number}</span>
                     <Badge variant="slate">{formatLabel(d.decision_type)}</Badge>
                   </div>
-                  <p className="mt-1 text-xs text-slate-700">{d.summary}</p>
-                  <p className="mt-1 text-[11px] font-medium text-slate-500">
+                  <p className="mt-1 text-xs text-[#F5F7FF]/90">{d.summary}</p>
+                  <p className="mt-1 text-[11px] text-[#9BA9C2]">
                     Impact: {formatINR(d.financial_impact)}
                   </p>
                 </div>
               ))
             )}
           </div>
-        </Card>
+        </GlassPanel>
       </div>
     </div>
   );

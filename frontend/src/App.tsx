@@ -1,24 +1,35 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './context/AuthContext';
+import { AccessibilityProvider } from './context/AccessibilityContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AppShell } from './components/layout/AppShell';
-import { LoginPage } from './pages/auth/LoginPage';
-import { RegisterPage } from './pages/auth/RegisterPage';
-import { OnboardingPage } from './pages/OnboardingPage';
-import { StartupHubPage } from './pages/StartupHubPage';
-import { ConnectTheDotsPage } from './pages/ConnectTheDotsPage';
-import { DecisionArenaPage } from './pages/DecisionArenaPage';
-import { MarketingArenaPage } from './pages/MarketingArenaPage';
-import { BoardroomCrisisPage } from './pages/BoardroomCrisisPage';
-import { BusinessMentorPage } from './pages/BusinessMentorPage';
-import { FrameworkWorkspacePage } from './pages/FrameworkWorkspacePage';
-import { ReflectionsPage } from './pages/ReflectionsPage';
-import { SessionResultsPage } from './pages/SessionResultsPage';
-import { ProgressDashboardPage } from './pages/ProgressDashboardPage';
-import { CompareSessionsPage } from './pages/CompareSessionsPage';
-import { ProfilePage } from './pages/ProfilePage';
+import { LoadingScene } from './components/ui/Primitives';
+
+// Eager public entry routes for fast first paint; heavy 3D/Chart workspaces are code-split via React.lazy()
+const LandingPage = lazy(() => import('./pages/LandingPage').then((m) => ({ default: m.LandingPage })));
+const LoginPage = lazy(() => import('./pages/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage').then((m) => ({ default: m.OnboardingPage })));
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const StartupSetupPage = lazy(() => import('./pages/StartupSetupPage').then((m) => ({ default: m.StartupSetupPage })));
+const StartupHubPage = lazy(() => import('./pages/StartupHubPage').then((m) => ({ default: m.StartupHubPage })));
+const MissionSelectionPage = lazy(() => import('./pages/MissionSelectionPage').then((m) => ({ default: m.MissionSelectionPage })));
+const ConnectTheDotsPage = lazy(() => import('./pages/ConnectTheDotsPage').then((m) => ({ default: m.ConnectTheDotsPage })));
+const DecisionArenaPage = lazy(() => import('./pages/DecisionArenaPage').then((m) => ({ default: m.DecisionArenaPage })));
+const MarketingArenaPage = lazy(() => import('./pages/MarketingArenaPage').then((m) => ({ default: m.MarketingArenaPage })));
+const FinanceManagementPage = lazy(() => import('./pages/FinanceManagementPage').then((m) => ({ default: m.FinanceManagementPage })));
+const BoardroomCrisisPage = lazy(() => import('./pages/BoardroomCrisisPage').then((m) => ({ default: m.BoardroomCrisisPage })));
+const BusinessMentorPage = lazy(() => import('./pages/BusinessMentorPage').then((m) => ({ default: m.BusinessMentorPage })));
+const FrameworkWorkspacePage = lazy(() => import('./pages/FrameworkWorkspacePage').then((m) => ({ default: m.FrameworkWorkspacePage })));
+const ReflectionsPage = lazy(() => import('./pages/ReflectionsPage').then((m) => ({ default: m.ReflectionsPage })));
+const SessionResultsPage = lazy(() => import('./pages/SessionResultsPage').then((m) => ({ default: m.SessionResultsPage })));
+const ProgressDashboardPage = lazy(() => import('./pages/ProgressDashboardPage').then((m) => ({ default: m.ProgressDashboardPage })));
+const CompareSessionsPage = lazy(() => import('./pages/CompareSessionsPage').then((m) => ({ default: m.CompareSessionsPage })));
+const EducatorDashboardPage = lazy(() => import('./pages/EducatorDashboardPage').then((m) => ({ default: m.EducatorDashboardPage })));
+const ClassroomManagementPage = lazy(() => import('./pages/ClassroomManagementPage').then((m) => ({ default: m.ClassroomManagementPage })));
+const ProfilePage = lazy(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -39,39 +50,60 @@ function ProtectedShell({ children }: { children: React.ReactNode }) {
 
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+    <Suspense
+      fallback={
+        <div className="vv-ambient-bg flex min-h-screen items-center justify-center p-6">
+          <div className="w-full max-w-md">
+            <LoadingScene label="Loading VentureVerse 3D workspace..." />
+          </div>
+        </div>
+      }
+    >
+      <Routes>
+        {/* Public Screens 01 & 02 */}
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
 
-      <Route path="/onboarding" element={<ProtectedShell><OnboardingPage /></ProtectedShell>} />
-      <Route path="/progress" element={<ProtectedShell><ProgressDashboardPage /></ProtectedShell>} />
-      <Route path="/compare" element={<ProtectedShell><CompareSessionsPage /></ProtectedShell>} />
-      <Route path="/profile" element={<ProtectedShell><ProfilePage /></ProtectedShell>} />
+        {/* Protected Global Platform Screens */}
+        <Route path="/dashboard" element={<ProtectedShell><DashboardPage /></ProtectedShell>} />
+        <Route path="/onboarding" element={<ProtectedShell><OnboardingPage /></ProtectedShell>} />
+        <Route path="/startup-setup" element={<ProtectedShell><StartupSetupPage /></ProtectedShell>} />
+        <Route path="/progress" element={<ProtectedShell><ProgressDashboardPage /></ProtectedShell>} />
+        <Route path="/compare" element={<ProtectedShell><CompareSessionsPage /></ProtectedShell>} />
+        <Route path="/educator" element={<ProtectedShell><EducatorDashboardPage /></ProtectedShell>} />
+        <Route path="/classrooms" element={<ProtectedShell><ClassroomManagementPage /></ProtectedShell>} />
+        <Route path="/profile" element={<ProtectedShell><ProfilePage /></ProtectedShell>} />
 
-      <Route path="/sessions/:sessionId/hub" element={<ProtectedShell><StartupHubPage /></ProtectedShell>} />
-      <Route path="/sessions/:sessionId/connect-the-dots" element={<ProtectedShell><ConnectTheDotsPage /></ProtectedShell>} />
-      <Route path="/sessions/:sessionId/decision-arena" element={<ProtectedShell><DecisionArenaPage /></ProtectedShell>} />
-      <Route path="/sessions/:sessionId/marketing-arena" element={<ProtectedShell><MarketingArenaPage /></ProtectedShell>} />
-      <Route path="/sessions/:sessionId/boardroom-crisis" element={<ProtectedShell><BoardroomCrisisPage /></ProtectedShell>} />
-      <Route path="/sessions/:sessionId/mentor" element={<ProtectedShell><BusinessMentorPage /></ProtectedShell>} />
-      <Route path="/sessions/:sessionId/frameworks" element={<ProtectedShell><FrameworkWorkspacePage /></ProtectedShell>} />
-      <Route path="/sessions/:sessionId/reflections" element={<ProtectedShell><ReflectionsPage /></ProtectedShell>} />
-      <Route path="/sessions/:sessionId/results" element={<ProtectedShell><SessionResultsPage /></ProtectedShell>} />
+        {/* Protected Active Session Workspaces */}
+        <Route path="/sessions/:sessionId/hub" element={<ProtectedShell><StartupHubPage /></ProtectedShell>} />
+        <Route path="/sessions/:sessionId/missions" element={<ProtectedShell><MissionSelectionPage /></ProtectedShell>} />
+        <Route path="/sessions/:sessionId/connect-the-dots" element={<ProtectedShell><ConnectTheDotsPage /></ProtectedShell>} />
+        <Route path="/sessions/:sessionId/decision-arena" element={<ProtectedShell><DecisionArenaPage /></ProtectedShell>} />
+        <Route path="/sessions/:sessionId/marketing-arena" element={<ProtectedShell><MarketingArenaPage /></ProtectedShell>} />
+        <Route path="/sessions/:sessionId/finance" element={<ProtectedShell><FinanceManagementPage /></ProtectedShell>} />
+        <Route path="/sessions/:sessionId/boardroom-crisis" element={<ProtectedShell><BoardroomCrisisPage /></ProtectedShell>} />
+        <Route path="/sessions/:sessionId/mentor" element={<ProtectedShell><BusinessMentorPage /></ProtectedShell>} />
+        <Route path="/sessions/:sessionId/frameworks" element={<ProtectedShell><FrameworkWorkspacePage /></ProtectedShell>} />
+        <Route path="/sessions/:sessionId/reflections" element={<ProtectedShell><ReflectionsPage /></ProtectedShell>} />
+        <Route path="/sessions/:sessionId/results" element={<ProtectedShell><SessionResultsPage /></ProtectedShell>} />
 
-      <Route path="/" element={<Navigate to="/onboarding" replace />} />
-      <Route path="*" element={<Navigate to="/onboarding" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
 
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-      </AuthProvider>
+      <AccessibilityProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </AuthProvider>
+      </AccessibilityProvider>
     </QueryClientProvider>
   );
 }
