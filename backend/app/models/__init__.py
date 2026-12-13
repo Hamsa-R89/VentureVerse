@@ -5,6 +5,13 @@ for Alembic autogeneration and schema verification.
 """
 
 from app.models.auth import AuthSession
+from app.models.classroom import (
+    AdminAuditLog,
+    AssignmentSubmission,
+    Classroom,
+    ClassroomAssignment,
+    ClassroomMembership,
+)
 from app.models.crisis import (
     BoardroomReport,
     CrisisEvent,
@@ -37,10 +44,21 @@ from app.models.scenario import (
     Scenario,
 )
 from app.models.session import BusinessMetricSnapshot, BusinessState, GameSession
+from app.models.startup import (
+    AdvisorRecommendation,
+    IndustryConfiguration,
+    Startup,
+    StartupBusinessModel,
+    StartupMembership,
+    TutorialProgress,
+)
 from app.models.user import LearnerProfile, User
 
 __all__ = [
+    "AdminAuditLog",
+    "AdvisorRecommendation",
     "AgentInteraction",
+    "AssignmentSubmission",
     "AuthSession",
     "BoardroomReport",
     "BusinessConcept",
@@ -49,6 +67,9 @@ __all__ = [
     "Campaign",
     "CampaignAllocation",
     "CampaignExecutionResult",
+    "Classroom",
+    "ClassroomAssignment",
+    "ClassroomMembership",
     "ConceptRelationship",
     "CrisisEvent",
     "CrisisResponse",
@@ -57,6 +78,7 @@ __all__ = [
     "DepartmentRelationship",
     "FrameworkAnalysis",
     "GameSession",
+    "IndustryConfiguration",
     "LearnerProfile",
     "LearnerReflection",
     "LearningEvaluation",
@@ -67,6 +89,10 @@ __all__ = [
     "SessionMissionProgress",
     "SessionResult",
     "StakeholderReport",
+    "Startup",
+    "StartupBusinessModel",
+    "StartupMembership",
     "StudentDecision",
+    "TutorialProgress",
     "User",
 ]

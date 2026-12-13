@@ -201,6 +201,9 @@ export interface GameSessionSummary {
   user_id: string;
   scenario_id: string;
   scenario_slug: string | null;
+  startup_id?: string | null;
+  startup_name?: string | null;
+  industry_code?: string | null;
   session_number: number;
   status: string;
   current_turn: number;
@@ -666,6 +669,17 @@ export interface ReflectionRecord {
   updated_at: string;
 }
 
+export interface MissionObjectiveCheckItem {
+  key: string;
+  label: string;
+  is_met: boolean;
+  required_action: string;
+  target_route_suffix: string;
+  current_value: string;
+  required_value: string;
+  missing_explanation: string | null;
+}
+
 export interface MissionProgressItem {
   progress_id: string;
   mission_id: string;
@@ -680,6 +694,9 @@ export interface MissionProgressItem {
   started_at: string | null;
   completed_at: string | null;
   completion_evidence: Record<string, unknown>;
+  objective_checks?: MissionObjectiveCheckItem[];
+  ready_to_complete?: boolean;
+  observed_evidence?: Record<string, unknown>;
 }
 
 export interface MissionCompletionResponse {

@@ -15,6 +15,7 @@ import {
 } from 'recharts';
 import { Calculator, Save, Wallet } from 'lucide-react';
 import { frameworkApi, sessionApi } from '../api/services';
+import { MiniatureDepartmentScene } from '../components/three/environments/MiniatureDepartmentScene';
 import {
   Badge,
   ChartPanel,
@@ -115,11 +116,24 @@ export function FinanceManagementPage() {
           <Wallet className="h-3.5 w-3.5" />
           <span>Finance Control Room · Deterministic Decimal Ledger</span>
         </Badge>
-        <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">QuickBite Financial Management</h1>
+        <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Financial Management &amp; Control Room</h1>
         <p className="mt-1 text-sm text-[#9BA9C2]">
           Real-time cash position, cumulative revenue/expenses, monthly burn, and backend-computed Decimal break-even modeling.
         </p>
       </div>
+
+      <MiniatureDepartmentScene
+        department="finance"
+        title="Finance Control Room · Live Miniature Desk"
+        metrics={[
+          `Cash: ${formatINR(state.cash_balance)}`,
+          `Revenue: ${formatINR(state.cumulative_revenue)}`,
+          `Net Profit: ${formatINR(netProfit)}`,
+          `Runway: ${runwayMonths}`,
+        ]}
+        accentColor="#39d9a5"
+        height={220}
+      />
 
       {/* Authoritative KPI Tiles */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

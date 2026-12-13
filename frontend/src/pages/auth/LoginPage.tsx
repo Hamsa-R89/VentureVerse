@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { IsometricScene } from '../../components/3d/IsometricScene';
+import { MiniatureHQNightScene } from '../../components/three/environments/MiniatureHQNightScene';
 import { AICharacterCard } from '../../components/ai/AICharacterCard';
 import { ErrorBanner, GlassPanel, GlowButton } from '../../components/ui/Primitives';
 
@@ -127,14 +127,14 @@ export function LoginPage() {
         </div>
       </div>
 
-      {/* Right Split: 3D Startup Environment + AI Mentor */}
+      {/* Right Split: Realistic Nighttime Miniature Startup HQ + AI Mentor */}
       <div className="hidden flex-col justify-center gap-5 border-l border-white/10 bg-[#0B1020]/60 p-10 lg:col-span-7 lg:flex">
-        <IsometricScene height={360} title="QuickBite Bengaluru — Live Simulation Environment" compact />
+        <MiniatureHQNightScene mode="login" height={400} />
         <AICharacterCard
           agent="business_mentor"
           status="ready"
           compact
-          message="Welcome back, Founder. Sign in to review your persisted cash flow, delivery capacity, and next strategic turn."
+          message="Welcome back, Founder. Sign in to enter your miniature startup headquarters and review persisted financial telemetry."
         />
       </div>
     </div>

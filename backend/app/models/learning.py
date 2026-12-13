@@ -38,11 +38,14 @@ class AgentInteraction(TimestampMixin, Base):
     __table_args__ = (
         CheckConstraint("turn_number >= 1", name="turn_number_positive"),
         CheckConstraint(
-            "agent_type IN ('orchestrator', 'concept_connector', 'mentor', 'market_analyst', 'boardroom_challenger', 'evaluator')",
+            "agent_type IN ('orchestrator', 'concept_connector', 'mentor', 'market_analyst', "
+            "'boardroom_challenger', 'evaluator', 'startup_studio', 'strategy_advisor', "
+            "'finance_advisor', 'marketing_advisor', 'operations_advisor', 'hr_advisor', 'technology_advisor')",
             name="agent_type_valid",
         ),
         CheckConstraint(
-            "interaction_type IN ('chat', 'hint', 'feedback', 'crisis_briefing', 'debrief', 'concept_connection', 'evaluation')",
+            "interaction_type IN ('chat', 'hint', 'feedback', 'crisis_briefing', 'debrief', "
+            "'concept_connection', 'evaluation', 'idea_analysis', 'advisor_recommendation')",
             name="interaction_type_valid",
         ),
         CheckConstraint("status IN ('succeeded', 'failed')", name="status_valid"),

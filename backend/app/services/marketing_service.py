@@ -524,8 +524,18 @@ def launch_campaign(
     header_idempotency_key: str | None = None,
 ) -> CampaignLaunchResponse:
     """Launch a draft campaign atomically, feeding deterministic results into the simulation engine."""
-    campaign = _get_owned_campaign(db, campaign_id, user.id)
-    gs = _get_owned_session(db, campaign.session_id, user.id)
+    campaign = db.scalar(
+        select(Campaign).where(Campaign.id == campaign_id).with_for_update()
+    )
+    if campaign is None:
+        raise NotFoundError("Marketing campaign not found.")
+    gs = db.scalar(
+        select(GameSession).where(GameSession.id == campaign.session_id).with_for_update()
+    )
+    if gs is None:
+        raise NotFoundError("Game session not found.")
+    if gs.user_id != user.id or (campaign.user_id is not None and campaign.user_id != user.id):
+        raise AuthorizationError("You do not have permission to access this marketing campaign.")
 
     effective_key = (payload.idempotency_key or header_idempotency_key or "").strip() or None
     if effective_key is not None:
@@ -548,7 +558,11 @@ def launch_campaign(
         )
 
     scenario = db.get(Scenario, gs.scenario_id)
-    state = db.scalar(select(BusinessState).where(BusinessState.session_id == gs.id))
+    state = db.scalar(
+        select(BusinessState)
+        .where(BusinessState.session_id == gs.id)
+        .with_for_update()
+    )
     if scenario is None or state is None:
         raise NotFoundError("Session scenario or business state not found.")
 

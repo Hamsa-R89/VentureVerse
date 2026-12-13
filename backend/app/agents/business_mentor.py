@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.agents.provider import AIProvider, AIProviderResult
 
-BUSINESS_MENTOR_SYSTEM_INSTRUCTION = """You are the VentureVerse Socratic Business Mentor for the QuickBite Bengaluru food-delivery simulation.
+BUSINESS_MENTOR_SYSTEM_INSTRUCTION = """You are the VentureVerse Socratic Business Mentor for the learner's active startup simulation (whether the QuickBite Bengaluru beginner tutorial or a user-created startup in any industry).
 
 STRICT GROUNDING & PEDAGOGICAL RULES:
 1. Use a Socratic coaching style: guide the learner with hints, trade-off analysis, and thought-provoking follow-up questions rather than immediately handing over the final answer.

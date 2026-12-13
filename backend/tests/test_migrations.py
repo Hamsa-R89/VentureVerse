@@ -25,15 +25,17 @@ def _make_alembic_config(database_url: str, output_buffer: io.StringIO | None = 
 
 
 def test_alembic_has_single_initial_head() -> None:
-    """Alembic script directory contains a single linear head revision across Phases 1-8."""
+    """Alembic script directory contains a single linear head revision across Phases 1-15."""
     cfg = _make_alembic_config("postgresql+psycopg://postgres:postgres@localhost:5432/ventureverse")
     script_dir = ScriptDirectory.from_config(cfg)
     heads = script_dir.get_heads()
-    assert heads == ["20261212_0008"]
-    rev8 = script_dir.get_revision("20261212_0008")
-    rev7 = script_dir.get_revision("20261212_0007")
-    assert rev8 is not None and rev8.down_revision == "20261212_0007"
-    assert rev7 is not None and rev7.down_revision == "20261212_0006"
+    assert heads == ["20261213_0012"]
+    rev12 = script_dir.get_revision("20261213_0012")
+    rev11 = script_dir.get_revision("20261213_0011")
+    rev10 = script_dir.get_revision("20261213_0010")
+    assert rev12 is not None and rev12.down_revision == "20261213_0011"
+    assert rev11 is not None and rev11.down_revision == "20261213_0010"
+    assert rev10 is not None and rev10.down_revision == "20261213_0009"
 
 
 def test_alembic_offline_postgresql_sql_generation() -> None:

@@ -1,9 +1,14 @@
 import type { TokenResponse } from '../types/api';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '/api/v1';
+const CSRF_COOKIE_NAME = 'vv_csrf_token';
 
-const ACCESS_TOKEN_KEY = 'vv_access_token';
-const REFRESH_TOKEN_KEY = 'vv_refresh_token';
+/**
+ * Security (Phase 11): Short-lived access tokens are held ONLY in memory (never localStorage).
+ * Long-lived refresh tokens are stored exclusively in HttpOnly cookies managed by FastAPI
+ * and protected by double-submit CSRF tokens (`X-CSRF-Token`).
+ */
+let inMemoryAccessToken: string | null = null;
 
 export class ApiError extends Error {
   status: number;
@@ -22,21 +27,27 @@ export class ApiError extends Error {
 }
 
 export function getAccessToken(): string | null {
-  return localStorage.getItem(ACCESS_TOKEN_KEY);
+  return inMemoryAccessToken;
 }
 
-export function getRefreshToken(): string | null {
-  return localStorage.getItem(REFRESH_TOKEN_KEY);
-}
-
-export function setAuthTokens(tokens: TokenResponse): void {
-  localStorage.setItem(ACCESS_TOKEN_KEY, tokens.access_token);
-  localStorage.setItem(REFRESH_TOKEN_KEY, tokens.refresh_token);
+export function setAuthTokens(tokens: Pick<TokenResponse, 'access_token'>): void {
+  inMemoryAccessToken = tokens.access_token;
 }
 
 export function clearAuthTokens(): void {
-  localStorage.removeItem(ACCESS_TOKEN_KEY);
-  localStorage.removeItem(REFRESH_TOKEN_KEY);
+  inMemoryAccessToken = null;
+}
+
+export function getCsrfTokenFromCookie(): string | null {
+  if (typeof document === 'undefined' || !document.cookie) return null;
+  const parts = document.cookie.split(';');
+  for (const part of parts) {
+    const trimmed = part.trim();
+    if (trimmed.startsWith(`${CSRF_COOKIE_NAME}=`)) {
+      return decodeURIComponent(trimmed.slice(CSRF_COOKIE_NAME.length + 1));
+    }
+  }
+  return null;
 }
 
 type SessionExpiredListener = () => void;
@@ -48,18 +59,20 @@ export function registerSessionExpiredListener(listener: SessionExpiredListener 
 
 let activeRefreshPromise: Promise<boolean> | null = null;
 
-async function attemptTokenRefresh(): Promise<boolean> {
+export async function attemptCookieTokenRefresh(): Promise<boolean> {
   if (activeRefreshPromise) return activeRefreshPromise;
-
-  const refreshToken = getRefreshToken();
-  if (!refreshToken) return false;
 
   activeRefreshPromise = (async () => {
     try {
+      const headers: Record<string, string> = {};
+      const csrf = getCsrfTokenFromCookie();
+      if (csrf) {
+        headers['X-CSRF-Token'] = csrf;
+      }
       const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: refreshToken }),
+        credentials: 'include',
+        headers,
       });
       if (!response.ok) {
         clearAuthTokens();
@@ -117,10 +130,13 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     if (body !== undefined) {
       h['Content-Type'] = 'application/json';
     }
-    if (!skipAuth) {
-      const token = getAccessToken();
-      if (token) {
-        h.Authorization = `Bearer ${token}`;
+    if (!skipAuth && inMemoryAccessToken) {
+      h.Authorization = `Bearer ${inMemoryAccessToken}`;
+    }
+    if (method !== 'GET') {
+      const csrf = getCsrfTokenFromCookie();
+      if (csrf && !h['X-CSRF-Token']) {
+        h['X-CSRF-Token'] = csrf;
       }
     }
     return h;
@@ -130,6 +146,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
       method,
+      credentials: 'include',
       headers: buildHeaders(),
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
@@ -142,7 +159,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   }
 
   if (response.status === 401 && !skipAuth && !skipRefresh) {
-    const refreshed = await attemptTokenRefresh();
+    const refreshed = await attemptCookieTokenRefresh();
     if (refreshed) {
       return apiRequest<T>(path, { ...options, skipRefresh: true });
     }

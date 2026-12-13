@@ -1,46 +1,184 @@
-import { GraduationCap, ShieldAlert } from 'lucide-react';
-import { Badge, GlassPanel, InfoCallout } from '../components/ui/Primitives';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { BarChart3, GraduationCap, ShieldAlert, Users } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { classroomApi } from '../api/classrooms';
+import { useAuth } from '../context/AuthContext';
+import { Badge, EmptyState, ErrorBanner, GlassPanel, InfoCallout, LoadingBlock } from '../components/ui/Primitives';
 
 export function EducatorDashboardPage() {
+  const { user } = useAuth();
+  const isEducator = user?.role === 'educator' || user?.role === 'admin';
+  const [selectedId, setSelectedId] = useState<string>('');
+  const [days, setDays] = useState<number>(30);
+
+  const classroomsQuery = useQuery({
+    queryKey: ['classrooms'],
+    queryFn: () => classroomApi.list(),
+    enabled: isEducator,
+  });
+
+  const activeClassroomId = selectedId || classroomsQuery.data?.[0]?.id || '';
+
+  const analyticsQuery = useQuery({
+    queryKey: ['classroom-analytics', activeClassroomId, days],
+    queryFn: () => classroomApi.getAnalytics(activeClassroomId, days),
+    enabled: isEducator && Boolean(activeClassroomId),
+  });
+
+  if (!isEducator) {
+    return (
+      <div className="mx-auto max-w-4xl space-y-6">
+        <div className="border-b border-white/10 pb-5">
+          <Badge variant="amber">
+            <ShieldAlert className="h-3.5 w-3.5" />
+            <span>Educator Role Required</span>
+          </Badge>
+          <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Educator Dashboard</h1>
+        </div>
+        <InfoCallout title="Access Restricted by Role-Based Authorization">
+          Your current account role is <code>{user?.role ?? 'learner'}</code>. Educator analytics are restricted to verified <code>educator</code> and <code>admin</code> accounts. To join a classroom as a student, visit <Link to="/classrooms" className="text-[#37D6C0] underline">Classrooms</Link>.
+        </InfoCallout>
+      </div>
+    );
+  }
+
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <div className="border-b border-white/10 pb-5">
-        <Badge variant="amber">
-          <GraduationCap className="h-3.5 w-3.5" />
-          <span>Screen 13 · Planned Backend Capability (Specification)</span>
-        </Badge>
-        <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Educator Dashboard</h1>
-        <p className="mt-1 text-sm text-[#9BA9C2]">
-          This workspace is intentionally presented as a backend requirements specification rather than displaying fabricated student records.
-        </p>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-5">
+        <div>
+          <Badge variant="teal">
+            <GraduationCap className="h-3.5 w-3.5" />
+            <span>Educator Analytics · Live PostgreSQL Data</span>
+          </Badge>
+          <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Educator Dashboard</h1>
+          <p className="mt-1 text-sm text-[#9BA9C2]">
+            Monitor enrolled student sessions, mission completions, simulation decisions, and rubric evaluations across your classrooms.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          {classroomsQuery.data && classroomsQuery.data.length > 0 && (
+            <select
+              aria-label="Select classroom"
+              value={activeClassroomId}
+              onChange={(e) => setSelectedId(e.target.value)}
+              className="rounded-xl border border-white/15 bg-[#111A2E] px-3 py-2 text-xs text-[#F5F7FF]"
+            >
+              {classroomsQuery.data.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({c.join_code})
+                </option>
+              ))}
+            </select>
+          )}
+          <select
+            aria-label="Time window"
+            value={days}
+            onChange={(e) => setDays(Number(e.target.value))}
+            className="rounded-xl border border-white/15 bg-[#111A2E] px-3 py-2 text-xs text-[#F5F7FF]"
+          >
+            <option value={7}>Last 7 days</option>
+            <option value={30}>Last 30 days</option>
+            <option value={90}>Last 90 days</option>
+          </select>
+        </div>
       </div>
 
-      <InfoCallout title="Honest Implementation Status">
-        The current PostgreSQL schema includes <code>users.role IN (&apos;learner&apos;, &apos;educator&apos;, &apos;admin&apos;)</code>, but educator RBAC endpoints and cohort tables are scheduled for Phase 13 (see <code>docs/NEXT_PHASE_ROADMAP.md</code>). No fake student analytics are rendered here.
-      </InfoCallout>
+      {classroomsQuery.isLoading && <LoadingBlock label="Loading educator classrooms..." />}
+      {classroomsQuery.isError && <ErrorBanner error={classroomsQuery.error} />}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <GlassPanel className="p-6">
-          <h2 className="text-base font-bold text-[#F5F7FF]">Required Backend APIs</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-xs text-[#9BA9C2]">
-            <li><code>GET /api/v1/educator/cohorts</code> — List cohorts owned by authenticated educator</li>
-            <li><code>GET /api/v1/educator/cohorts/{'{cohort_id}'}/analytics</code> — Aggregate mission completion, rubric averages, and at-risk learner flags</li>
-            <li><code>GET /api/v1/educator/cohorts/{'{cohort_id}'}/export</code> — CSV/JSON gradebook export</li>
-          </ul>
-        </GlassPanel>
+      {classroomsQuery.data && classroomsQuery.data.length === 0 && (
+        <EmptyState
+          title="No classrooms created yet"
+          description="Create your first classroom in Classroom Management to invite students, assign missions, and track live performance."
+          action={
+            <Link
+              to="/classrooms"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#8B7CFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#7A68F5]"
+            >
+              <Users className="h-4 w-4" />
+              Open Classroom Management
+            </Link>
+          }
+        />
+      )}
 
-        <GlassPanel className="p-6">
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4 text-[#F6B94B]" />
-            <h2 className="text-base font-bold text-[#F5F7FF]">Required Authorization &amp; Schema</h2>
+      {analyticsQuery.isLoading && <LoadingBlock label="Computing real-time cohort analytics..." />}
+      {analyticsQuery.isError && <ErrorBanner error={analyticsQuery.error} />}
+
+      {analyticsQuery.data && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <GlassPanel className="p-5">
+              <p className="text-xs text-[#9BA9C2]">Approved Students</p>
+              <p className="mt-2 text-2xl font-bold text-[#F5F7FF]">{analyticsQuery.data.approved_students}</p>
+              <p className="mt-1 text-xs text-[#9BA9C2]">{analyticsQuery.data.pending_students} pending / invited</p>
+            </GlassPanel>
+            <GlassPanel className="p-5">
+              <p className="text-xs text-[#9BA9C2]">Simulation Sessions</p>
+              <p className="mt-2 text-2xl font-bold text-[#37D6C0]">{analyticsQuery.data.total_sessions}</p>
+              <p className="mt-1 text-xs text-[#9BA9C2]">{analyticsQuery.data.completed_sessions} completed</p>
+            </GlassPanel>
+            <GlassPanel className="p-5">
+              <p className="text-xs text-[#9BA9C2]">Decisions &amp; Missions</p>
+              <p className="mt-2 text-2xl font-bold text-[#8B7CFF]">{analyticsQuery.data.total_decisions}</p>
+              <p className="mt-1 text-xs text-[#9BA9C2]">{analyticsQuery.data.total_missions_completed} missions completed</p>
+            </GlassPanel>
+            <GlassPanel className="p-5">
+              <p className="text-xs text-[#9BA9C2]">Avg Rubric Score</p>
+              <p className="mt-2 text-2xl font-bold text-[#39D9A5]">
+                {analyticsQuery.data.average_rubric_score ? `${analyticsQuery.data.average_rubric_score} / 100` : 'No evals yet'}
+              </p>
+              <p className="mt-1 text-xs text-[#9BA9C2]">
+                {analyticsQuery.data.assignments_count} assignments · {analyticsQuery.data.total_submissions} submissions
+              </p>
+            </GlassPanel>
           </div>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-xs text-[#9BA9C2]">
-            <li>FastAPI dependency <code>require_role(&quot;educator&quot;, &quot;admin&quot;)</code> returning <code>403</code> for learners</li>
-            <li>New PostgreSQL tables: <code>cohorts</code>, <code>cohort_enrollments</code>, <code>cohort_assignments</code></li>
-            <li>Strict cohort-level data isolation preventing educators from reading other institutions&apos; learners</li>
-          </ul>
-        </GlassPanel>
-      </div>
+
+          <GlassPanel className="p-6">
+            <div className="mb-4 flex items-center gap-2">
+              <BarChart3 className="h-4 w-4 text-[#37D6C0]" />
+              <h2 className="text-base font-bold text-[#F5F7FF]">Enrolled Student Performance</h2>
+            </div>
+            {analyticsQuery.data.students.length === 0 ? (
+              <p className="text-sm text-[#9BA9C2]">No approved students enrolled in this classroom yet.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-white/10 text-[#9BA9C2]">
+                    <tr>
+                      <th className="py-2 pr-4">Student</th>
+                      <th className="py-2 pr-4">Sessions</th>
+                      <th className="py-2 pr-4">Missions Done</th>
+                      <th className="py-2 pr-4">Decisions</th>
+                      <th className="py-2 pr-4">Submissions</th>
+                      <th className="py-2 pr-4">Latest Cash (INR)</th>
+                      <th className="py-2">Avg Rubric</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/5 text-[#F5F7FF]">
+                    {analyticsQuery.data.students.map((s) => (
+                      <tr key={s.student_id}>
+                        <td className="py-3 pr-4">
+                          <div className="font-semibold">{s.student_name}</div>
+                          <div className="text-[#9BA9C2]">{s.student_email}</div>
+                        </td>
+                        <td className="py-3 pr-4">{s.sessions_count} ({s.completed_sessions} done)</td>
+                        <td className="py-3 pr-4">{s.missions_completed}</td>
+                        <td className="py-3 pr-4">{s.decisions_count}</td>
+                        <td className="py-3 pr-4">{s.assignments_submitted}</td>
+                        <td className="py-3 pr-4">{s.latest_cash_balance ? `₹${Number(s.latest_cash_balance).toLocaleString('en-IN')}` : '—'}</td>
+                        <td className="py-3">{s.average_rubric_score ?? '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </GlassPanel>
+        </>
+      )}
     </div>
   );
 }

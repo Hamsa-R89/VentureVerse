@@ -17,7 +17,7 @@ class RootResponse(BaseModel):
     version: str
     environment: str
     api_v1_prefix: str
-    docs_url: str
+    docs_url: str | None
     health_url: str
     readiness_url: str
 

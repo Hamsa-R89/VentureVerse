@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -14,6 +14,7 @@ import {
 import { Play, Send, Sliders } from 'lucide-react';
 import { aiApi, sessionApi } from '../api/services';
 import { AICharacterCard } from '../components/ai/AICharacterCard';
+import { GuidedBriefingCard } from '../components/guided/GuidedBriefingCard';
 import {
   Badge,
   ChartPanel,
@@ -39,6 +40,7 @@ export function DecisionArenaPage() {
   const [teamInvestment, setTeamInvestment] = useState(15000);
   const [techInvestment, setTechInvestment] = useState(10000);
   const [pricePerOrder, setPricePerOrder] = useState(320);
+  const [priceSynced, setPriceSynced] = useState(false);
   const [discountPercent, setDiscountPercent] = useState(5);
   const [lastOutcome, setLastOutcome] = useState<DecisionExecutionResponse | null>(null);
 
@@ -51,6 +53,16 @@ export function DecisionArenaPage() {
     queryFn: () => sessionApi.getState(sessionId!),
     enabled: Boolean(sessionId),
   });
+
+  useEffect(() => {
+    if (!priceSynced && stateQuery.data?.average_order_value) {
+      const aov = Math.round(toNumber(stateQuery.data.average_order_value));
+      if (aov >= 10) {
+        setPricePerOrder(aov);
+        setPriceSynced(true);
+      }
+    }
+  }, [priceSynced, stateQuery.data]);
 
   const snapshotsQuery = useQuery({
     queryKey: ['snapshots', sessionId],
@@ -142,6 +154,23 @@ export function DecisionArenaPage() {
         </p>
       </div>
 
+      <GuidedBriefingCard
+        stepBadge={`Guided Turn ${state.turn_number} Briefing`}
+        title="Plan your capital allocation & pricing before executing the turn"
+        whatIsHappening="You are allocating real startup capital across Marketing, Operations Capacity, Team, and Technology for this operating cycle."
+        whyItMatters="Spending too heavily on marketing without matching operational capacity causes unfulfilled orders and lower customer satisfaction."
+        decisionRequired="Set your budget sliders, choose unit price & discount, write a brief rationale, and submit to run the deterministic engine."
+        expectedConsequences="Cash balance, revenue, expenses, active customers, fulfilment rate, and satisfaction will update atomically in PostgreSQL."
+        glossary={[
+          { term: 'CAC', meaning: 'Customer Acquisition Cost — marketing spend divided by newly acquired customers.' },
+          { term: 'Fulfilment Rate', meaning: 'Percentage of customer demand satisfied by your operational and team capacity.' },
+          { term: 'Burn Rate', meaning: 'Net cash consumed in a turn when total expenses exceed period revenue.' },
+          { term: 'Unit Price / AOV', meaning: 'Price charged per order or subscription before promotional discounts.' },
+        ]}
+        nextActionLabel="View Mission Checklist"
+        nextActionTo={`/sessions/${sessionId}/missions`}
+      />
+
       {/* Persisted Metrics Row */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <MetricTile
@@ -170,7 +199,7 @@ export function DecisionArenaPage() {
       {/* Split Workspace: Left Decision Form | Right Live Gemini Business Mentor */}
       <div className="grid gap-6 lg:grid-cols-12">
         <GlassPanel elevated className="p-6 lg:col-span-7">
-          <h2 className="text-lg font-semibold text-[#F5F7FF]">Execute Turn {state.turn_number + 1} Decision</h2>
+          <h2 className="text-lg font-semibold text-[#F5F7FF]">Execute Turn {state.turn_number} Decision</h2>
           <p className="mt-1 text-xs text-[#9BA9C2]">
             Planned discretionary spend: <strong className="text-[#37D6C0]">{formatINR(totalOutlay)}</strong> of{' '}
             <strong className="text-[#F5F7FF]">{formatINR(availableCash)}</strong> available cash.
@@ -236,14 +265,27 @@ export function DecisionArenaPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              {[
-                { id: 'dec-mkt', label: 'Marketing Spend (INR)', val: marketingSpend, set: setMarketingSpend, min: 0, max: 500000, step: 1000 },
-                { id: 'dec-del', label: 'Delivery Capacity Investment (INR)', val: deliveryInvestment, set: setDeliveryInvestment, min: 0, max: 500000, step: 1000 },
-                { id: 'dec-team', label: 'Team & HR Investment (INR)', val: teamInvestment, set: setTeamInvestment, min: 0, max: 500000, step: 1000 },
-                { id: 'dec-tech', label: 'Technology Investment (INR)', val: techInvestment, set: setTechInvestment, min: 0, max: 500000, step: 1000 },
-                { id: 'dec-price', label: 'Price per Order (₹150 – ₹800)', val: pricePerOrder, set: setPricePerOrder, min: 150, max: 800, step: 10 },
-                { id: 'dec-disc', label: 'Discount % (0% – 40%)', val: discountPercent, set: setDiscountPercent, min: 0, max: 40, step: 1 },
-              ].map((f) => (
+              {(() => {
+                const ind = String(state.extra_metrics?.industry_code || 'foodtech');
+                const priceBounds: Record<string, { label: string; min: number; max: number }> = {
+                  foodtech: { label: 'Price per Order (₹150 – ₹800)', min: 150, max: 800 },
+                  saas: { label: 'Monthly Subscription Price (₹299 – ₹25,000)', min: 299, max: 25000 },
+                  fintech: { label: 'Avg Transaction Value (₹500 – ₹25,000)', min: 500, max: 25000 },
+                  edtech: { label: 'Course / Plan Price (₹250 – ₹15,000)', min: 250, max: 15000 },
+                  ecommerce: { label: 'Average Basket Price (₹200 – ₹15,000)', min: 200, max: 15000 },
+                  agritech: { label: 'Batch Selling Price (₹200 – ₹10,000)', min: 200, max: 10000 },
+                  custom: { label: 'Unit / Service Price (₹100 – ₹50,000)', min: 100, max: 50000 },
+                };
+                const pb = priceBounds[ind] ?? priceBounds.custom!;
+                return [
+                  { id: 'dec-mkt', label: 'Marketing Spend (INR)', val: marketingSpend, set: setMarketingSpend, min: 0, max: 1000000, step: 1000 },
+                  { id: 'dec-del', label: 'Operational Capacity Investment (INR)', val: deliveryInvestment, set: setDeliveryInvestment, min: 0, max: 1000000, step: 1000 },
+                  { id: 'dec-team', label: 'Team & HR Investment (INR)', val: teamInvestment, set: setTeamInvestment, min: 0, max: 1000000, step: 1000 },
+                  { id: 'dec-tech', label: 'Technology Investment (INR)', val: techInvestment, set: setTechInvestment, min: 0, max: 1000000, step: 1000 },
+                  { id: 'dec-price', label: pb.label, val: pricePerOrder, set: setPricePerOrder, min: pb.min, max: pb.max, step: 10 },
+                  { id: 'dec-disc', label: 'Discount % (0% – 40%)', val: discountPercent, set: setDiscountPercent, min: 0, max: 40, step: 1 },
+                ];
+              })().map((f) => (
                 <div key={f.id}>
                   <label htmlFor={f.id} className="block text-xs font-semibold text-[#9BA9C2]">
                     {f.label}
@@ -278,7 +320,9 @@ export function DecisionArenaPage() {
 
             <GlowButton type="submit" disabled={submitMutation.isPending}>
               <Play className="h-4 w-4" />
-              <span>{submitMutation.isPending ? 'Running Simulation...' : 'Submit Decision & Run Turn'}</span>
+              <span>
+                {submitMutation.isPending ? 'Running Simulation...' : `Submit Decision & Run Turn ${state.turn_number}`}
+              </span>
             </GlowButton>
           </form>
         </GlassPanel>

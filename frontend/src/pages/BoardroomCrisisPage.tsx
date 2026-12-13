@@ -3,6 +3,8 @@ import { useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle2, RefreshCw, Shield, Users } from 'lucide-react';
 import { crisisApi } from '../api/services';
+import { MiniatureBoardroomScene } from '../components/three/environments/MiniatureBoardroomScene';
+import type { CharacterRole } from '../components/three/characters/CharacterSystem';
 import {
   Badge,
   Card,
@@ -20,6 +22,7 @@ export function BoardroomCrisisPage() {
   const queryClient = useQueryClient();
 
   const [selectedCrisisId, setSelectedCrisisId] = useState<string | null>(null);
+  const [activeSpeakerRole, setActiveSpeakerRole] = useState<CharacterRole>('cfo');
   const [selectedOptionCode, setSelectedOptionCode] = useState<string>('');
   const [reasoning, setReasoning] = useState('');
   const [lastExecution, setLastExecution] = useState<CrisisResponseExecutionResponse | null>(null);
@@ -122,19 +125,34 @@ export function BoardroomCrisisPage() {
       ) : null}
 
       {allHistory.length === 0 ? (
-        <EmptyState
-          title="No crises triggered yet"
-          description="Your QuickBite metrics are currently within healthy thresholds, or you haven't run crisis detection after recent turns yet."
-          action={
-            <button
-              type="button"
-              onClick={() => detectMutation.mutate()}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
-            >
-              Run Deterministic Crisis Check
-            </button>
-          }
-        />
+        <div className="space-y-6">
+          <MiniatureBoardroomScene
+            headline="Executive Boardroom · All Metrics Healthy"
+            severity="low"
+            activeSpeakerRole={activeSpeakerRole}
+            onSelectExecutive={setActiveSpeakerRole}
+            metrics={[
+              'Crisis Status: Clear',
+              'Executive Team: 6 Seated & Ready',
+              'Click any executive below to preview',
+              'Run Crisis Detection after turns',
+            ]}
+            height={340}
+          />
+          <EmptyState
+            title="No crises triggered yet"
+            description="Your startup metrics are currently within healthy thresholds, or you haven't run crisis detection after recent turns yet."
+            action={
+              <button
+                type="button"
+                onClick={() => detectMutation.mutate()}
+                className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                Run Deterministic Crisis Check
+              </button>
+            }
+          />
+        </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-4">
           {/* Crisis Selector Sidebar */}
@@ -175,6 +193,21 @@ export function BoardroomCrisisPage() {
               <LoadingBlock label="Loading Boardroom Report and stakeholder perspectives..." />
             ) : (
               <>
+                {/* Realistic 3D Miniature Executive Boardroom synchronized with live crisis & speaker */}
+                <MiniatureBoardroomScene
+                  headline={detail.boardroom_report?.headline || detail.title}
+                  severity={detail.severity}
+                  activeSpeakerRole={activeSpeakerRole}
+                  onSelectExecutive={setActiveSpeakerRole}
+                  metrics={[
+                    `Status: ${formatLabel(detail.status)} · ${formatLabel(detail.severity)}`,
+                    `Triggered Turn: ${detail.triggered_turn}`,
+                    `Perspectives: ${detail.stakeholder_perspectives.length} Executives`,
+                    `Response Options: ${detail.response_options.length}`,
+                  ]}
+                  height={330}
+                />
+
                 <Card className="p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -219,20 +252,44 @@ export function BoardroomCrisisPage() {
                     </InfoCallout>
                   </div>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    {detail.stakeholder_perspectives.map((sp) => (
-                      <div key={sp.id} className="rounded-xl border border-white/10 p-4">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-bold uppercase tracking-wide text-[#A78BFA]">
-                            {sp.stakeholder_role.toUpperCase()} · {sp.stakeholder_name}
-                          </span>
-                          <Badge variant={sp.sentiment === 'critical' ? 'rose' : sp.sentiment === 'concerned' ? 'amber' : 'slate'}>
-                            {formatLabel(sp.sentiment)}
-                          </Badge>
-                        </div>
-                        <p className="mt-1.5 text-sm font-semibold text-[#F5F7FF]">{sp.title}</p>
-                        <p className="mt-1 text-xs text-[#9BA9C2]">{sp.content}</p>
-                      </div>
-                    ))}
+                    {detail.stakeholder_perspectives.map((sp) => {
+                      const rawRole = sp.stakeholder_role.toLowerCase();
+                      const mappedRole: CharacterRole = rawRole.includes('cfo') || rawRole.includes('fin')
+                        ? 'cfo'
+                        : rawRole.includes('coo') || rawRole.includes('op')
+                          ? 'coo'
+                          : rawRole.includes('cmo') || rawRole.includes('mark')
+                            ? 'cmo'
+                            : rawRole.includes('hr') || rawRole.includes('people')
+                              ? 'hr'
+                              : rawRole.includes('cto') || rawRole.includes('tech')
+                                ? 'cto'
+                                : 'founder';
+                      const isSpeaking = activeSpeakerRole === mappedRole;
+                      return (
+                        <button
+                          key={sp.id}
+                          type="button"
+                          onClick={() => setActiveSpeakerRole(mappedRole)}
+                          className={`rounded-xl border p-4 text-left transition ${
+                            isSpeaking
+                              ? 'border-[#37D6C0] bg-[#37D6C0]/10 ring-1 ring-[#37D6C0]/40'
+                              : 'border-white/10 hover:border-white/25'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-bold uppercase tracking-wide text-[#A78BFA]">
+                              {sp.stakeholder_role.toUpperCase()} · {sp.stakeholder_name}
+                            </span>
+                            <Badge variant={sp.sentiment === 'critical' ? 'rose' : sp.sentiment === 'concerned' ? 'amber' : 'slate'}>
+                              {formatLabel(sp.sentiment)}
+                            </Badge>
+                          </div>
+                          <p className="mt-1.5 text-sm font-semibold text-[#F5F7FF]">{sp.title}</p>
+                          <p className="mt-1 text-xs text-[#9BA9C2]">{sp.content}</p>
+                        </button>
+                      );
+                    })}
                   </div>
                 </Card>
 

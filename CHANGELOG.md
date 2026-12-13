@@ -1,0 +1,40 @@
+# Changelog
+
+All notable changes to VentureVerse are documented in this file.
+
+## [2.1.0] — 2026-12-13
+
+### Changed — Realistic 3D Miniature Business World Frontend Transformation
+- **Reusable Three.js Architectural Miniature Engine (`frontend/src/components/three/`):**
+  - `core/sceneUtils.ts`: PBR architectural lighting presets (`night`, `twilight`, `boardroom`, `interior`), procedural illuminated office window grid textures, live metric presentation screen textures, architectural campus plaza textures, and zero-leak GPU resource disposal.
+  - `characters/CharacterSystem.ts`: Clean `GLTFLoader` + `THREE.AnimationMixer` drop-in manifest (`CHARACTER_ASSET_MANIFEST`) for rigged `.glb` human avatars, paired with honestly labeled articulated architectural miniature stand-ins when `.glb` files are not yet supplied.
+  - `environments/MiniatureHQNightScene.tsx`: Nighttime glass startup HQ tower with warm lit offices, entrance atrium, streetlamps, trees, commuter vehicles, and arriving founder for `/login` and `/register`.
+  - `environments/MiniatureCampusScene.tsx`: Grounded 10-building architectural miniature startup campus (`Executive HQ`, `Finance`, `Marketing`, `Operations`, `HR`, `Technology`, `Executive Boardroom`, `Strategy`, `Analytics`, `Employee Workspace`) with industry-aware operations roofs, moving perimeter vehicles, hover/click raycasting, and accessible 2D directory fallback.
+  - `environments/MiniatureBoardroomScene.tsx`: Glass-walled cutaway executive boardroom with wood/glass conference table, 6 executive chairs, laptops, live crisis presentation screen, and interactive speaker highlighting synchronized with real persisted stakeholder perspectives on `/sessions/:sessionId/boardroom-crisis`.
+  - `environments/MiniatureDepartmentScene.tsx`: Industry-aware cutaway miniature office interiors (`finance`, `marketing`, `operations`, `hr`, `technology`, `strategy`, `analytics`, `studio`) embedded across Choose Journey, Finance Control Room, Marketing Arena, Startup Idea Studio, and Session Results.
+- **Verification:** `tsc --noEmit` (0 errors), Vitest **18/18 passed** (`App.test.tsx` + `MiniatureWorld.test.tsx`), Vite production build succeeded, Docker `frontend` container rebuilt safely without touching volumes, and **14/14 screens verified live in Microsoft Edge** with active WebGL canvases, `0` page errors, `0` API 5xx errors, and `0` horizontal overflow across Desktop (`1440×900`), Tablet (`768×1024`), and Mobile (`390×844`).
+
+## [2.0.0] — 2026-12-13
+
+### Added
+- **Generic Multi-Industry Startup Platform (Alembic Migration `20261213_0012`):** Added 6 normalized tables (`industry_configurations`, `startups`, `startup_memberships`, `startup_business_models`, `tutorial_progress`, `advisor_recommendations`) plus `game_sessions.startup_id`, bringing the schema to **40 normalized application tables** with exact `NUMERIC` financial columns.
+- **Reusable Industry Configuration Engine:** Seeded 7 deterministic industry profiles (`foodtech`, `saas`, `fintech`, `edtech`, `ecommerce`, `agritech`, `custom`) running on the same generic Decimal simulation engine (`simulate_turn`), computing industry-specific KPIs (MRR/ARR/Churn/LTV for SaaS, Transaction Volume/Success/Fraud for FinTech, Completion/Enrolments for EdTech, Gross Margin/Returns for E-commerce, etc.) while preserving QuickBite Bengaluru bit-for-bit.
+- **Beginner Tutorial — QuickBite Bengaluru (9 Lessons):** Guided onboarding curriculum (`/tutorial`, `/api/v1/tutorial/quickbite/*`) with 7-point pre-decision walkthroughs, live persisted metrics, Complete/Skip/Pause/Resume controls, and safe restart that preserves all prior user data.
+- **Startup Idea Studio & Multi-Startup Portfolio:** Idea submission, Gemini Business Model Canvas generation with user facts separated from AI assumptions, editable configuration, explicit founder approval gate before launch, multi-startup switching (`/startups`, `/startup-studio`), strict cross-user `403` isolation, and safe archive/reopen.
+- **6 Specialist AI Business Advisors:** Strategy, Finance, Marketing, Operations, HR, and Technology advisors (`/sessions/:sessionId/advisors`, `/api/v1/ai/sessions/{id}/advisors`) grounded in live startup metrics and persisted to `agent_interactions` and `advisor_recommendations`.
+- **Mission Verification Root-Cause Fix:** Backend `mission_service.py` now returns live PostgreSQL-verified `objective_checks` and `ready_to_complete` on every mission; `MissionSelectionPage.tsx` displays exact observed vs. missing evidence and direct workspace links instead of vague verification errors.
+- **Documentation Consolidation:** Consolidated 59 phase-wise docs into 4 authoritative master technical documents (`docs/BACKEND_DOCUMENTATION.md`, `docs/FRONTEND_DOCUMENTATION.md`, `docs/DATABASE_DOCUMENTATION.md`, `docs/AI_AGENTS_DOCUMENTATION.md`).
+
+## [1.0.0] — 2026-12-13
+
+### Added
+- **Phase 1–2 (Foundation & Auth):** Modular FastAPI + SQLAlchemy 2.x + PostgreSQL 18 + Alembic backend; Argon2/bcrypt password hashing, JWT access tokens, rotating refresh tokens, learner profiles, password change, and session revocation.
+- **Phase 3–4 (Scenario & Deterministic Simulation):** Database-backed QuickBite Bengaluru scenario (₹5,00,000 capital), 5 business departments, 10+ business concepts & dependency graph, game sessions, replay, and Decimal-based deterministic simulation engine with idempotent decisions and snapshots.
+- **Phase 5–6 (Marketing Arena & Boardroom Crisis):** ₹1,00,000 budget-validated marketing campaign engine integrated with simulation demand/capacity constraints; deterministic crisis detection engine, boardroom reports, 5 stakeholder perspectives, and crisis consequence engine.
+- **Phase 7–8 (Real AI Intelligence & Learning Lifecycle):** Live Google Gemini integration (`google-genai`) with Pydantic structured outputs for Concept Connector, Socratic Business Mentor, and 5-criterion Learning Evaluator; reflections, mission progression, business frameworks (SWOT, Segmentation, Break-Even), results, progress analytics, and session comparisons.
+- **Phase 9–10 (3D Interactive Frontend):** React 19 + TypeScript + Vite 6 + Tailwind CSS v4 + React Flow + Recharts + Three.js interactive 3D experience with reduced-motion and non-3D accessibility modes.
+- **Phase 11 (Security, Concurrency & AI Hardening):** HttpOnly refresh cookies, double-submit CSRF protection, fail-closed Redis 7 distributed rate limiting, daily per-user & global Gemini token budgets, Gemini circuit breaker, PostgreSQL `SELECT FOR UPDATE` row locking, and strict CSP/HSTS/CORS security headers.
+- **Phase 12 (Docker Containerization):** Multi-stage non-root backend & frontend Dockerfiles, Nginx reverse proxy, one-shot `migrate` + seed service, isolated bridge network, and persistent PostgreSQL 18 named volume.
+- **Phase 13 & 13.1 (CI/CD, Observability, Alerting & Backups):** GitHub Actions CI pipeline (`.github/workflows/ci.yml`), JSON structured logging with `X-Request-ID` correlation & secret redaction, 15 Prometheus metrics (`/metrics`), Grafana auto-provisioned dashboard, Prometheus Alertmanager webhook routing, optional Sentry error tracking, automated `pg_dump` + SHA-256 + optional AES-256/S3 backups, isolated restore verification, and container base image security hardening (`nginx:stable-alpine` + `apk upgrade`, Debian security patches).
+- **Phase 14 (Production Cloud Deployment):** Caddy automatic HTTPS/TLS reverse proxy (`ops/caddy/Caddyfile`), `docker-compose.prod.yml` with log rotation and strict internal service isolation, and `ops/deploy/deploy.sh`.
+- **Phase 15 & 16 (Educator, Classrooms, Admin & QA):** Alembic migrations `20261213_0009`–`20261213_0010` (`classrooms`, `classroom_memberships`, `classroom_assignments`, `admin_audit_logs`); strict RBAC (`learner`, `educator`, `admin`), classroom invitations/join codes/approvals/revocations, assignments, live database-backed Educator Dashboard & Classroom Management UI, admin governance & audit logs, 78 backend tests, 8 Vitest tests, Playwright E2E journeys, and Locust load benchmarks.

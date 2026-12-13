@@ -64,6 +64,17 @@ EXPECTED_TABLES = PHASE_1_TABLES | {
     "learner_reflections",
     "session_mission_progress",
     "framework_analyses",
+    "classrooms",
+    "classroom_memberships",
+    "classroom_assignments",
+    "assignment_submissions",
+    "admin_audit_logs",
+    "industry_configurations",
+    "startups",
+    "startup_memberships",
+    "startup_business_models",
+    "tutorial_progress",
+    "advisor_recommendations",
 }
 
 

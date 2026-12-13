@@ -1,0 +1,74 @@
+# =============================================================================
+# VentureVerse — Production Cloud Deployment Override (HTTPS via Caddy)
+#
+# Usage on a cloud Linux VM with DNS pointed to DOMAIN:
+#   DOMAIN=app.example.com ACME_EMAIL=ops@example.com \
+#   CORS_ORIGINS=https://app.example.com \
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Security guarantees:
+# - Only Caddy (ports 80 & 443) is publicly reachable.
+# - PostgreSQL, Redis, Backend, Prometheus, Grafana, Alertmanager stay internal.
+# - ENVIRONMENT=production, AUTH_COOKIE_SECURE=true, ENABLE_API_DOCS=false.
+# =============================================================================
+
+services:
+  backend:
+    environment:
+      ENVIRONMENT: production
+      DEBUG: "false"
+      ENABLE_API_DOCS: "false"
+      AUTH_COOKIE_SECURE: "true"
+      LOG_LEVEL: INFO
+      LOG_FORMAT: json
+      UVICORN_WORKERS: ${UVICORN_WORKERS:-2}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  frontend:
+    # Unpublish direct HTTP host port — traffic enters strictly through Caddy HTTPS
+    ports: !reset []
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  caddy:
+    image: caddy:2.9-alpine
+    container_name: ventureverse-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+      ACME_EMAIL: ${ACME_EMAIL:-ops@ventureverse.local}
+    volumes:
+      - ./ops/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ventureverse_caddy_data:/data
+      - ventureverse_caddy_config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks:
+      - ventureverse_net
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+volumes:
+  ventureverse_caddy_data:
+    name: ventureverse_caddy_data
+  ventureverse_caddy_config:
+    name: ventureverse_caddy_config

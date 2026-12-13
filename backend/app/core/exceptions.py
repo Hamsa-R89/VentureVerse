@@ -11,6 +11,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.core.logging import get_request_id
+
 logger = logging.getLogger(__name__)
 
 
@@ -178,6 +180,37 @@ class RateLimitExceededError(AppException):
         self.retry_after = retry_after
 
 
+class RateLimiterUnavailableError(AppException):
+    """Raised when distributed Redis rate limiting is required and unreachable (fail-closed)."""
+
+    def __init__(
+        self,
+        message: str = "Authentication rate-limiting service is temporarily unavailable.",
+    ) -> None:
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            code="rate_limiter_unavailable",
+        )
+
+
+class AIBudgetExceededError(AppException):
+    """Raised when per-user or global daily Gemini AI token/request budget is exhausted."""
+
+    def __init__(
+        self,
+        message: str = "Daily AI usage budget has been reached. Please try again tomorrow.",
+        *,
+        details: Any | None = None,
+    ) -> None:
+        super().__init__(
+            message=message,
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            code="ai_budget_exceeded",
+            details=details,
+        )
+
+
 def _error_payload(code: str, message: str, details: Any | None = None) -> dict[str, Any]:
     body: dict[str, Any] = {"error": {"code": code, "message": message}}
     if details is not None:
@@ -189,9 +222,10 @@ def register_exception_handlers(app: FastAPI) -> None:
     """Attach centralized exception handlers to the FastAPI instance."""
 
     @app.exception_handler(AppException)
-    async def handle_app_exception(_: Request, exc: AppException) -> JSONResponse:
+    async def handle_app_exception(request: Request, exc: AppException) -> JSONResponse:
+        request.state.error_category = exc.code
         logger.warning("Application exception [%s]: %s", exc.code, exc.message)
-        headers: dict[str, str] = {}
+        headers: dict[str, str] = {"X-Request-ID": get_request_id()}
         if isinstance(exc, AuthenticationError):
             headers["WWW-Authenticate"] = "Bearer"
         elif isinstance(exc, RateLimitExceededError):
@@ -199,11 +233,12 @@ def register_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=exc.status_code,
             content=_error_payload(exc.code, exc.message, exc.details),
-            headers=headers or None,
+            headers=headers,
         )
 
     @app.exception_handler(RequestValidationError)
-    async def handle_validation_error(_: Request, exc: RequestValidationError) -> JSONResponse:
+    async def handle_validation_error(request: Request, exc: RequestValidationError) -> JSONResponse:
+        request.state.error_category = "validation_error"
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content=_error_payload(
@@ -211,10 +246,12 @@ def register_exception_handlers(app: FastAPI) -> None:
                 message="Request validation failed.",
                 details=jsonable_encoder(exc.errors()),
             ),
+            headers={"X-Request-ID": get_request_id()},
         )
 
     @app.exception_handler(SQLAlchemyError)
-    async def handle_sqlalchemy_error(_: Request, exc: SQLAlchemyError) -> JSONResponse:
+    async def handle_sqlalchemy_error(request: Request, exc: SQLAlchemyError) -> JSONResponse:
+        request.state.error_category = "database_error"
         logger.error("Database operation failed: %s", exc.__class__.__name__)
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
@@ -222,10 +259,12 @@ def register_exception_handlers(app: FastAPI) -> None:
                 code="database_error",
                 message="A database error occurred while processing the request.",
             ),
+            headers={"X-Request-ID": get_request_id()},
         )
 
     @app.exception_handler(Exception)
-    async def handle_unexpected_error(_: Request, exc: Exception) -> JSONResponse:
+    async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+        request.state.error_category = "internal_server_error"
         logger.exception("Unhandled server exception: %s", exc.__class__.__name__)
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -233,4 +272,5 @@ def register_exception_handlers(app: FastAPI) -> None:
                 code="internal_server_error",
                 message="An unexpected internal server error occurred.",
             ),
+            headers={"X-Request-ID": get_request_id()},
         )

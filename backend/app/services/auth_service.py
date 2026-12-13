@@ -18,7 +18,7 @@ from app.core.exceptions import (
     ConflictError,
     RateLimitExceededError,
 )
-from app.core.rate_limiter import LoginRateLimiter
+from app.core.rate_limiter import RateLimiter
 from app.core.security import (
     create_access_token,
     decode_access_token,
@@ -113,7 +113,7 @@ def register_student(
         email=normalized_email,
         password_hash=hash_password(payload.password),
         full_name=payload.full_name,
-        role="learner",
+        role=payload.role,
         is_active=True,
         is_verified=False,
         last_login_at=now,
@@ -151,7 +151,7 @@ def login_student(
     payload: LoginRequest,
     *,
     settings: Settings,
-    rate_limiter: LoginRateLimiter,
+    rate_limiter: RateLimiter,
     ip_address: str | None = None,
     user_agent: str | None = None,
 ) -> LoginResponse:
@@ -210,7 +210,9 @@ def refresh_session(
     """Rotate a refresh token, revoking the entire token family if reuse is detected."""
     token_hash = hash_refresh_token(raw_refresh_token)
     auth_session = db.scalar(
-        select(AuthSession).where(AuthSession.refresh_token_hash == token_hash)
+        select(AuthSession)
+        .where(AuthSession.refresh_token_hash == token_hash)
+        .with_for_update()
     )
     if auth_session is None:
         raise AuthenticationError("Invalid or expired refresh token.")

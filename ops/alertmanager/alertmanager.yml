@@ -1,0 +1,41 @@
+# =============================================================================
+# VentureVerse — Prometheus Alertmanager Configuration
+# Supports generic webhook and Slack-compatible webhook delivery.
+# Webhook URLs are injected via environment variables at container startup
+# (never hardcoded or committed to version control).
+# =============================================================================
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: default-webhook
+  group_by: ["alertname", "service", "severity"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers:
+        - severity="critical"
+      receiver: critical-webhook
+      group_wait: 15s
+      repeat_interval: 1h
+
+inhibit_rules:
+  - source_matchers:
+      - alertname="VentureVerseBackendDown"
+    target_matchers:
+      - service="backend"
+    equal: ["service"]
+
+receivers:
+  - name: default-webhook
+    webhook_configs:
+      - url: "__ALERTMANAGER_WEBHOOK_URL__"
+        send_resolved: true
+        max_alerts: 20
+
+  - name: critical-webhook
+    webhook_configs:
+      - url: "__ALERTMANAGER_CRITICAL_WEBHOOK_URL__"
+        send_resolved: true
+        max_alerts: 20

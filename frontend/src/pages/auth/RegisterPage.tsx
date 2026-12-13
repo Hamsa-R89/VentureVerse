@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, GraduationCap, Lock, Mail, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { IsometricScene } from '../../components/3d/IsometricScene';
+import { MiniatureHQNightScene } from '../../components/three/environments/MiniatureHQNightScene';
 import { AICharacterCard } from '../../components/ai/AICharacterCard';
 import { ErrorBanner, GlassPanel, GlowButton } from '../../components/ui/Primitives';
 
@@ -12,6 +12,7 @@ export function RegisterPage() {
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [role, setRole] = useState<'learner' | 'educator'>('learner');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -25,10 +26,14 @@ export function RegisterPage() {
       setError(new Error('Passwords do not match.'));
       return;
     }
+    if (role !== 'learner' && role !== 'educator') {
+      setError(new Error('Please select a valid account role (Student or Educator).'));
+      return;
+    }
     setSubmitting(true);
     try {
-      await register(fullName.trim(), email.trim(), password);
-      navigate('/onboarding', { replace: true });
+      await register(fullName.trim(), email.trim(), password, role);
+      navigate(role === 'educator' ? '/classrooms' : '/onboarding', { replace: true });
     } catch (err) {
       setError(err);
     } finally {
@@ -48,9 +53,9 @@ export function RegisterPage() {
               </span>
               <span className="text-lg">VentureVerse</span>
             </Link>
-            <h1 className="mt-5 text-2xl font-bold text-[#F5F7FF]">Create your learner account</h1>
+            <h1 className="mt-5 text-2xl font-bold text-[#F5F7FF]">Create your VentureVerse account</h1>
             <p className="mt-1.5 text-sm text-[#9BA9C2]">
-              Start QuickBite Bengaluru with ₹5,00,000 seed capital and three live Gemini AI mentors.
+              Join as a Student to explore the 3D Startup Universe (QuickBite Tutorial or your own startup in any industry) or as an Educator to manage classrooms and cohort analytics.
             </p>
           </div>
 
@@ -62,6 +67,50 @@ export function RegisterPage() {
             ) : null}
 
             <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+              <fieldset>
+                <legend className="block text-xs font-semibold uppercase tracking-wide text-[#9BA9C2]">
+                  Account role
+                </legend>
+                <div className="mt-1.5 grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Account role">
+                  <label
+                    className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
+                      role === 'learner'
+                        ? 'border-[#8B7CFF] bg-[#8B7CFF]/15 text-[#F5F7FF]'
+                        : 'border-white/15 bg-white/5 text-[#9BA9C2] hover:border-white/25'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="role"
+                      value="learner"
+                      checked={role === 'learner'}
+                      onChange={() => setRole('learner')}
+                      className="sr-only"
+                    />
+                    <User className="h-4 w-4 text-[#37D6C0]" />
+                    <span>Student</span>
+                  </label>
+                  <label
+                    className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
+                      role === 'educator'
+                        ? 'border-[#8B7CFF] bg-[#8B7CFF]/15 text-[#F5F7FF]'
+                        : 'border-white/15 bg-white/5 text-[#9BA9C2] hover:border-white/25'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="role"
+                      value="educator"
+                      checked={role === 'educator'}
+                      onChange={() => setRole('educator')}
+                      className="sr-only"
+                    />
+                    <GraduationCap className="h-4 w-4 text-[#8B7CFF]" />
+                    <span>Educator</span>
+                  </label>
+                </div>
+              </fieldset>
+
               <div>
                 <label htmlFor="reg-name" className="block text-xs font-semibold uppercase tracking-wide text-[#9BA9C2]">
                   Full name
@@ -162,14 +211,14 @@ export function RegisterPage() {
         </div>
       </div>
 
-      {/* Right Split: 3D Preview + AI Guide */}
+      {/* Right Split: Realistic Nighttime Miniature HQ Arrival + AI Guide */}
       <div className="hidden flex-col justify-center gap-5 border-l border-white/10 bg-[#0B1020]/60 p-10 lg:col-span-7 lg:flex">
-        <IsometricScene height={360} title="Your Future Startup Headquarters" compact />
+        <MiniatureHQNightScene mode="register" height={400} />
         <AICharacterCard
           agent="concept_connector"
           status="ready"
           compact
-          message="Once registered, I will help you map QuickBite's 5 departments and 10+ interconnected business concepts."
+          message="Once registered, step inside your miniature startup headquarters to map departments, launch ventures, and lead boardroom decisions."
         />
       </div>
     </div>

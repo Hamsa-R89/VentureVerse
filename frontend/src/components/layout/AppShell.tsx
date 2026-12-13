@@ -9,6 +9,7 @@ import {
   EyeOff,
   Flag,
   GitCompare,
+  Globe2,
   GraduationCap,
   Layers,
   LayoutDashboard,
@@ -30,7 +31,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useAccessibility } from '../../context/AccessibilityContext';
-import { sessionApi } from '../../api/services';
+import { learnerApi, sessionApi } from '../../api/services';
+import { computePlayerProgression } from '../../lib/guidedJourney';
 import { formatINR, formatLabel } from '../../lib/format';
 
 interface NavItem {
@@ -54,6 +56,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     staleTime: 10_000,
   });
 
+  const hudProgressQuery = useQuery({
+    queryKey: ['learner-progress'],
+    queryFn: () => learnerApi.getProgress(),
+    staleTime: 30_000,
+  });
+
+  const hudSessionsQuery = useQuery({
+    queryKey: ['sessions'],
+    queryFn: () => sessionApi.list(),
+    staleTime: 30_000,
+  });
+
+  const hudProgression = computePlayerProgression(hudProgressQuery.data, hudSessionsQuery.data ?? []);
+
   const selectedJourney =
     typeof profile?.metadata_json?.selected_journey === 'string'
       ? formatLabel(profile.metadata_json.selected_journey)
@@ -69,20 +85,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         { to: `/sessions/${sessionId}/finance`, label: 'Finance Control', icon: Wallet },
         { to: `/sessions/${sessionId}/boardroom-crisis`, label: 'Boardroom Crisis', icon: AlertTriangle },
         { to: `/sessions/${sessionId}/mentor`, label: 'Business Mentor AI', icon: MessageSquare },
+        { to: `/sessions/${sessionId}/personas`, label: 'AI Mentor Hall', icon: Sparkles },
+        { to: `/sessions/${sessionId}/advisors`, label: '6 Specialist Advisors', icon: Layers },
         { to: `/sessions/${sessionId}/frameworks`, label: 'Frameworks', icon: Layers },
         { to: `/sessions/${sessionId}/reflections`, label: 'Reflections & Eval', icon: BookOpen },
         { to: `/sessions/${sessionId}/results`, label: 'Results & Replay', icon: Trophy },
       ]
     : [];
 
+  const isEducatorOrAdmin = user?.role === 'educator' || user?.role === 'admin';
+
   const globalNav: NavItem[] = [
     { to: '/dashboard', label: 'Overview', icon: Sparkles },
+    { to: '/choose-journey', label: 'Choose Journey', icon: Compass },
+    { to: '/universe', label: '3D Startup Universe', icon: Globe2 },
+    { to: '/journey', label: 'Progress Journey', icon: Trophy },
+    { to: '/startups', label: 'My Startups', icon: Rocket },
+    { to: '/tutorial', label: 'QuickBite Tutorial', icon: BookOpen },
+    { to: '/startup-studio', label: 'Startup Idea Studio', icon: Layers },
     { to: '/onboarding', label: 'Learning Journeys', icon: Compass },
     { to: '/startup-setup', label: 'Startup Setup', icon: Rocket },
     { to: '/progress', label: 'Learning Analytics', icon: BarChart3 },
     { to: '/compare', label: 'Compare Sessions', icon: GitCompare },
-    { to: '/educator', label: 'Educator (Planned)', icon: GraduationCap },
-    { to: '/classrooms', label: 'Classrooms (Planned)', icon: Users },
+    ...(isEducatorOrAdmin ? [{ to: '/educator', label: 'Educator Dashboard', icon: GraduationCap }] : []),
+    { to: '/classrooms', label: 'Classrooms', icon: Users },
     { to: '/profile', label: 'Profile & Settings', icon: UserCircle },
   ];
 
@@ -114,7 +140,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     ));
 
   return (
-    <div className="vv-ambient-bg min-h-screen text-[#F5F7FF]">
+    <div className="vv-ambient-bg min-h-screen overflow-x-hidden text-[#F5F7FF]">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0B1020]/85 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[1520px] items-center justify-between px-4 lg:px-6">
@@ -135,13 +161,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
 
             <div className="hidden items-center gap-2 border-l border-white/10 pl-3 text-xs md:flex">
+              <Link
+                to="/journey"
+                className="vv-gold-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-bold"
+                title="View Progress Journey & Badges"
+              >
+                <Trophy className="h-3 w-3" />
+                <span>
+                  Lvl {hudProgression.level} · {hudProgression.xp} XP
+                </span>
+              </Link>
               <span className="rounded-full bg-[#8B7CFF]/15 px-2.5 py-0.5 font-medium text-[#C4B5FD] ring-1 ring-[#8B7CFF]/30">
                 {selectedJourney}
               </span>
               {sessionQuery.data ? (
                 <>
                   <span className="font-semibold text-[#F5F7FF]">
-                    QuickBite #{sessionQuery.data.session_number}
+                    {sessionQuery.data.startup_name || 'QuickBite'} #{sessionQuery.data.session_number}
                   </span>
                   <span className="rounded-full bg-white/5 px-2 py-0.5 text-[#9BA9C2]">
                     Turn {sessionQuery.data.current_turn}

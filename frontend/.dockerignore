@@ -1,0 +1,12 @@
+# Exclude secrets, dependencies, build artifacts, and caches from Docker build context
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+coverage/
+.vite/
+.git/
+.vscode/
+*.log
+src/test/

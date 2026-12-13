@@ -54,7 +54,7 @@ import type {
 // ---------------------------------------------------------------------------
 
 export const authApi = {
-  register: (payload: { full_name: string; email: string; password: string }) =>
+  register: (payload: { full_name: string; email: string; password: string; role?: 'learner' | 'educator' }) =>
     apiRequest<RegisterResponse>('/auth/register', { method: 'POST', body: payload, skipAuth: true }),
   login: (payload: { email: string; password: string }) =>
     apiRequest<LoginResponse>('/auth/login', { method: 'POST', body: payload, skipAuth: true }),

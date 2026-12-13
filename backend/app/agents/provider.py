@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import logging
+import random
+import threading
 import time
 from dataclasses import dataclass
 from typing import Any, Generic, Protocol, TypeVar
 
+import httpx
 from google import genai
 from google.genai import errors as genai_errors
 from google.genai import types as genai_types
@@ -17,6 +20,11 @@ from app.core.exceptions import (
     AIProviderRateLimitError,
     AIProviderResponseError,
     AIProviderUnavailableError,
+)
+from app.core.metrics import (
+    record_gemini_failure,
+    record_gemini_success,
+    set_gemini_circuit_breaker_open,
 )
 
 logger = logging.getLogger(__name__)
@@ -101,14 +109,64 @@ class AIProvider(Protocol):
         ...
 
 
+class GeminiCircuitBreaker:
+    """Thread-safe circuit breaker protecting the backend against cascading Gemini outages."""
+
+    def __init__(self, *, failure_threshold: int = 5, cooldown_seconds: float = 60.0) -> None:
+        self.failure_threshold = failure_threshold
+        self.cooldown_seconds = cooldown_seconds
+        self._consecutive_failures = 0
+        self._opened_until: float = 0.0
+        self._lock = threading.Lock()
+
+    def allow_request(self) -> bool:
+        now = time.monotonic()
+        with self._lock:
+            if self._opened_until > now:
+                return False
+            return True
+
+    def record_success(self) -> None:
+        with self._lock:
+            self._consecutive_failures = 0
+            self._opened_until = 0.0
+        set_gemini_circuit_breaker_open(False)
+
+    def record_failure(self) -> None:
+        now = time.monotonic()
+        tripped = False
+        with self._lock:
+            self._consecutive_failures += 1
+            if self._consecutive_failures >= self.failure_threshold:
+                self._opened_until = now + self.cooldown_seconds
+                tripped = True
+        if tripped:
+            set_gemini_circuit_breaker_open(True)
+
+    def reset(self) -> None:
+        with self._lock:
+            self._consecutive_failures = 0
+            self._opened_until = 0.0
+        set_gemini_circuit_breaker_open(False)
+
+
 class GeminiProvider:
     """Production Gemini provider using the official google-genai Python SDK."""
 
-    def __init__(self, settings: Settings) -> None:
+    def __init__(
+        self,
+        settings: Settings,
+        *,
+        circuit_breaker: GeminiCircuitBreaker | None = None,
+    ) -> None:
         self._settings = settings
         self._model_name = settings.gemini_model
         self._timeout_seconds = settings.gemini_timeout_seconds
         self._max_retries = settings.gemini_max_retries
+        self._circuit_breaker = circuit_breaker or GeminiCircuitBreaker(
+            failure_threshold=settings.gemini_circuit_breaker_threshold,
+            cooldown_seconds=float(settings.gemini_circuit_breaker_cooldown_seconds),
+        )
 
     def _get_client(self) -> genai.Client:
         if not is_gemini_configured(self._settings):
@@ -129,7 +187,13 @@ class GeminiProvider:
         user_prompt: str,
         response_schema: type[TModel],
     ) -> AIProviderResult[TModel]:
-        """Call Gemini with structured JSON schema output, bounded retries, and Pydantic validation."""
+        """Call Gemini with structured JSON schema output, circuit breaker, jittered retries, and Pydantic validation."""
+        if not self._circuit_breaker.allow_request():
+            record_gemini_failure(reason="circuit_open", circuit_open=True)
+            raise AIProviderUnavailableError(
+                "Gemini AI provider circuit breaker is temporarily open due to repeated upstream failures."
+            )
+
         client = self._get_client()
         wire_model = resolve_gemini_wire_model(response_schema)
         gemini_schema = build_gemini_json_schema(response_schema)
@@ -184,22 +248,26 @@ class GeminiProvider:
                         "Gemini returned a response that did not match the expected schema."
                     ) from exc
 
+                self._circuit_breaker.record_success()
                 usage = getattr(response, "usage_metadata", None)
                 total_tokens = getattr(usage, "total_token_count", None) if usage is not None else None
+                tokens_int = int(total_tokens) if isinstance(total_tokens, int) else None
+                record_gemini_success(latency_seconds=latency_ms / 1000.0, tokens_used=tokens_int)
                 logger.info(
                     "Gemini call succeeded model=%s latency_ms=%s tokens=%s",
                     self._model_name,
                     latency_ms,
-                    total_tokens,
+                    tokens_int,
                 )
                 return AIProviderResult(
                     parsed=parsed,
                     raw_text=raw_text,
                     model_name=self._model_name,
-                    tokens_used=int(total_tokens) if isinstance(total_tokens, int) else None,
+                    tokens_used=tokens_int,
                     latency_ms=latency_ms,
                 )
             except AIProviderResponseError:
+                record_gemini_failure(reason="invalid_response", latency_seconds=time.monotonic() - start)
                 raise
             except genai_errors.APIError as exc:
                 last_exc = exc
@@ -213,14 +281,24 @@ class GeminiProvider:
                     self._max_retries + 1,
                 )
                 if is_transient and attempt < self._max_retries:
-                    time.sleep(min(2.0, 0.5 * (2**attempt)))
+                    delay = min(4.0, 0.5 * (2**attempt) + random.uniform(0.0, 0.25))
+                    time.sleep(delay)
                     continue
+                self._circuit_breaker.record_failure()
                 if is_rate_limit:
+                    record_gemini_failure(reason="rate_limited", latency_seconds=time.monotonic() - start)
                     raise AIProviderRateLimitError() from exc
+                record_gemini_failure(reason="api_error", latency_seconds=time.monotonic() - start)
                 raise AIProviderUnavailableError(
                     f"Gemini provider request failed (status={code})."
                 ) from exc
-            except (TimeoutError, ConnectionError) as exc:
+            except (
+                TimeoutError,
+                ConnectionError,
+                httpx.TimeoutException,
+                httpx.ConnectError,
+                httpx.NetworkError,
+            ) as exc:
                 last_exc = exc
                 logger.warning(
                     "Gemini transient network/timeout error (%s) attempt=%d/%d",
@@ -229,15 +307,21 @@ class GeminiProvider:
                     self._max_retries + 1,
                 )
                 if attempt < self._max_retries:
-                    time.sleep(min(2.0, 0.5 * (2**attempt)))
+                    delay = min(4.0, 0.5 * (2**attempt) + random.uniform(0.0, 0.25))
+                    time.sleep(delay)
                     continue
+                self._circuit_breaker.record_failure()
+                record_gemini_failure(reason="timeout_or_network", latency_seconds=time.monotonic() - start)
                 raise AIProviderUnavailableError(
                     "Gemini provider request timed out or could not be reached."
                 ) from exc
             except Exception as exc:
+                self._circuit_breaker.record_failure()
+                record_gemini_failure(reason="unexpected_error", latency_seconds=time.monotonic() - start)
                 logger.error("Unexpected Gemini provider error: %s", exc.__class__.__name__)
                 raise AIProviderUnavailableError(
                     f"Gemini provider error ({exc.__class__.__name__})."
                 ) from exc
 
+        self._circuit_breaker.record_failure()
         raise AIProviderUnavailableError("Gemini provider failed after retries.") from last_exc

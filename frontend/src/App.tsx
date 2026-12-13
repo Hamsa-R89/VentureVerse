@@ -30,6 +30,14 @@ const CompareSessionsPage = lazy(() => import('./pages/CompareSessionsPage').the
 const EducatorDashboardPage = lazy(() => import('./pages/EducatorDashboardPage').then((m) => ({ default: m.EducatorDashboardPage })));
 const ClassroomManagementPage = lazy(() => import('./pages/ClassroomManagementPage').then((m) => ({ default: m.ClassroomManagementPage })));
 const ProfilePage = lazy(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
+const TutorialPage = lazy(() => import('./pages/TutorialPage').then((m) => ({ default: m.TutorialPage })));
+const StartupStudioPage = lazy(() => import('./pages/StartupStudioPage').then((m) => ({ default: m.StartupStudioPage })));
+const StartupPortfolioPage = lazy(() => import('./pages/StartupPortfolioPage').then((m) => ({ default: m.StartupPortfolioPage })));
+const AIAdvisorsPage = lazy(() => import('./pages/AIAdvisorsPage').then((m) => ({ default: m.AIAdvisorsPage })));
+const ChooseJourneyPage = lazy(() => import('./pages/ChooseJourneyPage').then((m) => ({ default: m.ChooseJourneyPage })));
+const StartupUniversePage = lazy(() => import('./pages/StartupUniversePage').then((m) => ({ default: m.StartupUniversePage })));
+const ProgressJourneyPage = lazy(() => import('./pages/ProgressJourneyPage').then((m) => ({ default: m.ProgressJourneyPage })));
+const AIPersonaSelectionPage = lazy(() => import('./pages/AIPersonaSelectionPage').then((m) => ({ default: m.AIPersonaSelectionPage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -67,6 +75,12 @@ export function AppRoutes() {
 
         {/* Protected Global Platform Screens */}
         <Route path="/dashboard" element={<ProtectedShell><DashboardPage /></ProtectedShell>} />
+        <Route path="/choose-journey" element={<ProtectedShell><ChooseJourneyPage /></ProtectedShell>} />
+        <Route path="/universe" element={<ProtectedShell><StartupUniversePage /></ProtectedShell>} />
+        <Route path="/journey" element={<ProtectedShell><ProgressJourneyPage /></ProtectedShell>} />
+        <Route path="/tutorial" element={<ProtectedShell><TutorialPage /></ProtectedShell>} />
+        <Route path="/startup-studio" element={<ProtectedShell><StartupStudioPage /></ProtectedShell>} />
+        <Route path="/startups" element={<ProtectedShell><StartupPortfolioPage /></ProtectedShell>} />
         <Route path="/onboarding" element={<ProtectedShell><OnboardingPage /></ProtectedShell>} />
         <Route path="/startup-setup" element={<ProtectedShell><StartupSetupPage /></ProtectedShell>} />
         <Route path="/progress" element={<ProtectedShell><ProgressDashboardPage /></ProtectedShell>} />
@@ -84,6 +98,8 @@ export function AppRoutes() {
         <Route path="/sessions/:sessionId/finance" element={<ProtectedShell><FinanceManagementPage /></ProtectedShell>} />
         <Route path="/sessions/:sessionId/boardroom-crisis" element={<ProtectedShell><BoardroomCrisisPage /></ProtectedShell>} />
         <Route path="/sessions/:sessionId/mentor" element={<ProtectedShell><BusinessMentorPage /></ProtectedShell>} />
+        <Route path="/sessions/:sessionId/personas" element={<ProtectedShell><AIPersonaSelectionPage /></ProtectedShell>} />
+        <Route path="/sessions/:sessionId/advisors" element={<ProtectedShell><AIAdvisorsPage /></ProtectedShell>} />
         <Route path="/sessions/:sessionId/frameworks" element={<ProtectedShell><FrameworkWorkspacePage /></ProtectedShell>} />
         <Route path="/sessions/:sessionId/reflections" element={<ProtectedShell><ReflectionsPage /></ProtectedShell>} />
         <Route path="/sessions/:sessionId/results" element={<ProtectedShell><SessionResultsPage /></ProtectedShell>} />

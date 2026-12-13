@@ -89,7 +89,7 @@ export function StartupHubPage() {
     return [
       {
         id: 'hq',
-        name: 'QuickBite HQ',
+        name: `${session?.startup_name || 'QuickBite'} HQ`,
         department: 'Strategy & Decisions',
         subtitle: 'Open Decision Arena to execute your next business turn',
         metricLabel: 'Current Turn',
@@ -226,11 +226,12 @@ export function StartupHubPage() {
         </div>
       </div>
 
-      {/* Interactive 3D QuickBite Office */}
+      {/* Interactive 3D Miniature Startup Campus */}
       <IsometricScene
         buildings={buildings}
+        industryCode={session?.industry_code || 'foodtech'}
         height={400}
-        title={`QuickBite Bengaluru 3D Office · Turn ${state.turn_number} · Click Building to Open Workspace`}
+        title={`${session?.startup_name || 'QuickBite Bengaluru'} Miniature Campus · Turn ${state.turn_number} · Click Building to Open Workspace`}
         onSelectBuilding={(b) => {
           if (b.route) navigate(b.route);
         }}

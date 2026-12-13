@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from app.models.learning import AgentInteraction, LearningEvaluation, SessionResult
     from app.models.marketing import Campaign
     from app.models.scenario import Mission, Scenario
+    from app.models.startup import Startup
     from app.models.user import User
 
 
@@ -58,6 +59,12 @@ class GameSession(TimestampMixin, Base):
         index=True,
         nullable=False,
     )
+    startup_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid,
+        ForeignKey("startups.id", ondelete="SET NULL"),
+        index=True,
+        nullable=True,
+    )
     current_mission_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid,
         ForeignKey("missions.id", ondelete="SET NULL"),
@@ -87,6 +94,7 @@ class GameSession(TimestampMixin, Base):
     # Relationships
     user: Mapped[User] = relationship(back_populates="game_sessions")
     scenario: Mapped[Scenario] = relationship(back_populates="game_sessions")
+    startup: Mapped[Startup | None] = relationship(back_populates="game_sessions")
     current_mission: Mapped[Mission | None] = relationship()
     business_state: Mapped[BusinessState | None] = relationship(
         back_populates="session",

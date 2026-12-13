@@ -1,0 +1,5 @@
+# Development, CI linting, security auditing, and load-testing tools
+# (Not installed into the production backend Docker image)
+ruff>=0.8.0,<1.0
+pip-audit>=2.7.0,<3.0
+locust>=2.32.0,<3.0

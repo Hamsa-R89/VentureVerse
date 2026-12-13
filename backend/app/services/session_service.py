@@ -49,11 +49,15 @@ def _get_owned_session(db: Session, session_id: uuid.UUID, user_id: uuid.UUID) -
 
 def _to_session_summary(db: Session, game_session: GameSession) -> GameSessionSummaryResponse:
     scenario = db.get(Scenario, game_session.scenario_id)
+    cfg = (scenario.initial_state_config or {}) if scenario else {}
     return GameSessionSummaryResponse(
         id=game_session.id,
         user_id=game_session.user_id,
         scenario_id=game_session.scenario_id,
         scenario_slug=scenario.slug if scenario else None,
+        startup_id=game_session.startup_id,
+        startup_name=scenario.title if scenario else None,
+        industry_code=str(cfg.get("industry_code", "foodtech")),
         session_number=game_session.session_number,
         status=game_session.status,
         current_turn=game_session.current_turn,
@@ -93,6 +97,8 @@ def _create_session_for_scenario(db: Session, user: User, scenario: Scenario) ->
     initial_tech_score = Decimal(str(cfg.get("initial_tech_efficiency_score", "50.00")))
 
     initial_extra_metrics = {
+        "industry_code": str(cfg.get("industry_code", "foodtech")),
+        "revenue_model": str(cfg.get("revenue_model", "commission_delivery")),
         "marketing_spend": "0.00",
         "marketing_roi": "0.00",
         "acquired_customers": 0,
@@ -335,7 +341,13 @@ def submit_decision(
     header_idempotency_key: str | None = None,
 ) -> DecisionExecutionResponse:
     """Validate, simulate, and atomically persist a learner decision, business state, and snapshot."""
-    game_session = _get_owned_session(db, session_id, user.id)
+    game_session = db.scalar(
+        select(GameSession).where(GameSession.id == session_id).with_for_update()
+    )
+    if game_session is None:
+        raise NotFoundError("Game session not found.")
+    if game_session.user_id != user.id:
+        raise AuthorizationError("You do not have permission to access this game session.")
     if game_session.status != "in_progress":
         raise BadRequestError(
             f"Cannot submit decisions for a session with status '{game_session.status}'.",
@@ -343,7 +355,11 @@ def submit_decision(
         )
 
     scenario = db.get(Scenario, game_session.scenario_id)
-    state = db.scalar(select(BusinessState).where(BusinessState.session_id == game_session.id))
+    state = db.scalar(
+        select(BusinessState)
+        .where(BusinessState.session_id == game_session.id)
+        .with_for_update()
+    )
     if scenario is None or state is None:
         raise NotFoundError("Session state or scenario not found.")
 

@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { CheckCircle2, Edit3, Megaphone, Rocket, Save } from 'lucide-react';
 import { marketingApi } from '../api/services';
+import { MiniatureDepartmentScene } from '../components/three/environments/MiniatureDepartmentScene';
 import {
   Badge,
   ChartPanel,
@@ -175,9 +176,22 @@ export function MarketingArenaPage() {
         </Badge>
         <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Plan, Edit &amp; Launch Campaigns</h1>
         <p className="mt-1 text-sm text-[#9BA9C2]">
-          Allocate up to ₹1,00,000 across QuickBite channels, validate deterministic estimates, save/edit drafts, and launch directly into the simulation engine.
+          Allocate up to ₹1,00,000 across your startup channels, validate deterministic estimates, save/edit drafts, and launch directly into the simulation engine.
         </p>
       </div>
+
+      <MiniatureDepartmentScene
+        department="marketing"
+        title="Marketing Creative Studio · Live Miniature"
+        metrics={[
+          `Campaign Budget: ₹1,00,000`,
+          `Allocated: ${formatINR(totalAllocated)}`,
+          `Active Channels: ${activeAllocations.length}`,
+          `Persisted Campaigns: ${campaigns.length}`,
+        ]}
+        accentColor="#37d6c0"
+        height={210}
+      />
 
       {statusNotice ? <SuccessBanner message={statusNotice} /> : null}
       {validateMutation.error ? <ErrorBanner error={validateMutation.error} /> : null}

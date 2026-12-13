@@ -16,9 +16,14 @@ psycopg[binary]>=3.2.0,<4.0
 # Security & Authentication
 PyJWT>=2.9.0,<3.0
 bcrypt>=4.2.0,<6.0
+redis>=5.2.0,<6.0
 
 # AI / LLM Provider
 google-genai>=1.0.0,<2.0
+
+# Observability & Error Tracking
+prometheus-client>=0.21.0,<1.0
+sentry-sdk>=2.19.0,<4.0
 
 # Testing
 pytest>=8.3.0,<10.0

@@ -19,6 +19,7 @@ from app.agents.learning_evaluator import (
 from app.agents.provider import (
     AIProvider,
     AIProviderResult,
+    GeminiCircuitBreaker,
     GeminiProvider,
     build_gemini_json_schema,
     is_gemini_configured,
@@ -34,6 +35,7 @@ __all__ = [
     "ComputedEvaluationSummary",
     "ConceptConnectorAgent",
     "ConceptConnectorOutput",
+    "GeminiCircuitBreaker",
     "GeminiProvider",
     "LearningEvaluatorAgent",
     "LearningEvaluatorGeminiSchema",

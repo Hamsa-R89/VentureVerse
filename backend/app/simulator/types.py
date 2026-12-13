@@ -1,19 +1,28 @@
-"""Typed Decimal data structures for the deterministic VentureVerse simulation engine."""
+"""Typed Decimal data structures for the deterministic multi-industry VentureVerse simulation engine."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
 
 
 @dataclass(frozen=True)
 class SimulationConfig:
-    """Scenario-level economic and operational parameters."""
+    """Industry- and startup-level economic and operational parameters.
 
+    Defaults match QuickBite Bengaluru (FoodTech) for 100% backward compatibility.
+    """
+
+    industry_code: str = "foodtech"
+    revenue_model: str = "commission_delivery"
     base_fixed_overhead: Decimal = Decimal("65000.00")
     default_average_order_value: Decimal = Decimal("320.00")
+    min_price_per_unit: Decimal = Decimal("150.00")
+    max_price_per_unit: Decimal = Decimal("800.00")
     platform_commission_rate: Decimal = Decimal("0.22")
+    take_rate: Decimal = Decimal("0.025")
+    gross_margin_rate: Decimal = Decimal("0.45")
     delivery_fee_per_order: Decimal = Decimal("25.00")
     base_variable_delivery_cost: Decimal = Decimal("38.00")
     min_variable_delivery_cost: Decimal = Decimal("24.00")
@@ -21,17 +30,25 @@ class SimulationConfig:
     total_addressable_orders_per_turn: int = 15000
     delivery_capacity_cost_per_unit: Decimal = Decimal("250.00")
     team_capacity_cost_per_unit: Decimal = Decimal("300.00")
+    base_cac: Decimal = Decimal("220.00")
+    min_cac: Decimal = Decimal("120.00")
     allow_negative_cash: bool = False
 
     @classmethod
     def from_dict(cls, config: dict[str, Any] | None) -> "SimulationConfig":
-        """Build a SimulationConfig from Scenario.initial_state_config with safe defaults."""
+        """Build a SimulationConfig from Scenario.initial_state_config or Startup.configuration_json."""
         if not config:
             return cls()
         return cls(
+            industry_code=str(config.get("industry_code", "foodtech")),
+            revenue_model=str(config.get("revenue_model", "commission_delivery")),
             base_fixed_overhead=Decimal(str(config.get("base_fixed_overhead", "65000.00"))),
             default_average_order_value=Decimal(str(config.get("default_average_order_value", "320.00"))),
+            min_price_per_unit=Decimal(str(config.get("min_price_per_unit", "150.00"))),
+            max_price_per_unit=Decimal(str(config.get("max_price_per_unit", "800.00"))),
             platform_commission_rate=Decimal(str(config.get("platform_commission_rate", "0.22"))),
+            take_rate=Decimal(str(config.get("take_rate", "0.025"))),
+            gross_margin_rate=Decimal(str(config.get("gross_margin_rate", "0.45"))),
             delivery_fee_per_order=Decimal(str(config.get("delivery_fee_per_order", "25.00"))),
             base_variable_delivery_cost=Decimal(str(config.get("base_variable_delivery_cost", "38.00"))),
             min_variable_delivery_cost=Decimal(str(config.get("min_variable_delivery_cost", "24.00"))),
@@ -39,6 +56,8 @@ class SimulationConfig:
             total_addressable_orders_per_turn=int(config.get("total_addressable_orders_per_turn", 15000)),
             delivery_capacity_cost_per_unit=Decimal(str(config.get("delivery_capacity_cost_per_unit", "250.00"))),
             team_capacity_cost_per_unit=Decimal(str(config.get("team_capacity_cost_per_unit", "300.00"))),
+            base_cac=Decimal(str(config.get("base_cac", "220.00"))),
+            min_cac=Decimal(str(config.get("min_cac", "120.00"))),
             allow_negative_cash=bool(config.get("allow_negative_cash", False)),
         )
 
@@ -120,10 +139,15 @@ class TurnSimulationResult:
     net_average_order_value: Decimal
     tech_efficiency_score: Decimal
     variable_cost_per_order: Decimal
+    industry_code: str = "foodtech"
+    revenue_model: str = "commission_delivery"
+    industry_kpis: dict[str, str] = field(default_factory=dict)
 
     def to_extra_metrics(self) -> dict[str, Any]:
-        """Serialize extended operational and marketing KPIs for JSONB persistence."""
-        return {
+        """Serialize extended operational, marketing, and industry-specific KPIs for JSONB persistence."""
+        payload: dict[str, Any] = {
+            "industry_code": self.industry_code,
+            "revenue_model": self.revenue_model,
             "marketing_spend": str(self.marketing_spend),
             "marketing_roi": str(self.marketing_roi),
             "acquired_customers": self.acquired_customers,
@@ -144,4 +168,6 @@ class TurnSimulationResult:
             "operating_expenses": str(self.operating_expenses),
             "discretionary_spend": str(self.discretionary_spend),
             "variable_cost_per_order": str(self.variable_cost_per_order),
+            "industry_kpis": dict(self.industry_kpis),
         }
+        return payload

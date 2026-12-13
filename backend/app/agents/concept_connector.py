@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.agents.provider import AIProvider, AIProviderResult
 
-CONCEPT_CONNECTOR_SYSTEM_INSTRUCTION = """You are the VentureVerse Concept Connector Agent for the QuickBite Bengaluru food-delivery simulation.
+CONCEPT_CONNECTOR_SYSTEM_INSTRUCTION = """You are the VentureVerse Concept Connector Agent for the learner's active startup simulation (QuickBite Bengaluru tutorial or any user-created industry venture).
 
 STRICT GROUNDING RULES:
 1. You MUST base your evaluation strictly on the persisted scenario, departments, business concepts, and concept_relationships provided in the JSON context.

@@ -1,8 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
+  attemptCookieTokenRefresh,
   clearAuthTokens,
   getAccessToken,
-  getRefreshToken,
+  getCsrfTokenFromCookie,
   registerSessionExpiredListener,
   setAuthTokens,
 } from '../api/client';
@@ -17,7 +18,7 @@ interface AuthContextValue {
   sessionExpiredNotice: string | null;
   clearSessionExpiredNotice: () => void;
   login: (email: string, password: string) => Promise<void>;
-  register: (fullName: string, email: string, password: string) => Promise<void>;
+  register: (fullName: string, email: string, password: string, role?: 'learner' | 'educator') => Promise<void>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -48,8 +49,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let active = true;
     async function bootstrap() {
-      const token = getAccessToken();
-      if (!token) {
+      // Phase 11: Access token lives in memory; on reload/new tab, restore via HttpOnly refresh cookie + CSRF cookie.
+      let hasToken = Boolean(getAccessToken());
+      if (!hasToken && getCsrfTokenFromCookie()) {
+        hasToken = await attemptCookieTokenRefresh();
+      }
+      if (!hasToken) {
         if (active) setIsLoading(false);
         return;
       }
@@ -75,29 +80,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    setSessionExpiredNotice(null);
-    const res = await authApi.login({ email, password });
-    setAuthTokens(res.tokens);
-    await refreshProfile();
-  }, [refreshProfile]);
+  const login = useCallback(
+    async (email: string, password: string) => {
+      setSessionExpiredNotice(null);
+      const res = await authApi.login({ email, password });
+      setAuthTokens(res.tokens);
+      await refreshProfile();
+    },
+    [refreshProfile],
+  );
 
-  const register = useCallback(async (fullName: string, email: string, password: string) => {
-    setSessionExpiredNotice(null);
-    const res = await authApi.register({ full_name: fullName, email, password });
-    setAuthTokens(res.tokens);
-    setUser(res.user);
-    setProfile(res.profile);
-  }, []);
+  const register = useCallback(
+    async (fullName: string, email: string, password: string, role: 'learner' | 'educator' = 'learner') => {
+      setSessionExpiredNotice(null);
+      const res = await authApi.register({ full_name: fullName, email, password, role });
+      setAuthTokens(res.tokens);
+      setUser(res.user);
+      setProfile(res.profile);
+    },
+    [],
+  );
 
   const logout = useCallback(async () => {
-    const refreshToken = getRefreshToken();
     try {
       if (getAccessToken()) {
-        await authApi.logout(refreshToken);
+        await authApi.logout();
       }
     } catch {
-      // Clear client state even if server token was already expired
+      // Clear in-memory client state even if server token was already expired
     } finally {
       clearAuthTokens();
       setUser(null);

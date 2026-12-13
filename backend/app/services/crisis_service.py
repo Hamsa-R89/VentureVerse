@@ -122,7 +122,11 @@ def detect_crises_for_session(
     """Deterministically detect eligible crises from persisted business performance and persist reports."""
     gs = _get_owned_session(db, session_id, user.id)
     scenario = db.get(Scenario, gs.scenario_id)
-    state = db.scalar(select(BusinessState).where(BusinessState.session_id == gs.id))
+    state = db.scalar(
+        select(BusinessState)
+        .where(BusinessState.session_id == gs.id)
+        .with_for_update()
+    )
     if scenario is None or state is None:
         raise NotFoundError("Session scenario or business state not found.")
 
@@ -411,8 +415,18 @@ def submit_crisis_response(
     header_idempotency_key: str | None = None,
 ) -> CrisisResponseExecutionResponse:
     """Submit a learner's crisis response atomically with idempotency and deterministic consequences."""
-    crisis = _get_owned_crisis(db, crisis_id, user.id)
-    gs = _get_owned_session(db, crisis.session_id, user.id)
+    crisis = db.scalar(
+        select(CrisisEvent).where(CrisisEvent.id == crisis_id).with_for_update()
+    )
+    if crisis is None:
+        raise NotFoundError("Crisis event not found.")
+    gs = db.scalar(
+        select(GameSession).where(GameSession.id == crisis.session_id).with_for_update()
+    )
+    if gs is None:
+        raise NotFoundError("Game session not found.")
+    if gs.user_id != user.id:
+        raise AuthorizationError("You do not have permission to access this crisis event.")
 
     effective_key = (payload.idempotency_key or header_idempotency_key or "").strip() or None
     if effective_key is not None:
@@ -448,7 +462,11 @@ def submit_crisis_response(
         )
 
     scenario = db.get(Scenario, gs.scenario_id)
-    state = db.scalar(select(BusinessState).where(BusinessState.session_id == gs.id))
+    state = db.scalar(
+        select(BusinessState)
+        .where(BusinessState.session_id == gs.id)
+        .with_for_update()
+    )
     if scenario is None or state is None:
         raise NotFoundError("Session scenario or business state not found.")
 

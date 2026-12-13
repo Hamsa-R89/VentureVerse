@@ -4,10 +4,12 @@
 :root {
   --vv-bg-deep: #0b1020;
   --vv-bg-secondary: #111a2e;
-  --vv-bg-elevated: #18243a;
-  --vv-accent-primary: #8b7cff;
+  --vv-bg-elevated: #16223b;
+  --vv-bg-navy: #0b132b;
+  --vv-accent-primary: #10b981;
+  --vv-accent-violet: #8b7cff;
   --vv-accent-secondary: #37d6c0;
-  --vv-accent-ai: #a78bfa;
+  --vv-accent-gold: #f6c453;
   --vv-positive: #39d9a5;
   --vv-warning: #f6b94b;
   --vv-critical: #ff647c;
@@ -36,9 +38,9 @@
   input,
   select,
   textarea {
-    background-color: rgba(11, 16, 32, 0.78);
+    background-color: rgba(8, 13, 28, 0.84);
     color: #f5f7ff;
-    border-color: rgba(148, 163, 184, 0.22);
+    border-color: rgba(139, 124, 255, 0.24);
   }
 
   input::placeholder,
@@ -51,32 +53,70 @@
   textarea:focus {
     outline: none;
     border-color: #8b7cff;
-    box-shadow: 0 0 0 3px rgba(139, 124, 255, 0.2);
+    box-shadow: 0 0 0 3px rgba(139, 124, 255, 0.24);
   }
 }
 
 .vv-ambient-bg {
   background:
-    radial-gradient(circle at 14% 12%, rgba(139, 124, 255, 0.14), transparent 36%),
-    radial-gradient(circle at 86% 18%, rgba(55, 214, 192, 0.1), transparent 34%),
-    radial-gradient(circle at 50% 92%, rgba(167, 139, 250, 0.08), transparent 40%),
-    #0b1020;
+    radial-gradient(circle at 12% 10%, rgba(139, 124, 255, 0.2), transparent 38%),
+    radial-gradient(circle at 88% 14%, rgba(55, 214, 192, 0.14), transparent 36%),
+    radial-gradient(circle at 52% 92%, rgba(167, 139, 250, 0.14), transparent 44%),
+    linear-gradient(180deg, #080d1c 0%, #0d142c 52%, #080d1c 100%);
 }
 
 .vv-glass {
-  background: rgba(17, 26, 46, 0.72);
+  background: rgba(17, 24, 52, 0.74);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(148, 163, 184, 0.16);
-  box-shadow: 0 12px 32px rgba(3, 7, 18, 0.45);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 12px 32px rgba(3, 7, 18, 0.48);
 }
 
 .vv-glass-elevated {
-  background: rgba(24, 36, 58, 0.82);
+  background: linear-gradient(145deg, rgba(24, 34, 70, 0.88), rgba(15, 22, 46, 0.84));
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(139, 124, 255, 0.24);
-  box-shadow: 0 16px 40px rgba(3, 7, 18, 0.55);
+  border: 1px solid rgba(139, 124, 255, 0.32);
+  box-shadow: 0 18px 44px rgba(3, 7, 18, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.vv-quest-card {
+  background: linear-gradient(160deg, rgba(24, 34, 70, 0.86), rgba(12, 18, 38, 0.9));
+  border: 1px solid rgba(139, 124, 255, 0.28);
+  box-shadow: 0 14px 36px rgba(4, 8, 22, 0.52);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.vv-quest-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(55, 214, 192, 0.5);
+  box-shadow: 0 18px 42px rgba(55, 214, 192, 0.14);
+}
+
+.vv-hud-pill {
+  background: rgba(17, 24, 52, 0.88);
+  border: 1px solid rgba(139, 124, 255, 0.28);
+  box-shadow: 0 4px 14px rgba(3, 7, 18, 0.35);
+}
+
+.vv-gold-badge {
+  background: linear-gradient(135deg, rgba(246, 196, 83, 0.2), rgba(246, 185, 75, 0.08));
+  border: 1px solid rgba(246, 196, 83, 0.45);
+  color: #fde68a;
+}
+
+@keyframes vvFloatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.vv-float-slow {
+  animation: vvFloatSlow 5.5s ease-in-out infinite;
 }
 
 .react-flow__node {
@@ -84,7 +124,7 @@
 }
 
 .react-flow__controls button {
-  background-color: #18243a !important;
+  background-color: #182246 !important;
   color: #f5f7ff !important;
   border-color: rgba(148, 163, 184, 0.2) !important;
 }

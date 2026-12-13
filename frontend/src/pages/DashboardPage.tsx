@@ -12,6 +12,7 @@ import {
 import { ArrowRight, Play, Rocket, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { learnerApi, sessionApi } from '../api/services';
+import { computePlayerProgression } from '../lib/guidedJourney';
 import { IsometricScene, type SceneBuilding } from '../components/3d/IsometricScene';
 import { AICharacterCard } from '../components/ai/AICharacterCard';
 import {
@@ -53,6 +54,8 @@ export function DashboardPage() {
   const progress = progressQuery.data!;
   const sessions = sessionsQuery.data ?? [];
   const activeSession = sessions.find((s) => s.status !== 'completed') ?? sessions[0] ?? null;
+  const playerProg = computePlayerProgression(progress, sessions);
+  const nextTaskRoute = playerProg.nextStage.routeForSession(activeSession?.id ?? null);
 
   const selectedJourney =
     typeof profile?.metadata_json?.selected_journey === 'string'
@@ -76,12 +79,38 @@ export function DashboardPage() {
       operations: `/sessions/${activeSession.id}/decision-arena`,
       hr: `/sessions/${activeSession.id}/boardroom-crisis`,
       technology: `/sessions/${activeSession.id}/mentor`,
+      boardroom: `/sessions/${activeSession.id}/boardroom-crisis`,
+      strategy: `/sessions/${activeSession.id}/connect-the-dots`,
+      analytics: '/progress',
+      workspace: `/sessions/${activeSession.id}/missions`,
     };
     navigate(routeMap[b.id] || `/sessions/${activeSession.id}/hub`);
   }
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
+      {/* One Prominent Next Task Banner */}
+      <GlassPanel className="vv-quest-card flex flex-col justify-between gap-4 rounded-2xl p-5 sm:flex-row sm:items-center">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="vv-gold-badge rounded-full px-2.5 py-0.5 text-[11px] font-bold">
+              Level {playerProg.level} · {playerProg.levelTitle} ({playerProg.xp} XP)
+            </span>
+            <Badge variant="teal">Your Next Task</Badge>
+          </div>
+          <h2 className="text-base font-bold text-[#F5F7FF] sm:text-lg">
+            Your next task: {playerProg.nextStage.title}
+          </h2>
+          <p className="text-xs text-[#C5D1E8]">{playerProg.nextStage.whyItMatters}</p>
+        </div>
+        <Link to={nextTaskRoute} className="shrink-0">
+          <GlowButton>
+            <span>{playerProg.nextStage.primaryActionLabel}</span>
+            <ArrowRight className="h-4 w-4" />
+          </GlowButton>
+        </Link>
+      </GlassPanel>
+
       {/* Top Welcome Banner */}
       <GlassPanel elevated className="flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center">
         <div>
@@ -97,27 +126,24 @@ export function DashboardPage() {
           </h1>
           <p className="mt-1 text-sm text-[#9BA9C2]">
             {activeSession
-              ? `Active Startup: QuickBite Bengaluru (Session #${activeSession.session_number} · Turn ${activeSession.current_turn})`
-              : 'No active QuickBite session yet — launch your startup with ₹5,00,000 seed capital.'}
+              ? `Active Startup: ${activeSession.startup_name || 'QuickBite Bengaluru'} (Session #${activeSession.session_number} · Turn ${activeSession.current_turn})`
+              : 'Choose QuickBite Bengaluru Tutorial or create your own startup in Startup Idea Studio.'}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {activeSession ? (
-            <Link to={`/sessions/${activeSession.id}/hub`}>
-              <GlowButton variant="primary">
-                <Play className="h-4 w-4" />
-                <span>Continue Learning</span>
-              </GlowButton>
-            </Link>
-          ) : (
-            <Link to="/startup-setup">
-              <GlowButton variant="primary">
-                <Rocket className="h-4 w-4" />
-                <span>Launch QuickBite</span>
-              </GlowButton>
-            </Link>
-          )}
+          <Link to={nextTaskRoute}>
+            <GlowButton variant="primary">
+              <Play className="h-4 w-4" />
+              <span>Continue Journey</span>
+            </GlowButton>
+          </Link>
+          <Link to="/choose-journey">
+            <GlowButton variant="secondary">
+              <Rocket className="h-4 w-4" />
+              <span>Choose Journey</span>
+            </GlowButton>
+          </Link>
         </div>
       </GlassPanel>
 
@@ -156,7 +182,8 @@ export function DashboardPage() {
           <IsometricScene
             height={340}
             compact
-            title="Interactive Miniature QuickBite Campus — Click Any Department to Enter"
+            industryCode={activeSession?.industry_code || 'foodtech'}
+            title={`Interactive Miniature ${activeSession?.startup_name || 'QuickBite'} Campus — Click Any Building to Enter`}
             onSelectBuilding={handleBuildingClick}
           />
         </div>

@@ -1,0 +1,168 @@
+{
+  "uid": "ventureverse-prod-overview",
+  "title": "VentureVerse — Production Operations & AI Overview",
+  "tags": ["ventureverse", "fastapi", "postgresql", "redis", "gemini"],
+  "timezone": "utc",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Backend Availability",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "ventureverse-prometheus" },
+      "targets": [{ "expr": "up{job=\"ventureverse-backend\"}", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "DOWN", "color": "red" }, "1": { "text": "UP", "color": "green" } } }
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "PostgreSQL Connectivity",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "ventureverse-prometheus" },
+      "targets": [{ "expr": "ventureverse_db_up", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "UNAVAILABLE", "color": "red" }, "1": { "text": "HEALTHY", "color": "green" } } }
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Redis Rate Limiter",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "ventureverse-prometheus" },
+      "targets": [{ "expr": "ventureverse_redis_up", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "FAIL-CLOSED", "color": "red" }, "1": { "text": "HEALTHY", "color": "green" } } }
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Gemini Circuit Breaker",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "ventureverse-prometheus" },
+      "targets": [{ "expr": "ventureverse_gemini_circuit_breaker_open", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "value", "options": { "0": { "text": "CLOSED", "color": "green" }, "1": { "text": "OPEN", "color": "orange" } } }
+          ]
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "HTTP Request Rate by Status Class (req/s)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "ventureverse-prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (status_class) (rate(ventureverse_http_requests_total[5m]))",
+          "legendFormat": "{{status_class}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "HTTP Latency p50 / p95 (seconds)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "ventureverse-prometheus" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(ventureverse_http_request_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "p50",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(ventureverse_http_request_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "p95",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "HTTP Errors by Category",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "ventureverse-prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (error_category) (increase(ventureverse_http_errors_total[5m]))",
+          "legendFormat": "{{error_category}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "SQLAlchemy Connection Pool Usage",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "ventureverse-prometheus" },
+      "targets": [
+        { "expr": "ventureverse_db_pool_checked_out", "legendFormat": "Checked Out", "refId": "A" },
+        { "expr": "ventureverse_db_pool_checked_in", "legendFormat": "Checked In", "refId": "B" },
+        { "expr": "ventureverse_db_pool_overflow", "legendFormat": "Overflow", "refId": "C" }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Gemini AI Requests & Provider Failures",
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 19 },
+      "datasource": { "type": "prometheus", "uid": "ventureverse-prometheus" },
+      "targets": [
+        {
+          "expr": "sum by (status) (increase(ventureverse_gemini_requests_total[15m]))",
+          "legendFormat": "request:{{status}}",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (reason) (increase(ventureverse_gemini_provider_failures_total[15m]))",
+          "legendFormat": "failure:{{reason}}",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Gemini Token Consumption & Budget Rejections",
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 19 },
+      "datasource": { "type": "prometheus", "uid": "ventureverse-prometheus" },
+      "targets": [
+        {
+          "expr": "increase(ventureverse_gemini_tokens_total[1h])",
+          "legendFormat": "Tokens (1h)",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (scope) (increase(ventureverse_ai_budget_rejections_total[1h]))",
+          "legendFormat": "Budget Rejected:{{scope}}",
+          "refId": "B"
+        }
+      ]
+    }
+  ]
+}

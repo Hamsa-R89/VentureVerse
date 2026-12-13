@@ -52,6 +52,9 @@ class GameSessionSummaryResponse(BaseModel):
     user_id: uuid.UUID
     scenario_id: uuid.UUID
     scenario_slug: str | None = None
+    startup_id: uuid.UUID | None = None
+    startup_name: str | None = None
+    industry_code: str | None = None
     session_number: int
     status: str
     current_turn: int
@@ -89,7 +92,7 @@ class DecisionSubmissionRequest(BaseModel):
     delivery_capacity_investment: Decimal = Field(default=Decimal("0.00"), ge=Decimal("0.00"))
     team_investment: Decimal = Field(default=Decimal("0.00"), ge=Decimal("0.00"))
     tech_investment: Decimal = Field(default=Decimal("0.00"), ge=Decimal("0.00"))
-    price_per_order: Decimal = Field(default=Decimal("320.00"), ge=Decimal("150.00"), le=Decimal("800.00"))
+    price_per_order: Decimal = Field(default=Decimal("320.00"), ge=Decimal("10.00"), le=Decimal("100000.00"))
     discount_percent: Decimal = Field(default=Decimal("0.00"), ge=Decimal("0.00"), le=Decimal("40.00"))
 
 

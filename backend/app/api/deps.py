@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from dataclasses import dataclass
 
 from fastapi import Depends, Request
@@ -11,8 +11,8 @@ from sqlalchemy.orm import Session
 
 from app.agents import AIProvider, GeminiProvider
 from app.core.config import Settings, get_settings
-from app.core.exceptions import AuthenticationError
-from app.core.rate_limiter import LoginRateLimiter
+from app.core.exceptions import AuthenticationError, AuthorizationError
+from app.core.rate_limiter import RateLimiter, create_rate_limiter
 from app.database.session import DatabaseManager, get_db_manager
 from app.models.auth import AuthSession
 from app.models.user import User
@@ -47,27 +47,33 @@ def get_db_session(request: Request) -> Generator[Session, None, None]:
     yield from db_manager.get_session()
 
 
-def get_login_rate_limiter(request: Request) -> LoginRateLimiter:
-    """Return the LoginRateLimiter attached to the FastAPI app."""
-    limiter: LoginRateLimiter | None = getattr(request.app.state, "login_rate_limiter", None)
+def get_login_rate_limiter(request: Request) -> RateLimiter:
+    """Return the distributed or in-memory login RateLimiter attached to the FastAPI app."""
+    limiter: RateLimiter | None = getattr(request.app.state, "login_rate_limiter", None)
     if limiter is None:
         settings = get_app_settings(request)
-        limiter = LoginRateLimiter(
+        limiter = create_rate_limiter(
+            settings,
+            key_prefix="vv:rl:login:",
             max_attempts=settings.login_rate_limit_attempts,
             window_seconds=settings.login_rate_limit_window_seconds,
+            fail_closed=True,
         )
         request.app.state.login_rate_limiter = limiter
     return limiter
 
 
-def get_ai_rate_limiter(request: Request) -> LoginRateLimiter:
-    """Return the AI endpoint sliding-window rate limiter attached to the FastAPI app."""
-    limiter: LoginRateLimiter | None = getattr(request.app.state, "ai_rate_limiter", None)
+def get_ai_rate_limiter(request: Request) -> RateLimiter:
+    """Return the AI endpoint sliding-window RateLimiter attached to the FastAPI app."""
+    limiter: RateLimiter | None = getattr(request.app.state, "ai_rate_limiter", None)
     if limiter is None:
         settings = get_app_settings(request)
-        limiter = LoginRateLimiter(
+        limiter = create_rate_limiter(
+            settings,
+            key_prefix="vv:rl:ai:",
             max_attempts=settings.ai_rate_limit_requests,
             window_seconds=settings.ai_rate_limit_window_seconds,
+            fail_closed=True,
         )
         request.app.state.ai_rate_limiter = limiter
     return limiter
@@ -101,3 +107,16 @@ def get_current_auth_context(
 def get_current_user(auth: AuthContext = Depends(get_current_auth_context)) -> User:
     """Return the authenticated active User for the current request."""
     return auth.user
+
+
+def require_role(*allowed_roles: str) -> Callable[[User], User]:
+    """FastAPI dependency enforcing strict RBAC role membership (returns 403 otherwise)."""
+
+    def _checker(current_user: User = Depends(get_current_user)) -> User:
+        if current_user.role not in allowed_roles:
+            raise AuthorizationError(
+                f"Role '{current_user.role}' is not authorized for this resource."
+            )
+        return current_user
+
+    return _checker

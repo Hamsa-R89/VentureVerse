@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: VentureVerse Dashboards
+    orgId: 1
+    folder: VentureVerse
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /var/lib/grafana/dashboards

@@ -12,7 +12,6 @@ from fastapi import status
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy import delete, select
-from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.core.security import create_access_token, hash_refresh_token

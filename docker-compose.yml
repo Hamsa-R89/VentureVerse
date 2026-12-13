@@ -1,0 +1,283 @@
+# =============================================================================
+# VentureVerse — Production-Oriented Docker Compose Architecture
+# Services: postgres (18), redis (7), migrate (one-shot), backend (FastAPI), frontend (Nginx)
+#
+# Usage (production-like local run):
+#   docker compose up -d --build
+#
+# Usage (development with host debug ports & docs enabled):
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+#
+# Note: Docker Compose alone does NOT terminate TLS/HTTPS. In production, place
+# Caddy, Nginx, Cloudflare, or an ALB in front of `frontend:8080` with valid TLS
+# certificates and set AUTH_COOKIE_SECURE=true + ENVIRONMENT=production.
+# =============================================================================
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: ventureverse-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ventureverse}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ventureverse_pg_change_me}
+    volumes:
+      - ventureverse_pgdata:/var/lib/postgresql
+    networks:
+      - ventureverse_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  redis:
+    image: redis:7-alpine
+    container_name: ventureverse-redis
+    restart: unless-stopped
+    command:
+      - redis-server
+      - --appendonly
+      - "no"
+      - --save
+      - ""
+      - --maxmemory
+      - 128mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --requirepass
+      - ${REDIS_PASSWORD:-ventureverse_redis_change_me}
+    networks:
+      - ventureverse_net
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD:-ventureverse_redis_change_me} ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          memory: 192M
+
+  migrate:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ventureverse-migrate
+    restart: "no"
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-ventureverse_pg_change_me}@postgres:5432/${POSTGRES_DB:-ventureverse}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-ventureverse_redis_change_me}@redis:6379/0
+      RATE_LIMIT_BACKEND: redis
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ventureverse_net
+    command:
+      - sh
+      - -c
+      - |
+        alembic upgrade head && \
+        python -c "from app.database.session import get_db_manager; from app.services.seed_service import seed_quickbite_scenario; mgr = get_db_manager(); db = mgr.session_factory(); seed_quickbite_scenario(db); db.close(); mgr.dispose()"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ventureverse-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-ventureverse_pg_change_me}@postgres:5432/${POSTGRES_DB:-ventureverse}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-ventureverse_redis_change_me}@redis:6379/0
+      RATE_LIMIT_BACKEND: redis
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      UVICORN_WORKERS: ${UVICORN_WORKERS:-2}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      METRICS_ENABLED: ${METRICS_ENABLED:-true}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - ventureverse_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request, sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=3).status == 200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+    container_name: ventureverse-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_HOST_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - ventureverse_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/nginx-health | grep -q ok || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: ventureverse-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-lifecycle
+    volumes:
+      - ./ops/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./ops/prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - ventureverse_prometheus_data:/prometheus
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - ventureverse_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9090/-/ready | grep -qi ready || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    container_name: ventureverse-alertmanager
+    restart: unless-stopped
+    environment:
+      ALERTMANAGER_WEBHOOK_URL: ${ALERTMANAGER_WEBHOOK_URL:-http://127.0.0.1:9093/-/healthy}
+      ALERTMANAGER_CRITICAL_WEBHOOK_URL: ${ALERTMANAGER_CRITICAL_WEBHOOK_URL:-http://127.0.0.1:9093/-/healthy}
+    volumes:
+      - ./ops/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml.tmpl:ro
+    entrypoint:
+      - sh
+      - -c
+      - |
+        sed -e "s|__ALERTMANAGER_WEBHOOK_URL__|$${ALERTMANAGER_WEBHOOK_URL}|g" \
+            -e "s|__ALERTMANAGER_CRITICAL_WEBHOOK_URL__|$${ALERTMANAGER_CRITICAL_WEBHOOK_URL}|g" \
+            /etc/alertmanager/alertmanager.yml.tmpl > /tmp/alertmanager.yml && \
+        exec /bin/alertmanager --config.file=/tmp/alertmanager.yml --storage.path=/alertmanager
+    networks:
+      - ventureverse_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9093/-/healthy | grep -qi ok || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    container_name: ventureverse-grafana
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-ventureverse_grafana_change_me}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./ops/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./ops/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./ops/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ventureverse_grafana_data:/var/lib/grafana
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    networks:
+      - ventureverse_net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health | grep -q ok || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  backup:
+    image: postgres:18-alpine
+    container_name: ventureverse-backup
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER:-postgres}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-ventureverse_pg_change_me}
+      PGDATABASE: ${POSTGRES_DB:-ventureverse}
+      BACKUP_DIR: /backups
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-7}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+    volumes:
+      - ./ops/backup:/scripts:ro
+      - ventureverse_backups:/backups
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - ventureverse_net
+    entrypoint: ["sh", "/scripts/backup_scheduler.sh"]
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+
+networks:
+  ventureverse_net:
+    driver: bridge
+
+volumes:
+  ventureverse_pgdata:
+    name: ventureverse_pgdata
+  ventureverse_prometheus_data:
+    name: ventureverse_prometheus_data
+  ventureverse_grafana_data:
+    name: ventureverse_grafana_data
+  ventureverse_backups:
+    name: ventureverse_backups

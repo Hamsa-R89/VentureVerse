@@ -12,6 +12,7 @@ import {
 } from 'recharts';
 import { CheckCircle2, RotateCcw, Trophy } from 'lucide-react';
 import { sessionApi } from '../api/services';
+import { MiniatureDepartmentScene } from '../components/three/environments/MiniatureDepartmentScene';
 import {
   Badge,
   Card,
@@ -108,6 +109,20 @@ export function SessionResultsPage() {
 
       {completeMutation.error ? <ErrorBanner error={completeMutation.error} /> : null}
       {replayMutation.error ? <ErrorBanner error={replayMutation.error} /> : null}
+
+      <MiniatureDepartmentScene
+        department="analytics"
+        industryCode={data.session.industry_code || 'foodtech'}
+        title={`${data.session.startup_name || 'VentureVerse'} — Executive Results Observatory`}
+        metrics={[
+          `Final Cash: ${formatINR(data.business_state.cash_balance)}`,
+          `Revenue: ${formatINR(data.business_state.cumulative_revenue)}`,
+          `Turns Completed: ${data.business_state.turn_number}`,
+          `Status: ${data.is_completed ? 'Completed' : 'In Progress'}`,
+        ]}
+        accentColor="#10b981"
+        height={220}
+      />
 
       {/* Deterministic Financial Summary */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

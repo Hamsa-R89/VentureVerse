@@ -1,0 +1,93 @@
+groups:
+  - name: ventureverse_availability_and_slo
+    rules:
+      - alert: VentureVerseBackendDown
+        expr: up{job="ventureverse-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: backend
+        annotations:
+          summary: "VentureVerse FastAPI backend is unreachable"
+          description: "Prometheus has failed to scrape backend:8000/metrics for more than 1 minute."
+
+      - alert: VentureVerseHigh5xxErrorRate
+        expr: |
+          (
+            sum(rate(ventureverse_http_requests_total{status_class="5xx"}[5m]))
+            /
+            clamp_min(sum(rate(ventureverse_http_requests_total[5m])), 1)
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+          service: backend
+        annotations:
+          summary: "Elevated HTTP 5xx error rate (>5%) on VentureVerse API"
+          description: "More than 5% of API responses returned 5xx over the last 5 minutes."
+
+      - alert: VentureVerseHighAPILatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(ventureverse_http_request_duration_seconds_bucket[5m])) by (le)
+          ) > 1.5
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "High API p95 latency (>1.5s)"
+          description: "95th percentile HTTP response duration exceeded 1.5 seconds over the last 5 minutes."
+
+  - name: ventureverse_dependencies_and_ai
+    rules:
+      - alert: VentureVersePostgresUnavailable
+        expr: ventureverse_db_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: postgres
+        annotations:
+          summary: "PostgreSQL database connectivity check failed"
+          description: "Backend reports ventureverse_db_up == 0 for more than 1 minute."
+
+      - alert: VentureVerseRedisUnavailable
+        expr: ventureverse_redis_up == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: redis
+        annotations:
+          summary: "Redis rate-limiting backend unavailable (auth failing closed)"
+          description: "Backend reports ventureverse_redis_up == 0. Authentication rate limiting is failing closed (503)."
+
+      - alert: VentureVerseGeminiProviderFailures
+        expr: increase(ventureverse_gemini_provider_failures_total[10m]) >= 5
+        for: 2m
+        labels:
+          severity: warning
+          service: gemini-ai
+        annotations:
+          summary: "Repeated Gemini AI provider failures"
+          description: "5 or more Gemini provider failures occurred in the last 10 minutes."
+
+      - alert: VentureVerseGeminiCircuitBreakerOpen
+        expr: ventureverse_gemini_circuit_breaker_open == 1
+        for: 1m
+        labels:
+          severity: warning
+          service: gemini-ai
+        annotations:
+          summary: "Gemini AI circuit breaker is OPEN"
+          description: "Gemini requests are temporarily short-circuited to protect backend stability. Deterministic simulation remains operational."
+
+      - alert: VentureVerseHighProcessResidentMemory
+        expr: process_resident_memory_bytes{job="ventureverse-backend"} > 400000000
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "High backend process resident memory (>400 MB)"
+          description: "Backend worker RSS exceeded 400 MB against a 512 MB container memory limit."

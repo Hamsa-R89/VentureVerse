@@ -81,8 +81,23 @@ class ReflectionResponse(BaseModel):
 # ---------------------------------------------------------------------------
 
 
+class MissionObjectiveCheckItem(BaseModel):
+    """Granular, PostgreSQL-verified status of a single mission objective."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    key: str
+    label: str
+    is_met: bool
+    required_action: str
+    target_route_suffix: str
+    current_value: str
+    required_value: str
+    missing_explanation: str | None = None
+
+
 class MissionProgressItemResponse(BaseModel):
-    """Ordered mission status and completion evidence for a game session."""
+    """Ordered mission status, live objective checklist, and completion evidence for a game session."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -99,6 +114,9 @@ class MissionProgressItemResponse(BaseModel):
     started_at: datetime | None
     completed_at: datetime | None
     completion_evidence: dict[str, Any]
+    objective_checks: list[MissionObjectiveCheckItem] = Field(default_factory=list)
+    ready_to_complete: bool = False
+    observed_evidence: dict[str, Any] = Field(default_factory=dict)
 
 
 class MissionCompletionResponse(BaseModel):
