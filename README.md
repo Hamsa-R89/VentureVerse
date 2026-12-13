@@ -55,17 +55,17 @@ VentureVerse pairs a **dark navy glassmorphic interface** (`#0B1020`, `#111A2E`,
 - **Implemented 3D Visuals:** Nighttime glass startup HQ (`/login`, `/register`), grounded 10-building miniature startup campus (`/`, `/dashboard`, `/universe`, `/sessions/:id/hub`), cutaway glass-walled miniature executive boardroom with speaker highlighting (`/sessions/:id/boardroom-crisis`), and industry-aware miniature department offices (`/choose-journey`, `/startup-studio`, `/sessions/:id/finance`, `/marketing-arena`, `/results`). All 3D scenes include keyboard-accessible 2D directory fallbacks and `prefers-reduced-motion` support.
 - **Planned Visual Enhancements:** Licensed third-party rigged `.glb` human character avatars (`GLTFLoader` + `THREE.AnimationMixer` integration is already built in `CharacterSystem.ts`; currently renders clearly labeled articulated architectural miniature stand-ins—see [ASSETS.md](./ASSETS.md)).
 
-### Verified Live Application Screenshots (Captured in Microsoft Edge)
+### Verified Live Application Screenshots (Captured Locally in Microsoft Edge)
 
 | View | Preview | View | Preview |
 | :--- | :---: | :--- | :---: |
-| **Landing & 3D Campus** | ![Landing Page](artifacts/live-playtest/01_landing_edge.png) | **Registration (Student / Educator)** | ![Registration](artifacts/live-playtest/02_registration_edge.png) |
-| **Choose Your Journey** | ![Choose Journey](artifacts/live-playtest/03_choose_journey_edge.png) | **3D Startup Universe** | ![3D Startup Universe](artifacts/live-playtest/05_universe_3d_edge.png) |
-| **Student Command Dashboard** | ![Student Dashboard](artifacts/live-playtest/06_learner_dashboard_edge.png) | **Startup Idea Studio (Any Industry)** | ![Startup Studio](artifacts/live-playtest/17a_startup_studio_form_edge.png) |
-| **Startup Headquarters Hub** | ![Startup Hub](artifacts/live-playtest/13_startup_hub_edge.png) | **Decision Arena** | ![Decision Arena](artifacts/live-playtest/08_decision_arena_edge.png) |
+| **Landing & 3D Miniature Campus** | ![Landing Page](artifacts/local-verification/01_landing.png) | **Login (Nighttime Miniature HQ)** | ![Login Night HQ](artifacts/local-verification/02_login_night_hq.png) |
+| **Registration (Student / Educator)** | ![Registration](artifacts/local-verification/03_register.png) | **Student Command Dashboard** | ![Student Dashboard](artifacts/local-verification/04_student_dashboard.png) |
+| **3D Startup Universe (10 Buildings)** | ![3D Startup Universe](artifacts/local-verification/05_startup_universe_3d.png) | **QuickBite Guided Tutorial** | ![QuickBite Tutorial](artifacts/local-verification/06_quickbite_tutorial.png) |
+| **Startup Idea Studio (Any Industry)** | ![Startup Idea Studio](artifacts/local-verification/07_startup_idea_studio.png) | **Startup Workspace Hub** | ![Workspace Hub](artifacts/local-verification/08_workspace_hub.png) |
+| **Decision Arena (Simulation)** | ![Decision Arena](artifacts/local-verification/09_decision_arena.png) | **Executive Boardroom & Crisis** | ![Boardroom Crisis](artifacts/local-verification/10_boardroom_crisis.png) |
 | **Marketing Arena** | ![Marketing Arena](artifacts/live-playtest/10_marketing_arena_edge.png) | **Finance Control Room** | ![Finance Workspace](artifacts/live-playtest/12_finance_dept_edge.png) |
-| **Executive Boardroom & Crisis** | ![Boardroom Crisis](artifacts/live-playtest/11_boardroom_crisis_edge.png) | **Socratic AI Business Mentor** | ![AI Mentor](artifacts/live-playtest/14_ai_mentor_edge.png) |
-| **Educator Cohort Analytics** | ![Educator Analytics](artifacts/live-playtest/31_educator_analytics_closure_edge.png) | **Mobile Responsive (`390×844`)** | ![Mobile View](artifacts/live-playtest/23_mobile_390x844_edge.png) |
+| **Socratic AI Business Mentor** | ![AI Mentor](artifacts/live-playtest/14_ai_mentor_edge.png) | **Educator Cohort Analytics** | ![Educator Analytics](artifacts/live-playtest/31_educator_analytics_closure_edge.png) |
 
 ---
 
@@ -90,19 +90,22 @@ VentureVerse pairs a **dark navy glassmorphic interface** (`#0B1020`, `#111A2E`,
 
 ## 4. Project URLs & Service Endpoints
 
-> **Environment Notice:** Local URLs below are only accessible from your local machine while Docker Compose (`docker-compose.yml` + `docker-compose.dev.yml`) is running. **No public production deployment exists yet** (`docker-compose.prod.yml` and `ops/caddy/Caddyfile` are validated locally only).
+> **Local-Only Notice:** All `localhost` / `127.0.0.1` URLs below are **local development endpoints only** and are **not** publicly deployed or externally accessible. **No public production deployment exists yet** (`docker-compose.prod.yml` and `ops/caddy/Caddyfile` are local templates only).
 
-| Service | Local Development URL | Purpose & Availability |
+| Service | Local URL / Port | Purpose & Availability |
 | :--- | :--- | :--- |
-| **GitHub Repository** | `https://github.com/Hamsa-R89/VentureVerse` | Public source repository |
-| **Frontend Application (Docker)** | `http://localhost:8088` *(or `:8080` default)* | Main VentureVerse React/3D app served via Nginx (`FRONTEND_HOST_PORT=8088`) |
-| **Frontend Dev Server (Native)** | `http://127.0.0.1:5173` | Vite HMR dev server (`npm run dev`), proxies `/api` to `:8000` |
-| **Backend REST API** | `http://localhost:8000` | FastAPI backend (`84` OpenAPI paths under `/api/v1`) |
-| **Health & Readiness Probes** | `http://localhost:8000/api/v1/health` · `/ready` | Liveness and live PostgreSQL readiness verification |
-| **Swagger API Docs** | `http://localhost:8000/docs` | Enabled in dev (`ENABLE_API_DOCS=true` in `docker-compose.dev.yml`); disabled by default in production |
-| **ReDoc API Reference** | `http://localhost:8000/redoc` | Enabled when `ENABLE_API_DOCS=true` |
-| **OpenAPI JSON Schema** | `http://localhost:8000/openapi.json` | Enabled when `ENABLE_API_DOCS=true` |
-| **Prometheus Metrics** | `http://localhost:8000/metrics` | Internal backend Prometheus scrape endpoint (blocked at Nginx) |
+| **GitHub Repository** | `https://github.com/Hamsa-R89/VentureVerse` | Source repository |
+| **Development Frontend (Vite HMR)** | `http://localhost:5173` | Native React + Vite dev server (`npm run dev`), hot-reloading source edits and proxying `/api` → `http://127.0.0.1:8000` |
+| **Docker Nginx Frontend** | `http://localhost:8088` *(or `:8080` default)* | Production-like static SPA build served by `ventureverse-frontend` (`nginx:stable-alpine`), reverse-proxying `/api/` → `backend:8000` |
+| **Backend REST API** | `http://127.0.0.1:8000` | FastAPI backend (`84` OpenAPI paths under `/api/v1`) |
+| **Health Endpoint (Liveness)** | `http://127.0.0.1:8000/api/v1/health` | Process liveness check (`{"status":"ok"}`) |
+| **Readiness Endpoint (DB + Redis)** | `http://127.0.0.1:8000/api/v1/ready` | Active PostgreSQL (`SELECT 1`) + Redis connectivity check (`{"status":"ready"}`) |
+| **Swagger API Docs** | `http://127.0.0.1:8000/docs` | Enabled in dev (`ENABLE_API_DOCS=true` in `docker-compose.dev.yml`); disabled by default in production |
+| **ReDoc API Reference** | `http://127.0.0.1:8000/redoc` | Enabled when `ENABLE_API_DOCS=true` |
+| **OpenAPI JSON Schema** | `http://127.0.0.1:8000/openapi.json` | Enabled when `ENABLE_API_DOCS=true` |
+| **PostgreSQL 18 (Docker)** | `127.0.0.1:5433` | Host-mapped PostgreSQL 18 (`ventureverse`, Alembic head `20261213_0012`) |
+| **Redis 7 (Docker)** | `127.0.0.1:6380` | Host-mapped Redis 7 (authenticated fail-closed rate limiting) |
+| **Prometheus Metrics (Internal)** | `http://127.0.0.1:8000/metrics` | Backend Prometheus scrape endpoint (blocked at Nginx) |
 | **Prometheus UI** | `http://localhost:9090` | Metrics collection & alerting rules (`docker-compose.dev.yml`) |
 | **Grafana Dashboards** | `http://localhost:3001` | Provisioned backend, DB, Redis & Gemini dashboards (`docker-compose.dev.yml`) |
 | **Alertmanager** | `http://localhost:9093` | Alert routing & webhook dispatch (`docker-compose.dev.yml`) |
@@ -375,17 +378,25 @@ Copy-Item frontend\.env.example frontend\.env
 
 # 3. Edit backend\.env to set JWT_SECRET_KEY (32+ chars) and GEMINI_API_KEY (optional for deterministic-only use)
 
-# 4. Start the complete stack (PostgreSQL 18, Redis 7, Migrations, FastAPI, Nginx, Prometheus, Grafana, Alertmanager, Backup)
+# 4. Start the Docker stack (PostgreSQL 18 on 5433, Redis 7 on 6380, Alembic migrations, FastAPI on 8000, Docker Nginx frontend on 8088, plus monitoring)
 $env:FRONTEND_HOST_PORT="8088"
-$env:CORS_ORIGINS="http://localhost:8088,http://127.0.0.1:8088"
+$env:CORS_ORIGINS="http://localhost:8088,http://127.0.0.1:8088,http://localhost:5173,http://127.0.0.1:5173"
 docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 
-# 5. Verify health & readiness
-Invoke-RestMethod http://localhost:8000/api/v1/health
-Invoke-RestMethod http://localhost:8000/api/v1/ready
+# 5. Verify backend health, database + Redis readiness, and Alembic migration head (expected: 20261213_0012 (head))
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/health
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/ready
+docker exec ventureverse-backend alembic current
+
+# 6. (Optional) Start the native Vite development frontend on http://localhost:5173 for HMR
+cd frontend
+npm install
+npm run dev -- --host localhost --port 5173
 ```
 
-Open **`http://localhost:8088`** in your browser, and inspect interactive Swagger API docs at **`http://localhost:8000/docs`**.
+- **Development Frontend (Vite HMR):** Open **`http://localhost:5173`** (proxies `/api` to `http://127.0.0.1:8000`).
+- **Docker Nginx Frontend (Production-like Local Build):** Open **`http://localhost:8088`**.
+- **Interactive Swagger API Docs (Dev Only):** Open **`http://127.0.0.1:8000/docs`**.
 
 ---
 
@@ -415,7 +426,7 @@ All backend variables are templated in [`backend/.env.example`](./backend/.env.e
 | **Frontend Typecheck** | `cd frontend; npm run typecheck` | **0 TypeScript errors** |
 | **Frontend Unit & Component Tests** | `cd frontend; npm test` | **18 passed (18)** (`App.test.tsx` + `MiniatureWorld.test.tsx`) |
 | **Frontend Production Build** | `cd frontend; npm run build` | **Succeeded** (`2,141` modules) |
-| **Playwright E2E & Live Microsoft Edge Playtest** | `cd frontend; $env:E2E_BASE_URL="http://127.0.0.1:8088"; npm run test:e2e` | **18/18 E2E workflows PASS** ([LIVE_WEBSITE_TEST_REPORT.md](./docs/LIVE_WEBSITE_TEST_REPORT.md)) + **14/14 3D miniature screens PASS** across `1440×900`, `768×1024`, `390×844` |
+| **Playwright E2E & Local Microsoft Edge Verification** | `cd frontend; $env:E2E_BASE_URL="http://127.0.0.1:8088"; npm run test:e2e` | **18/18 E2E workflows PASS** ([LIVE_WEBSITE_TEST_REPORT.md](./docs/LIVE_WEBSITE_TEST_REPORT.md)) + **10/10 verified local Edge workflows PASS** on `http://localhost:5173` (Landing, Registration, Login, Student Dashboard, 3D Startup Universe, QuickBite Tutorial, Startup Idea Studio, Workspace Hub, Decision Arena, Boardroom Crisis; `0` page errors, `0` API 4xx/5xx/CORS errors) |
 | **Load Testing (Locust)** | `locust -f backend/tests/load/locustfile.py` | Load test script implemented in repo |
 
 ---
