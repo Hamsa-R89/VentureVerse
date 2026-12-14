@@ -1,8 +1,13 @@
 # VentureVerse — Database Documentation
 
 **Authoritative PostgreSQL & Schema Technical Reference**  
-Engine: **PostgreSQL 18 (`postgresql+psycopg://`) · SQLAlchemy 2.x · Alembic (`20261213_0012 (head)`)**  
-Schema Scope: **40 Normalized Application Tables** (+ `alembic_version` = **41 tables total**) · **Zero `Float` Columns** (exact `NUMERIC` for all financial & scoring data)
+Engine: **PostgreSQL 18 (`postgresql+psycopg://`) · SQLAlchemy 2.x · Alembic (`20261214_0015 (head)`)**  
+Schema Scope: **50 Normalized Application Tables** (+ `alembic_version` = **51 tables total**) · **15 Linear Alembic Migrations (`0001`–`0015`)** · **Zero `Float` Columns** (exact `NUMERIC` for all financial & scoring data)
+
+> **Recent Schema Additions (`0013`–`0015`):**
+> - `20261214_0013_game_progression_and_world.py` — Player progression, XP/level state, unlocked districts, achievements, and Startup Rush run history (`game_profiles`, `game_runs`).
+> - `20261214_0014_company_life_workplace.py` — 3D HQ company employees, inbox messaging threads, natural-language business decision proposals, and workplace assignments.
+> - `20261214_0015_founder_journey_delegation_boardroom_crisis.py` — 15-stage Founder Journey state, project budgets, employee task delegation, boardroom sessions, and multi-department crisis records. See [docs/README.md](./README.md).
 
 ---
 

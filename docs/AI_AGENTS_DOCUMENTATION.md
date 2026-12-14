@@ -2,7 +2,9 @@
 
 **Authoritative AI Intelligence & Orchestration Reference**  
 SDK: **Official Google Gen AI Python SDK (`google-genai`)** · Default Model: **`gemini-flash-lite-latest`**  
-Status: **3 Core Learning Agents + Startup Idea Studio Architect + 6 Specialist AI Advisors Implemented & Verified**
+Status: **3 Core Learning Agents + Startup Idea Studio Architect + 6 Specialist AI Advisors + HQ AI Manager Messaging Implemented & Verified**
+
+> **Current Verified Baseline (2026-12-14):** Live Gemini structured-output calls enforce a >=12s timeout (meeting Google Gemini's minimum 10s deadline requirement), daily per-user/global token & request budgets, circuit breaker protection, and automatic grounded deterministic fallback whenever upstream Gemini is unreachable or rate-limited. See [docs/README.md](./README.md).
 
 ---
 

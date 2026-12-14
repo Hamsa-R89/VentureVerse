@@ -3,6 +3,8 @@
 **Authoritative Backend Technical Reference**  
 Stack: **Python 3.12 · FastAPI · SQLAlchemy 2.x · Alembic · PostgreSQL 18 · Redis 7 · Pydantic v2 · Google Gen AI (`google-genai`)**
 
+> **Current Verified Baseline (2026-12-14):** **16 domain routers** exposing **104 OpenAPI paths** under `/api/v1` (including `/api/v1/company/*` for the 3-floor 17-cabin 3D HQ company life, delegation, HR hiring, boardroom & crisis workflows, and `/api/v1/game/*` for 8-mode Startup Rush runs, XP, levels & leaderboards), **50 PostgreSQL 18 tables** (Alembic head `20261214_0015`), and **87 passing `pytest` tests**. See [docs/README.md](./README.md) for the complete documentation index.
+
 ---
 
 ## Table of Contents

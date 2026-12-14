@@ -3,6 +3,8 @@
 **Authoritative Frontend Technical Reference**  
 Stack: **React 19 · TypeScript (Strict) · Vite 6 · Tailwind CSS v4 · React Router v7 · TanStack Query v5 · React Flow · Recharts · Three.js · Lucide React**
 
+> **Current Verified Baseline (2026-12-14):** **33 application routes** including the playable **3-Floor 3D Corporate Headquarters (17 enclosed glass cabins)** (`/play/hq`), **3D Startup City** (`/play/city`), **8-Mode Startup Rush across 6 districts** (`/play/startup-rush`), **3D Miniature HQ Campus** (`/universe`), **6 Specialist AI Advisors** (`/sessions/:id/advisors`), **Vite `manualChunks` bundle splitting** (`vendor-three`, `vendor-charts`, `vendor-xyflow`, `vendor-react`), and **30 passing `Vitest` tests** (`0` TypeScript errors). See [docs/README.md](./README.md) and [docs/screenshots/](./screenshots/).
+
 ---
 
 ## Table of Contents
