@@ -291,6 +291,46 @@ export const companyApi = {
       method: 'POST',
       body: payload,
     }),
+
+  listScenarios: (sessionId?: string | null) =>
+    apiRequest<CompanyScenarioEvent[]>(
+      sessionId ? `/company/scenarios?session_id=${encodeURIComponent(sessionId)}` : '/company/scenarios',
+    ),
+
+  generateScenario: (payload: {
+    session_id?: string | null;
+    category?: string | null;
+    department?: string | null;
+    stakeholder_type?: string | null;
+    customer_personality?: string | null;
+  }) =>
+    apiRequest<CompanyScenarioEvent>('/company/scenarios/generate', {
+      method: 'POST',
+      body: payload,
+    }),
+
+  discussScenario: (eventId: string, payload: { message: string }) =>
+    apiRequest<DiscussScenarioResponse>(`/company/scenarios/${eventId}/discuss`, {
+      method: 'POST',
+      body: payload,
+    }),
+
+  resolveScenario: (
+    eventId: string,
+    payload: { option_key?: string | null; custom_response?: string | null },
+  ) =>
+    apiRequest<ResolveScenarioResponse>(`/company/scenarios/${eventId}/resolve`, {
+      method: 'POST',
+      body: payload,
+    }),
+
+  escalateScenarios: (sessionId?: string | null) =>
+    apiRequest<EscalationCheckResponse>(
+      sessionId
+        ? `/company/scenarios/escalate-check?session_id=${encodeURIComponent(sessionId)}`
+        : '/company/scenarios/escalate-check',
+      { method: 'POST' },
+    ),
 };
 
 export interface FounderStageItem {
@@ -391,4 +431,102 @@ export interface DepartmentActionResult {
   customer_satisfaction: string;
   brand_reputation: string;
   xp_awarded: number;
+}
+
+export interface ScenarioOption {
+  option_key: string;
+  label: string;
+  description: string;
+  approach_type: string;
+  estimated_cash_delta_inr: string;
+  estimated_revenue_delta_inr: string;
+  estimated_expense_delta_inr: string;
+  customer_delta: number;
+  morale_delta: number;
+  reputation_delta: number;
+  satisfaction_delta: number;
+  quality_score: number;
+  learning_takeaway: string;
+}
+
+export interface ScenarioConversationTurn {
+  speaker_type: string;
+  speaker_name: string;
+  speaker_role: string;
+  message: string;
+  follow_up_question?: string | null;
+  ai_source: string;
+  timestamp: string;
+}
+
+export interface CompanyScenarioEvent {
+  id: string;
+  session_id: string;
+  startup_id: string | null;
+  template_key: string;
+  industry_code: string;
+  category: string;
+  department: string;
+  stakeholder_type: string;
+  stakeholder_name: string;
+  stakeholder_role: string;
+  customer_personality: string | null;
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  status: 'open' | 'in_discussion' | 'resolved' | 'escalated' | 'expired';
+  turn_triggered: number;
+  title: string;
+  situation: string;
+  why_it_matters: string;
+  founder_prompt: string;
+  options_json: ScenarioOption[];
+  conversation_json: ScenarioConversationTurn[];
+  selected_option_key: string | null;
+  custom_response: string | null;
+  cash_delta_inr: string;
+  revenue_delta_inr: string;
+  expense_delta_inr: string;
+  consequences_json: Record<string, unknown> | null;
+  learning_feedback: string | null;
+  ai_source: string;
+  escalation_count: number;
+  unlocked_opportunity_key: string | null;
+  resolved_at: string | null;
+  created_at: string;
+}
+
+export interface DiscussScenarioResponse {
+  event: CompanyScenarioEvent;
+  stakeholder_reply: string;
+  follow_up_question: string;
+  reasoning_feedback: string;
+  ai_source: string;
+}
+
+export interface RecommendedLearningActivity {
+  concept: string;
+  reason: string;
+  route_label: string;
+  route_path: string;
+}
+
+export interface ResolveScenarioResponse {
+  event: CompanyScenarioEvent;
+  updated_cash_balance: string;
+  updated_revenue: string;
+  updated_expenses: string;
+  updated_active_customers: number;
+  updated_team_morale: string;
+  updated_brand_reputation: string;
+  xp_awarded: number;
+  learning_feedback: string;
+  recommended_learning_activity?: RecommendedLearningActivity | null;
+  unlocked_opportunity: CompanyScenarioEvent | null;
+}
+
+export interface EscalationCheckResponse {
+  escalated_count: number;
+  escalated_events: CompanyScenarioEvent[];
+  updated_cash_balance: string;
+  updated_brand_reputation: string;
 }

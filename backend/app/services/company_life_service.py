@@ -28,6 +28,7 @@ from app.models.company import (
     CompanyAssignment,
     CompanyEmployee,
     CompanyMessage,
+    CompanyScenarioEvent,
     MultiDeptCrisis,
     NaturalLanguageDecision,
 )
@@ -767,11 +768,25 @@ def _generate_manager_reply(
             "deterministic_fallback",
         )
 
+    dept_followups: dict[str, str] = {
+        "Marketing": "Should we tighten campaign targeting first or improve the landing-page conversion flow before scaling spend?",
+        "Finance": "Would you like to cap discretionary spend, accelerate receivable collection, or allocate a specific rupee budget?",
+        "Operations": "Should we add peak-hour fulfillment capacity or introduce smart batching to protect delivery SLAs?",
+        "Sales": "Should we defend pricing with bundled value or offer a time-bound introductory tier for new accounts?",
+        "HR": "Would you like to authorize a targeted hire or rebalance workloads across the existing team?",
+        "Support": "Should we issue proactive customer credits for delayed tickets or publish an updated SLA promise?",
+        "Product": "Should we prioritize checkout stability fixes this sprint or ship the top customer-requested feature?",
+        "Boardroom": "What key traction metric and 12-month milestone will anchor your investor update?",
+    }
+    followup = dept_followups.get(
+        employee.department,
+        "Which concrete rupee allocation, percentage target, or operational priority should we execute next?",
+    )
     return (
         f"Got it, Founder. Looking at {startup_name}'s live Turn {state.turn_number} numbers "
-        f"(Cash ₹{state.cash_balance:,.2f}, {state.active_customers} active customers, morale {state.team_morale}%), "
-        f"from the {employee.department} desk I recommend giving a concrete rupee allocation or percentage target "
-        "so I can validate it and queue it for your confirmation.",
+        f"(Cash ₹{state.cash_balance:,.2f}, Revenue ₹{state.cumulative_revenue:,.2f}, "
+        f"{state.active_customers} active customers, morale {state.team_morale}%), "
+        f"from the {employee.department} desk ({industry_code}): {followup}",
         "deterministic_fallback",
     )
 
@@ -809,6 +824,14 @@ def get_room_activity_map(db: Session, user: User, session_id: uuid.UUID) -> dic
             )
         ).all()
     )
+    active_scenarios = list(
+        db.scalars(
+            select(CompanyScenarioEvent).where(
+                CompanyScenarioEvent.session_id == session_id,
+                CompanyScenarioEvent.status.in_(["open", "in_discussion", "escalated"]),
+            )
+        ).all()
+    )
     total_active_crises = len(active_crises) + len(active_multi_crises)
 
     rooms = [
@@ -829,13 +852,19 @@ def get_room_activity_map(db: Session, user: User, session_id: uuid.UUID) -> dic
     for room_id, dept in rooms:
         emp_count = sum(1 for e in employees if e.room_id == room_id)
         unread = sum(1 for m in messages if m.room_id == room_id)
-        open_a = sum(1 for a in assignments if a.room_id == room_id and a.status != "completed")
+        room_scenarios = [s for s in active_scenarios if DEPT_TO_ROOM.get(s.department, "hq") == room_id]
+        open_a = sum(1 for a in assignments if a.room_id == room_id and a.status != "completed") + len(room_scenarios)
         meeting_active = any(e.room_id == room_id and e.work_status == "in_meeting" for e in employees) or (
             room_id == "boardroom" and open_a > 0
         )
-        crisis_active = room_id == "crisis" and total_active_crises > 0
-        if crisis_active:
+        escalated_in_room = [s for s in room_scenarios if s.status == "escalated" or s.severity == "critical"]
+        crisis_active = (room_id == "crisis" and total_active_crises > 0) or len(escalated_in_room) > 0
+        if crisis_active and escalated_in_room:
+            status_label = f"ALERT: {escalated_in_room[0].title[:30]}"
+        elif crisis_active:
             status_label = f"ALERT: {total_active_crises} Active Crisis"
+        elif room_scenarios:
+            status_label = f"Live Event: {room_scenarios[0].title[:28]}"
         elif meeting_active:
             status_label = "Executive Meeting Active"
         elif open_a > 0:

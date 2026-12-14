@@ -44,9 +44,11 @@ import {
   JourneyAndBudgetPanel,
   MultiDeptCrisisPanel,
 } from '../components/company/FounderGameplayPanels';
+import { LiveScenariosPanel } from '../components/company/LiveScenariosPanel';
 import { Badge, ErrorBanner, GlassPanel, GlowButton, LoadingBlock } from '../components/ui/Primitives';
 
 type TerminalTab =
+  | 'scenarios'
   | 'journey'
   | 'messages'
   | 'delegate'
@@ -271,6 +273,18 @@ export function CompanyHQPage() {
           <button
             type="button"
             onClick={() => {
+              setTerminalTab('scenarios');
+              setTerminalOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#37D6C0]/45 bg-[#37D6C0]/15 px-3 py-1.5 text-xs font-bold text-[#99F6E4] hover:bg-[#37D6C0]/25"
+          >
+            <MessageSquare className="h-3.5 w-3.5" />
+            <span>Live Events</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
               setTerminalTab('messages');
               setTerminalOpen((o) => !o);
             }}
@@ -487,6 +501,7 @@ export function CompanyHQPage() {
             <div className="flex flex-wrap gap-1 border-b border-white/10 bg-white/[0.02] px-2 py-2 text-[11px] font-semibold">
               {(
                 [
+                  ['scenarios', 'Live Events'],
                   ['journey', '15-Stage Journey'],
                   ['messages', `Messages (${company.unread_count})`],
                   ['delegate', 'Delegate'],
@@ -515,6 +530,7 @@ export function CompanyHQPage() {
 
             {/* Tab Content */}
             <div className="flex-1 overflow-y-auto p-4">
+              {terminalTab === 'scenarios' ? <LiveScenariosPanel company={company} /> : null}
               {terminalTab === 'journey' ? (
                 <JourneyAndBudgetPanel
                   company={company}

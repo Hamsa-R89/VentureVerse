@@ -333,3 +333,71 @@ class MultiDeptCrisis(TimestampMixin, Base):
     delegated_task_ids_json: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     final_outcome_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class CompanyScenarioEvent(TimestampMixin, Base):
+    """Persistent dynamic startup-specific business problem, question, or stakeholder conversation."""
+
+    __tablename__ = "company_scenario_events"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('open', 'in_discussion', 'resolved', 'escalated', 'expired')",
+            name="company_scenario_event_status_valid",
+        ),
+        CheckConstraint(
+            "severity IN ('low', 'medium', 'high', 'critical')",
+            name="company_scenario_event_severity_valid",
+        ),
+        CheckConstraint(
+            "difficulty IN ('beginner', 'intermediate', 'advanced')",
+            name="company_scenario_event_difficulty_valid",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    session_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("game_sessions.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    startup_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("startups.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    template_key: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    industry_code: Mapped[str] = mapped_column(String(40), nullable=False, default="general", server_default="general")
+    category: Mapped[str] = mapped_column(String(60), nullable=False, index=True)
+    department: Mapped[str] = mapped_column(String(60), nullable=False, index=True)
+    stakeholder_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    stakeholder_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    stakeholder_role: Mapped[str] = mapped_column(String(120), nullable=False)
+    customer_personality: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    severity: Mapped[str] = mapped_column(String(20), nullable=False, default="medium", server_default="medium")
+    difficulty: Mapped[str] = mapped_column(String(20), nullable=False, default="beginner", server_default="beginner")
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="open", server_default="open")
+    turn_triggered: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    situation: Mapped[str] = mapped_column(Text, nullable=False)
+    why_it_matters: Mapped[str] = mapped_column(Text, nullable=False)
+    founder_prompt: Mapped[str] = mapped_column(Text, nullable=False)
+    options_json: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
+    conversation_json: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
+    selected_option_key: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    custom_response: Mapped[str | None] = mapped_column(Text, nullable=True)
+    cash_delta_inr: Mapped[Decimal] = mapped_column(
+        Numeric(14, 2), nullable=False, default=Decimal("0.00"), server_default="0.00"
+    )
+    revenue_delta_inr: Mapped[Decimal] = mapped_column(
+        Numeric(14, 2), nullable=False, default=Decimal("0.00"), server_default="0.00"
+    )
+    expense_delta_inr: Mapped[Decimal] = mapped_column(
+        Numeric(14, 2), nullable=False, default=Decimal("0.00"), server_default="0.00"
+    )
+    consequences_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    learning_feedback: Mapped[str | None] = mapped_column(Text, nullable=True)
+    ai_source: Mapped[str] = mapped_column(
+        String(40), nullable=False, default="deterministic_engine", server_default="deterministic_engine"
+    )
+    escalation_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    unlocked_opportunity_key: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

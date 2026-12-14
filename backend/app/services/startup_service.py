@@ -473,6 +473,41 @@ def consult_specialist_advisor(
     startup_context["revenue_model"] = (state.extra_metrics or {}).get("revenue_model", "commission_delivery")
     startup_context["industry_kpis"] = (state.extra_metrics or {}).get("industry_kpis", {})
 
+    # Enrich advisor context with recent live company scenarios and prior advisor recommendations for continuity
+    from app.models.company import CompanyScenarioEvent
+
+    recent_events = list(
+        db.scalars(
+            select(CompanyScenarioEvent)
+            .where(CompanyScenarioEvent.session_id == gs.id)
+            .order_by(CompanyScenarioEvent.created_at.desc())
+            .limit(5)
+        ).all()
+    )
+    startup_context["recent_company_scenarios"] = [
+        {
+            "title": ev.title,
+            "department": ev.department,
+            "category": ev.category,
+            "status": ev.status,
+            "selected_option": ev.selected_option_key,
+            "learning_feedback": ev.learning_feedback,
+        }
+        for ev in recent_events
+    ]
+    prior_recs = list(
+        db.scalars(
+            select(AdvisorRecommendation)
+            .where(AdvisorRecommendation.session_id == gs.id)
+            .order_by(AdvisorRecommendation.created_at.desc())
+            .limit(3)
+        ).all()
+    )
+    startup_context["prior_advisor_advice"] = [
+        {"role": r.advisor_role, "turn": r.turn_number, "summary": r.summary}
+        for r in prior_recs
+    ]
+
     result = _advisor_agent.consult(
         provider=provider,
         advisor_role=payload.advisor_role,

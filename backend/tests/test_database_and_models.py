@@ -85,6 +85,7 @@ EXPECTED_TABLES = PHASE_1_TABLES | {
     "delegated_tasks",
     "stakeholder_meetings",
     "multi_dept_crises",
+    "company_scenario_events",
 }
 
 

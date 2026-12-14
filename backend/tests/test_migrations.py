@@ -29,13 +29,15 @@ def test_alembic_has_single_initial_head() -> None:
     cfg = _make_alembic_config("postgresql+psycopg://postgres:postgres@localhost:5432/ventureverse")
     script_dir = ScriptDirectory.from_config(cfg)
     heads = script_dir.get_heads()
-    assert heads == ["20261214_0015"]
+    assert heads == ["20261214_0016"]
+    rev16 = script_dir.get_revision("20261214_0016")
     rev15 = script_dir.get_revision("20261214_0015")
     rev14 = script_dir.get_revision("20261214_0014")
     rev13 = script_dir.get_revision("20261214_0013")
     rev12 = script_dir.get_revision("20261213_0012")
     rev11 = script_dir.get_revision("20261213_0011")
     rev10 = script_dir.get_revision("20261213_0010")
+    assert rev16 is not None and rev16.down_revision == "20261214_0015"
     assert rev15 is not None and rev15.down_revision == "20261214_0014"
     assert rev14 is not None and rev14.down_revision == "20261214_0013"
     assert rev13 is not None and rev13.down_revision == "20261213_0012"

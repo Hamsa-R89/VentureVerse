@@ -20,6 +20,15 @@ from app.schemas.company import (
     SendCompanyMessageRequest,
     SendCompanyMessageResponse,
 )
+from app.schemas.dynamic_scenarios import (
+    CompanyScenarioEventResponse,
+    DiscussScenarioRequest,
+    DiscussScenarioResponse,
+    EscalationCheckResponse,
+    GenerateScenarioRequest,
+    ResolveScenarioRequest,
+    ResolveScenarioResponse,
+)
 from app.schemas.founder_gameplay import (
     AdvanceDelegationRequest,
     AdvanceJourneyStageRequest,
@@ -43,6 +52,13 @@ from app.services.company_life_service import (
     mark_message_read,
     propose_natural_decision,
     send_company_message,
+)
+from app.services.dynamic_scenario_service import (
+    check_and_escalate_unresolved_scenarios,
+    discuss_scenario_event,
+    generate_dynamic_scenario_event,
+    list_scenario_events,
+    resolve_scenario_event,
 )
 from app.services.founder_gameplay_service import (
     advance_delegated_task,
@@ -256,3 +272,71 @@ def department_action_endpoint(
     db: Session = Depends(get_db_session),
 ) -> DepartmentActionResponse:
     return execute_department_action(db, current_user, payload)
+
+
+# --- Dynamic Startup-Specific Questions, Conversations & Real-World Problems ---
+
+@router.get("/scenarios", response_model=list[CompanyScenarioEventResponse])
+def list_dynamic_scenarios_endpoint(
+    session_id: uuid.UUID | None = Query(default=None),
+    status_filter: str | None = Query(default=None, alias="status"),
+    category: str | None = Query(default=None),
+    department: str | None = Query(default=None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db_session),
+) -> list[CompanyScenarioEventResponse]:
+    """List persisted dynamic business scenarios, problems, and stakeholder conversations."""
+    return list_scenario_events(
+        db,
+        current_user,
+        session_id=session_id,
+        status_filter=status_filter,
+        category=category,
+        department=department,
+    )
+
+
+@router.post(
+    "/scenarios/generate",
+    response_model=CompanyScenarioEventResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def generate_dynamic_scenario_endpoint(
+    payload: GenerateScenarioRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db_session),
+) -> CompanyScenarioEventResponse:
+    """Dynamically generate a context-aware, non-repeating startup-specific question or business problem."""
+    return generate_dynamic_scenario_event(db, current_user, payload)
+
+
+@router.post("/scenarios/{event_id}/discuss", response_model=DiscussScenarioResponse)
+def discuss_dynamic_scenario_endpoint(
+    event_id: uuid.UUID,
+    payload: DiscussScenarioRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db_session),
+) -> DiscussScenarioResponse:
+    """Hold a multi-turn discussion with the stakeholder and receive a contextual follow-up question."""
+    return discuss_scenario_event(db, current_user, event_id, payload)
+
+
+@router.post("/scenarios/{event_id}/resolve", response_model=ResolveScenarioResponse)
+def resolve_dynamic_scenario_endpoint(
+    event_id: uuid.UUID,
+    payload: ResolveScenarioRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db_session),
+) -> ResolveScenarioResponse:
+    """Execute a chosen option or custom founder decision, applying real simulation consequences."""
+    return resolve_scenario_event(db, current_user, event_id, payload)
+
+
+@router.post("/scenarios/escalate-check", response_model=EscalationCheckResponse)
+def escalate_unresolved_scenarios_endpoint(
+    session_id: uuid.UUID | None = Query(default=None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db_session),
+) -> EscalationCheckResponse:
+    """Escalate unresolved high/critical business problems with realistic consequences."""
+    return check_and_escalate_unresolved_scenarios(db, current_user, session_id=session_id)
