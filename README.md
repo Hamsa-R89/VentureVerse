@@ -317,6 +317,7 @@ flowchart LR
 
 ```text
 VentureVerse/
+├── .devcontainer/                  # GitHub Codespaces devcontainer.json & startup script
 ├── .github/workflows/ci.yml        # GitHub Actions CI (Ruff, Pyright, pytest, Vitest, build, Trivy)
 ├── artifacts/live-playtest/        # Verified Microsoft Edge E2E screenshots
 ├── backend/
@@ -351,6 +352,7 @@ VentureVerse/
 ├── ASSETS.md                       # Visual assets & .glb rigged avatar drop-in specification
 ├── CHANGELOG.md                    # Release history
 ├── docker-compose.yml              # Base multi-container stack
+├── docker-compose.codespaces.yml   # GitHub Codespaces 5-service override (single-port HTTPS)
 ├── docker-compose.dev.yml          # Local development ports & Swagger docs override
 ├── docker-compose.prod.yml         # Production-oriented template (requires external domain/TLS)
 └── README.md                       # This file
@@ -359,6 +361,21 @@ VentureVerse/
 ---
 
 ## 15. Local Development Setup
+
+### Option A: Zero-Install Cloud Development with GitHub Codespaces (Recommended for Teammates)
+
+Teammates can run the complete VentureVerse stack (PostgreSQL 18, Redis 7, Alembic migrations, FastAPI backend, React 19 + Three.js frontend, and optional Google Gemini AI) directly in a browser without installing Docker Desktop, Python, or Node.js:
+
+1. Open the repository on GitHub (`https://github.com/Hamsa-R89/VentureVerse`).
+2. Click **`<> Code`**.
+3. Select the **`Codespaces`** tab.
+4. Click **`Create codespace on main`**.
+5. Wait **2–4 minutes** for the 5 core services to build, migrate, and pass `/api/v1/ready`.
+6. Open the forwarded **`8080` (`VentureVerse App`)** URL in your browser (private visibility by default; database and Redis stay internal).
+
+To enable live Google Gemini AI inside your personal Codespace, add a GitHub Codespaces User Secret named `GEMINI_API_KEY`. Full setup, troubleshooting, and free-quota guidance: [docs/GITHUB_CODESPACES_SETUP.md](./docs/GITHUB_CODESPACES_SETUP.md).
+
+### Option B: Local Machine Setup
 
 ### Prerequisites
 - **Git**
@@ -456,6 +473,7 @@ All backend variables are templated in [`backend/.env.example`](./backend/.env.e
 | [Database Documentation](./docs/DATABASE_DOCUMENTATION.md) | PostgreSQL 18 40-table schema, ER diagrams, constraints, ownership isolation, 12 Alembic migrations & backup/restore |
 | [Frontend Documentation](./docs/FRONTEND_DOCUMENTATION.md) | React 19 SPA architecture, 30 lazy routes, 3D miniature world engine, TanStack Query, accessibility & testing |
 | [Live Website Test Report](./docs/LIVE_WEBSITE_TEST_REPORT.md) | Evidence-backed Microsoft Edge end-to-end playtest report (18/18 PASS) |
+| [GitHub Codespaces Setup](./docs/GITHUB_CODESPACES_SETUP.md) | Zero-install browser development setup, Codespaces secrets, troubleshooting & quota guide |
 | [Assets & Licensing](./ASSETS.md) | Procedural 3D assets, icon licenses & `.glb` rigged human character drop-in specification |
 
 ---

@@ -1,0 +1,27 @@
+# =============================================================================
+# VentureVerse — GitHub Codespaces Override for Docker Compose
+# Starts the 5 core application services (postgres, redis, migrate, backend,
+# frontend) with internal-only DB/Redis networking and single-origin HTTPS
+# port forwarding on port 8080.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.codespaces.yml \
+#     up -d --build postgres redis migrate backend frontend
+# =============================================================================
+
+services:
+  backend:
+    environment:
+      ENVIRONMENT: development
+      DEBUG: "false"
+      ENABLE_API_DOCS: "true"
+      LOG_LEVEL: INFO
+      LOG_FORMAT: json
+      UVICORN_WORKERS: "1"
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
+      AUTH_COOKIE_SAMESITE: lax
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+
+  frontend:
+    ports:
+      - "${FRONTEND_HOST_PORT:-8080}:8080"
