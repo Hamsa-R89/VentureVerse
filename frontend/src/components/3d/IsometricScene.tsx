@@ -15,6 +15,8 @@ export function IsometricScene({
   onSelectBuilding,
   compact = false,
   industryCode = 'foodtech',
+  hqTier = 1,
+  dayMode = false,
 }: {
   buildings?: SceneBuilding[];
   height?: number;
@@ -22,6 +24,8 @@ export function IsometricScene({
   onSelectBuilding?: (building: SceneBuilding) => void;
   compact?: boolean;
   industryCode?: string;
+  hqTier?: number;
+  dayMode?: boolean;
 }) {
   return (
     <MiniatureCampusScene
@@ -31,6 +35,8 @@ export function IsometricScene({
       onSelectBuilding={onSelectBuilding}
       compact={compact}
       industryCode={industryCode}
+      hqTier={hqTier}
+      dayMode={dayMode}
     />
   );
 }

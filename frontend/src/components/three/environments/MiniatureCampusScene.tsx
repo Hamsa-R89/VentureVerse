@@ -124,6 +124,8 @@ export const TEN_CAMPUS_BUILDINGS: CampusBuilding[] = [
 interface MiniatureCampusSceneProps {
   buildings?: CampusBuilding[];
   industryCode?: string;
+  hqTier?: number;
+  dayMode?: boolean;
   height?: number;
   title?: string;
   onSelectBuilding?: (building: CampusBuilding) => void;
@@ -133,6 +135,8 @@ interface MiniatureCampusSceneProps {
 export function MiniatureCampusScene({
   buildings = TEN_CAMPUS_BUILDINGS,
   industryCode = 'foodtech',
+  hqTier = 1,
+  dayMode = false,
   height = 400,
   title = 'VentureVerse — Interactive Miniature Startup Campus',
   onSelectBuilding,
@@ -164,8 +168,12 @@ export function MiniatureCampusScene({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2('#0b1020', 0.022);
-    applyArchitecturalLighting(scene, 'twilight');
+    scene.background = new THREE.Color(dayMode ? '#1e3a5f' : '#0b1020');
+    scene.fog = new THREE.FogExp2(dayMode ? '#1e3a5f' : '#0b1020', 0.018);
+    applyArchitecturalLighting(scene, dayMode ? 'twilight' : 'night');
+    if (dayMode) {
+      scene.add(new THREE.AmbientLight('#f1f5f9', 0.65));
+    }
 
     const width = container.clientWidth || 720;
     const h = container.clientHeight || height;
@@ -329,19 +337,20 @@ export function MiniatureCampusScene({
         }
       }
 
-      // Rooftop glass penthouse on HQ
+      // Rooftop glass penthouse on HQ (scales dynamically with shared hqTier 1..5!)
       if (b.id === 'hq') {
+        const tierHeight = 0.45 + Math.max(0, hqTier - 1) * 0.28;
         const penthouse = new THREE.Mesh(
-          new THREE.BoxGeometry(bw * 0.65, 0.45, bd * 0.65),
+          new THREE.BoxGeometry(bw * 0.65, tierHeight, bd * 0.65),
           new THREE.MeshStandardMaterial({
             color: '#93c5fd',
-            emissive: '#10b981',
-            emissiveIntensity: 0.35,
+            emissive: b.color,
+            emissiveIntensity: 0.45,
             roughness: 0.2,
             metalness: 0.6,
           }),
         );
-        penthouse.position.y = 0.14 + bh + 0.26;
+        penthouse.position.y = 0.14 + bh + tierHeight / 2 + 0.04;
         group.add(penthouse);
       }
 
@@ -465,7 +474,7 @@ export function MiniatureCampusScene({
       controls.dispose();
       disposeThreeResources(scene, renderer);
     };
-  }, [buildings, industryCode, height, reducedMotion, useFallback, onSelectBuilding]);
+  }, [buildings, industryCode, hqTier, dayMode, height, reducedMotion, useFallback, onSelectBuilding]);
 
   const activeCard = hovered || selected;
 

@@ -75,6 +75,16 @@ EXPECTED_TABLES = PHASE_1_TABLES | {
     "startup_business_models",
     "tutorial_progress",
     "advisor_recommendations",
+    "game_player_progress",
+    "game_challenge_runs",
+    "company_employees",
+    "company_assignments",
+    "company_messages",
+    "natural_language_decisions",
+    "founder_journey_progress",
+    "delegated_tasks",
+    "stakeholder_meetings",
+    "multi_dept_crises",
 }
 
 

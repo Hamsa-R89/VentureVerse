@@ -79,12 +79,12 @@ VentureVerse pairs a **dark navy glassmorphic interface** (`#0B1020`, `#111A2E`,
 | **Application Type** | Full-stack web application (SPA + REST API) |
 | **Frontend** | React 19, TypeScript (strict), Vite 6, Tailwind CSS v4, React Router v7, TanStack Query v5 |
 | **Backend** | Python 3.12, FastAPI, SQLAlchemy 2.x, Alembic, Pydantic v2 |
-| **Database** | PostgreSQL 18 (40 normalized application tables + `alembic_version`) |
+| **Database** | PostgreSQL 18 (50 normalized application tables + `alembic_version`, Alembic head `20261214_0015`) |
 | **Cache & Rate Limiting** | Redis 7 (fail-closed distributed sliding-window rate limits) |
 | **AI Integration** | Official Google Gen AI Python SDK (`google-genai`, default `gemini-flash-lite-latest`) |
 | **3D & Visualization** | Three.js (`0.187.0`), Recharts, React Flow (`@xyflow/react`), Lucide React |
 | **Containerization & Ops** | Docker Compose, Nginx (`nginx:stable-alpine`), Prometheus, Grafana, Alertmanager, Caddy (prod template) |
-| **Testing & QA** | Pytest (82 tests), Vitest (18 tests), Playwright E2E, Microsoft Edge live playtesting, Pyright, Ruff, Locust, `pip-audit`, Trivy |
+| **Testing & QA** | Pytest (87 backend tests), Vitest (30 frontend tests), Playwright E2E, Microsoft Edge live playtesting, Pyright, Ruff, Locust, `pip-audit`, Trivy |
 
 ---
 
@@ -136,6 +136,13 @@ Legend: **Implemented** = verified in code & tests · **Partial** = implemented 
 
 ### Startup Creation & Portfolio
 - **Implemented:** Submit any startup idea across 7+ industry templates (`foodtech`, `saas`, `fintech`, `edtech`, `ecommerce`, `agritech`, `custom`), Gemini-generated editable Business Model Canvas separating user facts from AI assumptions, explicit founder approval gate before launch, multi-startup portfolio management (`/startups`), archive/reopen, and strict cross-user `403` isolation.
+
+### Playable 3D Company-Life Simulator & Realistic Miniature Headquarters
+- **Implemented — Full Playable 3D Company Headquarters (`/play/hq`):** Third-person articulated 3D Founder character (`WASD`/Arrows, `Shift` sprint, `Space` jump, `F` sit at workstation with typing animation, `E` talk to managers/employees, mouse-drag camera orbit, `Esc` pause) across 16+ connected company zones (CEO Office, Finance Arena, Marketing Arena, Boardroom, Crisis Room, Decision Arena, Sales, Product/Tech, HR, Operations, Customer Support, Learning & Mentoring Center, Cafeteria, Expansion Wing) with 11+ persistent AI managers/employees rendered live inside their departments.
+- **Implemented — Realistic Cutaway 3D Miniature Headquarters (`/universe`):** Detailed multi-floor architectural diorama with translucent reflective glass walls, exposed interiors (oval Boardroom conference table, red-alert Crisis command wall, holographic Decision table, Finance control room, Marketing studio, Sales CRM wing, Product server racks, Operations shelves, HR lounge, Mentoring center), landscaped trees, roads, parking lot with cars, Orbit/Pan/Zoom, smooth click-to-focus camera transitions, Day/Night mode, Full-Screen mode, and real FPS/draw-call/triangle telemetry synchronized live with PostgreSQL company state.
+- **Implemented — Company Messaging, AI Employees & Natural-Language Decision Engine (`/api/v1/company/*`):** PostgreSQL tables `company_employees`, `company_assignments`, `company_messages`, and `natural_language_decisions` (migration `20261214_0014`). Founders chat naturally with role-specific managers (powered by Google Gemini when configured, with honest grounded fallback), receive real department work assignments, hire new employees with cash-runway validation, and type natural-language business instructions (e.g., *"Reduce unnecessary operating costs by 10%, but don't reduce employee salaries"*) that are parsed, constraint-validated, explicitly confirmed by the founder, and executed atomically in the deterministic business simulation engine.
+- **Implemented — 15-Stage Guided Founder Journey, Real Delegation, Stakeholder Boardroom, Multi-Department Crisis & 7-Department Workflows (`/api/v1/company/*`, migration `20261214_0015`):** PostgreSQL tables `founder_journey_progress`, `delegated_tasks`, `stakeholder_meetings`, and `multi_dept_crises` powering a beginner-friendly 15-stage founder progression, Finance Manager Project Budget builder, department-validated task delegation with deadline/late consequences, interactive Boardroom investor Q&A & term negotiation affecting live cash balance, state-driven 6-department crisis response, and real operational actions across Finance, Marketing, Sales, Product, Operations, HR, and Customer Support—all integrated directly inside the `/play/hq` Founder Workstation Terminal alongside every existing AI assistant.
+- **Implemented — Full 3D Startup City (`/play/city`) & Startup Rush (`/play/startup-rush`):** Preserves the explorable 10-building 3D city, persistent HQ theme/tier customization, all 8 Startup Rush challenge modes across 6 3D districts, procedural Web Audio SFX, and real PostgreSQL cohort leaderboards.
 
 ### Business Simulation Engine
 - **Implemented:** Pure Python `Decimal` simulation engine supporting **7 revenue models** (`commission_delivery`, `subscription_saas`, `transaction_fintech`, `course_edtech`, `ecommerce_margin`, `agri_yield_sales`, `generic_unit_sales`), turn decision execution under PostgreSQL `SELECT FOR UPDATE` locks, `Idempotency-Key` protection, industry-specific KPIs, full decision history, and turn-by-turn metric snapshots.

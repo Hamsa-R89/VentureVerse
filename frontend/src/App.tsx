@@ -38,6 +38,9 @@ const ChooseJourneyPage = lazy(() => import('./pages/ChooseJourneyPage').then((m
 const StartupUniversePage = lazy(() => import('./pages/StartupUniversePage').then((m) => ({ default: m.StartupUniversePage })));
 const ProgressJourneyPage = lazy(() => import('./pages/ProgressJourneyPage').then((m) => ({ default: m.ProgressJourneyPage })));
 const AIPersonaSelectionPage = lazy(() => import('./pages/AIPersonaSelectionPage').then((m) => ({ default: m.AIPersonaSelectionPage })));
+const StartupRushPage = lazy(() => import('./pages/StartupRushPage').then((m) => ({ default: m.StartupRushPage })));
+const StartupCityPage = lazy(() => import('./pages/StartupCityPage').then((m) => ({ default: m.StartupCityPage })));
+const CompanyHQPage = lazy(() => import('./pages/CompanyHQPage').then((m) => ({ default: m.CompanyHQPage })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -77,6 +80,9 @@ export function AppRoutes() {
         <Route path="/dashboard" element={<ProtectedShell><DashboardPage /></ProtectedShell>} />
         <Route path="/choose-journey" element={<ProtectedShell><ChooseJourneyPage /></ProtectedShell>} />
         <Route path="/universe" element={<ProtectedShell><StartupUniversePage /></ProtectedShell>} />
+        <Route path="/play/startup-rush" element={<ProtectedShell><StartupRushPage /></ProtectedShell>} />
+        <Route path="/play/city" element={<ProtectedShell><StartupCityPage /></ProtectedShell>} />
+        <Route path="/play/hq" element={<ProtectedShell><CompanyHQPage /></ProtectedShell>} />
         <Route path="/journey" element={<ProtectedShell><ProgressJourneyPage /></ProtectedShell>} />
         <Route path="/tutorial" element={<ProtectedShell><TutorialPage /></ProtectedShell>} />
         <Route path="/startup-studio" element={<ProtectedShell><StartupStudioPage /></ProtectedShell>} />

@@ -1,291 +1,334 @@
-import { useMemo } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Globe2, Lock, Sparkles, Unlock } from 'lucide-react';
-import { learnerApi, sessionApi } from '../api/services';
-import { IsometricScene, type SceneBuilding } from '../components/3d/IsometricScene';
+import {
+  Activity,
+  AlertTriangle,
+  ArrowRight,
+  Building2,
+  Compass,
+  Crown,
+  Gamepad2,
+  Globe2,
+  Maximize2,
+  MessageSquare,
+  Minimize2,
+  Moon,
+  RotateCcw,
+  Sparkles,
+  Sun,
+  Users,
+} from 'lucide-react';
+import { companyApi } from '../api/company';
+import { gameApi } from '../api/game';
+import {
+  ELEVEN_CAMPUS_ARENAS,
+  RealisticMiniatureCampus,
+  type MiniatureBuildingDef,
+  type MiniatureTelemetry,
+} from '../components/three/environments/RealisticMiniatureCampus';
 import { Badge, ErrorBanner, GlassPanel, GlowButton, LoadingBlock } from '../components/ui/Primitives';
 
-interface UniverseWorld {
-  id: string;
-  name: string;
-  department: string;
-  description: string;
-  unlocked: boolean;
-  unlockRequirement: string;
-  route: string;
-  color: string;
-  position: [number, number, number];
-  size: [number, number, number];
+function resolveExistingArenaPath(roomId: string, sessionId: string | null): string {
+  if (!sessionId) return '/choose-journey';
+  switch (roomId) {
+    case 'finance':
+      return `/sessions/${sessionId}/finance`;
+    case 'marketing':
+      return `/sessions/${sessionId}/marketing-arena`;
+    case 'operations':
+      return `/sessions/${sessionId}/decision-arena`;
+    case 'boardroom':
+    case 'crisis':
+      return `/sessions/${sessionId}/boardroom-crisis`;
+    case 'learning':
+      return `/sessions/${sessionId}/mentor`;
+    case 'hq':
+      return `/sessions/${sessionId}/hub`;
+    default:
+      return `/sessions/${sessionId}/decision-arena`;
+  }
 }
 
 export function StartupUniversePage() {
-  const navigate = useNavigate();
+  const [dayMode, setDayMode] = useState(true);
+  const [fullScreen, setFullScreen] = useState(false);
+  const [resetSignal, setResetSignal] = useState(0);
+  const [selectedBuilding, setSelectedBuilding] = useState<MiniatureBuildingDef>(ELEVEN_CAMPUS_ARENAS[0]!);
+  const [telemetry, setTelemetry] = useState<MiniatureTelemetry>({ fps: 60, drawCalls: 0, triangles: 0 });
 
-  const sessionsQuery = useQuery({
-    queryKey: ['sessions'],
-    queryFn: () => sessionApi.list(),
+  const worldQuery = useQuery({
+    queryKey: ['game-world-state'],
+    queryFn: () => gameApi.getWorldState(),
   });
 
-  const progressQuery = useQuery({
-    queryKey: ['learner-progress'],
-    queryFn: () => learnerApi.getProgress(),
+  const companyQuery = useQuery({
+    queryKey: ['company-state'],
+    queryFn: () => companyApi.getState(),
   });
 
-  const sessions = sessionsQuery.data ?? [];
-  const activeSession = sessions.find((s) => s.status !== 'completed') ?? sessions[0] ?? null;
-  const maxTurn = sessions.reduce((acc, s) => Math.max(acc, s.current_turn), 0);
-  const sid = activeSession?.id ?? null;
-
-  const worlds: UniverseWorld[] = useMemo(
-    () => [
-      {
-        id: 'hq',
-        name: activeSession?.startup_name || 'QuickBite Starter World',
-        department: 'Starter Island · Operations & Strategy',
-        description: 'Begin your adventure here: inspect capital, understand departments, and launch Turn 1.',
-        unlocked: true,
-        unlockRequirement: 'Always unlocked',
-        route: sid ? `/sessions/${sid}/hub` : '/tutorial',
-        color: '#8B7CFF',
-        position: [0, 0, 0],
-        size: [2.2, 3.0, 2.2],
-      },
-      {
-        id: 'finance',
-        name: 'Finance Citadel',
-        department: 'Finance',
-        description: 'Master cash flow, fixed vs. variable expenses, burn rate, and break-even economics.',
-        unlocked: Boolean(sid),
-        unlockRequirement: 'Launch QuickBite Tutorial or your own startup first.',
-        route: sid ? `/sessions/${sid}/finance` : '/choose-journey',
-        color: '#39D9A5',
-        position: [3.2, 0, -1.6],
-        size: [1.8, 2.2, 1.8],
-      },
-      {
-        id: 'marketing',
-        name: 'Marketing Arena Island',
-        department: 'Marketing',
-        description: 'Plan ₹1,00,000 segmented campaigns, optimize CAC, and measure Marketing ROI.',
-        unlocked: Boolean(sid),
-        unlockRequirement: 'Launch a startup session first.',
-        route: sid ? `/sessions/${sid}/marketing-arena` : '/choose-journey',
-        color: '#37D6C0',
-        position: [-3.4, 0, -1.6],
-        size: [1.8, 2.1, 1.8],
-      },
-      {
-        id: 'operations',
-        name: 'Operations & Decision Core',
-        department: 'Operations',
-        description: 'Balance customer demand with fleet/service capacity and execute simulation turns.',
-        unlocked: Boolean(sid),
-        unlockRequirement: 'Launch a startup session first.',
-        route: sid ? `/sessions/${sid}/decision-arena` : '/choose-journey',
-        color: '#F6B94B',
-        position: [-3.2, 0, 2.4],
-        size: [1.9, 1.9, 1.9],
-      },
-      {
-        id: 'hr',
-        name: 'HR & People Center',
-        department: 'Human Resources',
-        description: 'Manage team capacity, employee productivity, and organizational morale.',
-        unlocked: Boolean(sid),
-        unlockRequirement: 'Launch a startup session first.',
-        route: sid ? `/sessions/${sid}/decision-arena` : '/choose-journey',
-        color: '#F472B6',
-        position: [3.6, 0, 1.8],
-        size: [1.7, 2.0, 1.7],
-      },
-      {
-        id: 'boardroom',
-        name: 'Executive Boardroom',
-        department: 'Boardroom Crisis',
-        description: 'Step into the miniature glass boardroom to resolve metric-triggered crises with 5 executives.',
-        unlocked: Boolean(sid) && maxTurn >= 2,
-        unlockRequirement: 'Complete Turn 1 in Decision Arena to unlock Boardroom Crisis.',
-        route: sid ? `/sessions/${sid}/boardroom-crisis` : '/choose-journey',
-        color: '#FF647C',
-        position: [2.2, 0, 3.8],
-        size: [1.8, 1.6, 1.5],
-      },
-      {
-        id: 'strategy',
-        name: 'Strategy Studio',
-        department: 'Strategy & Concept Graph',
-        description: 'Map business concept dependencies and author SWOT & Business Model Canvas frameworks.',
-        unlocked: Boolean(sid),
-        unlockRequirement: 'Launch a startup session first.',
-        route: sid ? `/sessions/${sid}/connect-the-dots` : '/choose-journey',
-        color: '#A78BFA',
-        position: [-2.2, 0, 3.8],
-        size: [1.7, 1.7, 1.5],
-      },
-      {
-        id: 'technology',
-        name: 'Technology & AI Lab',
-        department: 'Technology & AI Mentors',
-        description: 'Consult Professor Nova, Strategy Sage, and 6 grounded specialist AI advisors.',
-        unlocked: Boolean(sid),
-        unlockRequirement: 'Launch a startup session first.',
-        route: sid ? `/sessions/${sid}/personas` : '/choose-journey',
-        color: '#8B7CFF',
-        position: [0, 0, -3.7],
-        size: [2.0, 2.6, 1.7],
-      },
-      {
-        id: 'analytics',
-        name: 'Analytics Observatory',
-        department: 'Business Analytics',
-        description: 'Inspect long-term concept mastery, rubric trends, and replay comparisons.',
-        unlocked: true,
-        unlockRequirement: 'Always unlocked',
-        route: '/progress',
-        color: '#60A5FA',
-        position: [3.8, 0, -4.1],
-        size: [1.5, 2.2, 1.5],
-      },
-      {
-        id: 'workspace',
-        name: 'Employee Workspace',
-        department: 'Missions & Reflections',
-        description: 'Review verified mission objectives, team tasks, and founder learning reflections.',
-        unlocked: Boolean(sid),
-        unlockRequirement: 'Launch a startup session first.',
-        route: sid ? `/sessions/${sid}/missions` : '/tutorial',
-        color: '#38BDF8',
-        position: [-3.8, 0, -4.1],
-        size: [1.6, 1.6, 1.5],
-      },
-    ],
-    [activeSession, maxTurn, sid],
-  );
-
-  if (sessionsQuery.isLoading || progressQuery.isLoading) {
-    return <LoadingBlock label="Rendering 3D Startup Universe..." />;
+  if (worldQuery.isLoading || companyQuery.isLoading) {
+    return <LoadingBlock label="Constructing Realistic 3D Miniature Headquarters..." />;
   }
 
-  if (sessionsQuery.error || progressQuery.error) {
-    return <ErrorBanner error={sessionsQuery.error || progressQuery.error} />;
+  if (worldQuery.error || companyQuery.error || !worldQuery.data || !companyQuery.data) {
+    return <ErrorBanner error={worldQuery.error || companyQuery.error || new Error('Unable to load miniature campus.')} />;
   }
 
-  const sceneBuildings: SceneBuilding[] = worlds.map((w) => ({
-    id: w.id,
-    name: w.name,
-    department: w.department,
-    subtitle: w.unlocked ? w.description : `Locked: ${w.unlockRequirement}`,
-    metricLabel: 'Status',
-    metricValue: w.unlocked ? 'Unlocked' : 'Locked',
-    color: w.unlocked ? w.color : '#475569',
-    status: w.unlocked ? 'healthy' : 'warning',
-    position: w.position,
-    size: w.size,
-    route: w.route,
-    unlocked: w.unlocked,
-  }));
-
-  function handleSelect(b: SceneBuilding) {
-    const target = worlds.find((w) => w.id === b.id);
-    if (!target || !target.unlocked) return;
-    navigate(target.route);
-  }
+  const world = worldQuery.data;
+  const company = companyQuery.data;
+  const activeAct = company.room_activity[selectedBuilding.roomId];
+  const buildingEmployees = company.employees.filter((e) => e.room_id === selectedBuilding.roomId);
+  const buildingAssignments = company.assignments.filter((a) => a.room_id === selectedBuilding.roomId);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
+    <div className={fullScreen ? 'fixed inset-0 z-50 overflow-y-auto bg-[#070D1F] p-4' : 'mx-auto max-w-7xl space-y-5'}>
+      {/* Header Bar */}
+      <div className="flex flex-col justify-between gap-3 border-b border-white/10 pb-4 lg:flex-row lg:items-end">
         <div>
           <Badge variant="indigo">
             <Globe2 className="h-3.5 w-3.5" />
-            <span>Interactive 3D Business Universe</span>
+            <span>Realistic Cutaway 3D Miniature Headquarters · Live Company Sync</span>
           </Badge>
-          <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF] sm:text-3xl">Explore Startup Worlds</h1>
-          <p className="mt-1 text-sm text-[#9BA9C2]">
-            Click any glowing unlocked island in the 3D scene—or use the accessible 2D world map below—to enter that
-            business domain.
+          <h1 className="mt-1.5 text-2xl font-bold text-[#F5F7FF] sm:text-3xl">
+            {company.startup_name} — Architectural Miniature Campus
+          </h1>
+          <p className="mt-1 text-xs text-[#9BA9C2]">
+            Orbit, pan, zoom, and click any of the 11 cutaway buildings to inspect exposed interiors, active managers,
+            assignments, crises, and enter the live 3D Company HQ or existing business arenas.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link to="/choose-journey">
-            <GlowButton variant="secondary">
-              <Sparkles className="h-4 w-4" />
-              <span>Choose Journey</span>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setDayMode((d) => !d)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-[#F5F7FF] hover:bg-white/10"
+          >
+            {dayMode ? <Moon className="h-3.5 w-3.5 text-[#8B7CFF]" /> : <Sun className="h-3.5 w-3.5 text-[#F6B94B]" />}
+            <span>{dayMode ? 'Night Mode' : 'Day Mode'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setResetSignal((n) => n + 1)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-[#F5F7FF] hover:bg-white/10"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Reset Camera</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setFullScreen((f) => !f)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-[#F5F7FF] hover:bg-white/10"
+          >
+            {fullScreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+            <span>{fullScreen ? 'Exit Full-Screen' : 'Full-Screen'}</span>
+          </button>
+          <Link to="/play/hq">
+            <GlowButton variant="primary">
+              <Building2 className="h-4 w-4" />
+              <span>Enter 3D Company HQ</span>
             </GlowButton>
           </Link>
-          <Link to={sid ? `/sessions/${sid}/missions` : '/tutorial'}>
-            <GlowButton>
-              <span>{sid ? 'Continue Active Mission' : 'Start QuickBite Tutorial'}</span>
-              <ArrowRight className="h-4 w-4" />
+          <Link to="/play/city">
+            <GlowButton variant="secondary">
+              <Compass className="h-4 w-4" />
+              <span>Full 3D Startup City</span>
+            </GlowButton>
+          </Link>
+          <Link to="/play/startup-rush">
+            <GlowButton variant="secondary">
+              <Gamepad2 className="h-4 w-4" />
+              <span>Startup Rush</span>
             </GlowButton>
           </Link>
         </div>
       </div>
 
-      {/* Interactive Realistic 3D Miniature Startup Campus (10 Buildings) */}
-      <GlassPanel elevated className="overflow-hidden rounded-3xl p-4">
-        <IsometricScene
-          buildings={sceneBuildings}
-          industryCode={activeSession?.industry_code || 'foodtech'}
-          title={`${activeSession?.startup_name || 'VentureVerse'} — 10-Building Miniature Startup Campus`}
-          onSelectBuilding={handleSelect}
-          height={410}
-        />
-      </GlassPanel>
+      {/* Synchronized Live Company Telemetry Strip */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <GlassPanel className="rounded-2xl p-3.5">
+          <div className="flex items-center justify-between text-[11px] text-[#9BA9C2]">
+            <span>Founder Level & HQ</span>
+            <Crown className="h-3.5 w-3.5 text-[#F6C453]" />
+          </div>
+          <p className="mt-1 text-base font-bold text-[#F5F7FF]">
+            Lv.{world.level} · Tier {world.hq_tier} (<span className="capitalize">{world.hq_theme}</span>)
+          </p>
+          <p className="text-[11px] text-[#37D6C0]">{world.xp} / {world.xp_for_next_level} XP</p>
+        </GlassPanel>
 
-      {/* Accessible 2D World Navigation Cards (Keyboard & Screen-Reader Friendly) */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {worlds.map((w) => (
-          <GlassPanel
-            key={w.id}
-            className={`flex flex-col justify-between rounded-2xl p-5 ${
-              w.unlocked ? 'vv-quest-card' : 'opacity-70'
-            }`}
-          >
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#37D6C0]">{w.department}</span>
-                {w.unlocked ? (
-                  <Badge variant="emerald">
-                    <Unlock className="h-3 w-3" />
-                    <span>Unlocked</span>
-                  </Badge>
-                ) : (
-                  <Badge variant="slate">
-                    <Lock className="h-3 w-3" />
-                    <span>Locked</span>
-                  </Badge>
-                )}
-              </div>
-              <h2 className="mt-2 text-base font-bold text-[#F5F7FF]">{w.name}</h2>
-              <p className="mt-1 text-xs text-[#9BA9C2]">{w.description}</p>
-              {!w.unlocked ? (
-                <p className="mt-2 rounded-lg bg-[#F6B94B]/10 px-2.5 py-1.5 text-[11px] text-[#FDE68A]">
-                  Unlock requirement: {w.unlockRequirement}
-                </p>
-              ) : null}
+        <GlassPanel className="rounded-2xl p-3.5">
+          <div className="flex items-center justify-between text-[11px] text-[#9BA9C2]">
+            <span>Live Cash & Turn</span>
+            <Sparkles className="h-3.5 w-3.5 text-[#39D9A5]" />
+          </div>
+          <p className="mt-1 text-base font-bold text-[#F5F7FF]">
+            ₹{Number(company.cash_balance).toLocaleString('en-IN')} · Turn {company.turn_number}
+          </p>
+          <p className="text-[11px] text-[#9BA9C2]">{company.active_customers} Active Customers</p>
+        </GlassPanel>
+
+        <GlassPanel className="rounded-2xl p-3.5">
+          <div className="flex items-center justify-between text-[11px] text-[#9BA9C2]">
+            <span>Live Company Activity</span>
+            <MessageSquare className="h-3.5 w-3.5 text-[#38BDF8]" />
+          </div>
+          <p className="mt-1 text-base font-bold text-[#F5F7FF]">
+            {company.unread_count} Unread · {company.open_assignments_count} Open Tasks
+          </p>
+          <p className="text-[11px] text-[#9BA9C2]">
+            {company.employees.length} Active Staff · {company.active_crises_count} Active Crises
+          </p>
+        </GlassPanel>
+
+        <GlassPanel className="rounded-2xl p-3.5">
+          <div className="flex items-center justify-between text-[11px] text-[#9BA9C2]">
+            <span>3D Performance Telemetry</span>
+            <Activity className="h-3.5 w-3.5 text-[#8B7CFF]" />
+          </div>
+          <p className="mt-1 text-base font-bold text-[#F5F7FF]">
+            {telemetry.fps} FPS · {telemetry.drawCalls} Draws
+          </p>
+          <p className="text-[11px] text-[#9BA9C2]">{telemetry.triangles.toLocaleString()} Triangles</p>
+        </GlassPanel>
+      </div>
+
+      {/* Main Cutaway 3D Diorama + Interactive Building Inspector */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <GlassPanel elevated className="overflow-hidden rounded-3xl p-3 lg:col-span-8">
+          <RealisticMiniatureCampus
+            hqTier={world.hq_tier}
+            hqTheme={world.hq_theme}
+            dayMode={dayMode}
+            roomActivity={company.room_activity}
+            selectedBuildingId={selectedBuilding.id}
+            onSelectBuilding={setSelectedBuilding}
+            onTelemetry={setTelemetry}
+            height={fullScreen ? 620 : 500}
+            resetSignal={resetSignal}
+          />
+        </GlassPanel>
+
+        {/* Selected Building Inspector */}
+        <GlassPanel elevated className="flex flex-col justify-between space-y-4 rounded-3xl p-5 lg:col-span-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#37D6C0]">
+                {selectedBuilding.department}
+              </span>
+              <Badge variant={activeAct?.crisis_active ? 'rose' : activeAct?.meeting_active ? 'amber' : 'emerald'}>
+                {activeAct?.crisis_active ? <AlertTriangle className="h-3 w-3" /> : null}
+                <span>{activeAct?.status_label || 'Operating Normally'}</span>
+              </Badge>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-white/10">
-              {w.unlocked ? (
-                <Link to={w.route} className="block">
-                  <GlowButton variant="secondary" className="w-full justify-center">
-                    <span>Enter World</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </GlowButton>
-                </Link>
+            <div>
+              <h2 className="text-xl font-bold text-[#F5F7FF]">{selectedBuilding.name}</h2>
+              <p className="mt-1 text-xs text-[#9BA9C2]">{selectedBuilding.description}</p>
+            </div>
+
+            {/* Employees in Selected Building */}
+            <div className="rounded-2xl border border-white/10 bg-[#0B1020]/75 p-3">
+              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9BA9C2]">
+                <Users className="h-3.5 w-3.5 text-[#37D6C0]" />
+                <span>Staff Inside ({buildingEmployees.length})</span>
+              </p>
+              {buildingEmployees.length > 0 ? (
+                <div className="space-y-2">
+                  {buildingEmployees.map((emp) => (
+                    <div key={emp.id} className="rounded-xl border border-white/10 bg-white/5 p-2 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="font-bold text-[#F5F7FF]">{emp.name}</span>
+                        <span className="rounded-full bg-[#37D6C0]/15 px-2 py-0.5 text-[10px] text-[#A7F3D0]">
+                          {emp.work_status.replace(/_/g, ' ')}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#9BA9C2]">{emp.role_title}</p>
+                      <p className="mt-0.5 text-[11px] text-[#CBD5E1]">{emp.current_task}</p>
+                    </div>
+                  ))}
+                </div>
               ) : (
-                <button
-                  type="button"
-                  disabled
-                  className="w-full cursor-not-allowed rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-[#9BA9C2]"
-                >
-                  Complete Prerequisite First
-                </button>
+                <p className="text-xs text-[#9BA9C2]">No assigned staff inside yet—visit HR to hire.</p>
               )}
             </div>
-          </GlassPanel>
-        ))}
+
+            {/* Active Assignments in Building */}
+            <div className="rounded-2xl border border-white/10 bg-[#0B1020]/75 p-3">
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#9BA9C2]">
+                Active Work Assignments ({buildingAssignments.filter((a) => a.status !== 'completed').length})
+              </p>
+              {buildingAssignments.length > 0 ? (
+                <div className="space-y-1.5">
+                  {buildingAssignments.map((a) => (
+                    <div key={a.id} className="rounded-xl border border-white/10 bg-white/5 p-2 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-[#F5F7FF]">{a.title}</span>
+                        <span className="text-[10px] font-bold uppercase text-[#F6C453]">{a.status}</span>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-[#9BA9C2]">{a.objective}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-[#9BA9C2]">No open assignments in this wing right now.</p>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-2 border-t border-white/10 pt-3">
+            <Link to={`/play/hq?room=${selectedBuilding.roomId}`} className="block">
+              <GlowButton variant="primary" className="w-full justify-center">
+                <Building2 className="h-4 w-4" />
+                <span>Enter 3D Interior & Talk to Staff</span>
+              </GlowButton>
+            </Link>
+            <Link
+              to={resolveExistingArenaPath(selectedBuilding.roomId, company.session_id)}
+              className="block"
+            >
+              <GlowButton variant="secondary" className="w-full justify-center">
+                <span>Open Full {selectedBuilding.department} Arena</span>
+                <ArrowRight className="h-4 w-4" />
+              </GlowButton>
+            </Link>
+          </div>
+        </GlassPanel>
+      </div>
+
+      {/* Quick 11-Building Selector Strip (Accessible + Click-to-Focus) */}
+      <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        {ELEVEN_CAMPUS_ARENAS.map((b) => {
+          const act = company.room_activity[b.roomId];
+          const isSelected = selectedBuilding.id === b.id;
+          return (
+            <button
+              key={b.id}
+              type="button"
+              onClick={() => setSelectedBuilding(b)}
+              className={`rounded-2xl border p-3 text-left transition ${
+                isSelected
+                  ? 'border-[#37D6C0] bg-[#37D6C0]/12 text-[#F5F7FF]'
+                  : 'border-white/10 bg-[#0B1020]/70 text-[#9BA9C2] hover:border-white/25'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#37D6C0]">{b.department}</span>
+                {act?.crisis_active ? (
+                  <span className="rounded-full bg-[#FF647C]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#FDA4AF]">
+                    CRISIS
+                  </span>
+                ) : act?.unread_messages ? (
+                  <span className="rounded-full bg-[#38BDF8]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#BAE6FD]">
+                    {act.unread_messages} msg
+                  </span>
+                ) : null}
+              </div>
+              <p className="mt-1 text-sm font-bold text-[#F5F7FF]">{b.name}</p>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

@@ -5,9 +5,11 @@ import {
   AlertTriangle,
   BarChart3,
   BookOpen,
+  Building2,
   Compass,
   EyeOff,
   Flag,
+  Gamepad2,
   GitCompare,
   Globe2,
   GraduationCap,
@@ -96,9 +98,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isEducatorOrAdmin = user?.role === 'educator' || user?.role === 'admin';
 
   const globalNav: NavItem[] = [
+    { to: '/play/hq', label: '3D Company HQ', icon: Building2 },
+    { to: '/universe', label: 'Miniature 3D HQ', icon: Globe2 },
+    { to: '/play/city', label: '3D Startup City', icon: Compass },
+    { to: '/play/startup-rush', label: 'Play Startup Rush', icon: Gamepad2 },
     { to: '/dashboard', label: 'Overview', icon: Sparkles },
     { to: '/choose-journey', label: 'Choose Journey', icon: Compass },
-    { to: '/universe', label: '3D Startup Universe', icon: Globe2 },
     { to: '/journey', label: 'Progress Journey', icon: Trophy },
     { to: '/startups', label: 'My Startups', icon: Rocket },
     { to: '/tutorial', label: 'QuickBite Tutorial', icon: BookOpen },

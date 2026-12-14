@@ -12,6 +12,16 @@ from app.models.classroom import (
     ClassroomAssignment,
     ClassroomMembership,
 )
+from app.models.company import (
+    CompanyAssignment,
+    CompanyEmployee,
+    CompanyMessage,
+    DelegatedTask,
+    FounderJourneyProgress,
+    MultiDeptCrisis,
+    NaturalLanguageDecision,
+    StakeholderMeeting,
+)
 from app.models.crisis import (
     BoardroomReport,
     CrisisEvent,
@@ -20,6 +30,7 @@ from app.models.crisis import (
     StakeholderReport,
     StudentDecision,
 )
+from app.models.game import GameChallengeRun, GamePlayerProgress
 from app.models.learning import (
     AgentInteraction,
     FrameworkAnalysis,
@@ -70,13 +81,20 @@ __all__ = [
     "Classroom",
     "ClassroomAssignment",
     "ClassroomMembership",
+    "CompanyAssignment",
+    "CompanyEmployee",
+    "CompanyMessage",
     "ConceptRelationship",
     "CrisisEvent",
     "CrisisResponse",
     "CrisisResponseOption",
+    "DelegatedTask",
     "Department",
     "DepartmentRelationship",
+    "FounderJourneyProgress",
     "FrameworkAnalysis",
+    "GameChallengeRun",
+    "GamePlayerProgress",
     "GameSession",
     "IndustryConfiguration",
     "LearnerProfile",
@@ -85,9 +103,12 @@ __all__ = [
     "MarketingAudience",
     "MarketingChannel",
     "Mission",
+    "MultiDeptCrisis",
+    "NaturalLanguageDecision",
     "Scenario",
     "SessionMissionProgress",
     "SessionResult",
+    "StakeholderMeeting",
     "StakeholderReport",
     "Startup",
     "StartupBusinessModel",
