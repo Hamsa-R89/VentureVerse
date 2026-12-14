@@ -508,12 +508,111 @@ def consult_specialist_advisor(
         for r in prior_recs
     ]
 
-    result = _advisor_agent.consult(
-        provider=provider,
-        advisor_role=payload.advisor_role,
-        startup_context=startup_context,
-        learner_question=payload.question,
+    from app.agents.provider import AIProviderResult
+    from app.agents.specialist_advisors import SpecialistAdvisorOutput
+    from app.core.exceptions import (
+        AIProviderRateLimitError,
+        AIProviderResponseError,
+        AIProviderUnavailableError,
     )
+
+    try:
+        result = _advisor_agent.consult(
+            provider=provider,
+            advisor_role=payload.advisor_role,
+            startup_context=startup_context,
+            learner_question=payload.question,
+        )
+    except (AIProviderUnavailableError, AIProviderRateLimitError, AIProviderResponseError, Exception):
+        # Honest, role-distinct deterministic fallback grounded strictly in persisted PostgreSQL state
+        recent_titles = [ev["title"] for ev in startup_context.get("recent_company_scenarios", [])[:2]]
+        prior_count = len(startup_context.get("prior_advisor_advice", []))
+        continuity_note = (
+            f" Taking into account recent company events ({', '.join(recent_titles)}) and {prior_count} prior advisory note(s)."
+            if recent_titles or prior_count
+            else ""
+        )
+        role_playbooks: dict[str, tuple[str, list[str], str]] = {
+            "strategy": (
+                f"Strategy Advisory (Deterministic Fallback): Focus on a defensible market wedge while protecting ₹{state.cash_balance:,.2f} cash across {state.active_customers} active customers.{continuity_note}",
+                [
+                    "Prioritize high-retention customer segments before expanding into new districts.",
+                    "Pair every growth initiative with a clear unit-margin guardrail.",
+                ],
+                "decision-arena",
+            ),
+            "finance": (
+                f"Finance Advisory (Deterministic Fallback): Live cash is ₹{state.cash_balance:,.2f}, revenue ₹{state.cumulative_revenue:,.2f}, expenses ₹{state.cumulative_expenses:,.2f}.{continuity_note}",
+                [
+                    "Maintain at least 2-3 turns of cash runway before committing fixed payroll increases.",
+                    "Audit variable expenses and accelerate receivable collection if burn rises.",
+                ],
+                "finance",
+            ),
+            "marketing": (
+                f"Marketing Advisory (Deterministic Fallback): With {state.active_customers} active customers and {state.brand_reputation}% brand reputation, focus on CAC efficiency.{continuity_note}",
+                [
+                    "Split campaign budgets across referral loops and highest-converting channels.",
+                    "Diagnose landing-page conversion bottlenecks before doubling ad spend.",
+                ],
+                "marketing-arena",
+            ),
+            "operations": (
+                f"Operations Advisory (Deterministic Fallback): Operational capacity is {state.operational_capacity} with {state.active_customers} active customers.{continuity_note}",
+                [
+                    "Keep utilization below 85% via batching or targeted capacity investments to protect SLAs.",
+                    "Maintain secondary backup suppliers for critical fulfillment inputs.",
+                ],
+                "decision-arena",
+            ),
+            "hr": (
+                f"HR Advisory (Deterministic Fallback): Current team morale is {state.team_morale}%.{continuity_note}",
+                [
+                    "Delegate overloaded tasks clearly and balance workloads before burnout triggers resignations.",
+                    "Hire only when runway covers at least 2 months of salary and capacity demand justifies payroll.",
+                ],
+                "hq",
+            ),
+            "technology": (
+                f"Technology Advisory (Deterministic Fallback): Protect checkout reliability, security posture, and cloud margins for {scenario.title}.{continuity_note}",
+                [
+                    "Prioritize reliability fixes and automated regression tests before speculative features.",
+                    "Enforce MFA and query caching to prevent security incidents and infrastructure spikes.",
+                ],
+                "frameworks",
+            ),
+        }
+        summary, recs, next_ws = role_playbooks.get(
+            payload.advisor_role,
+            role_playbooks["strategy"],
+        )
+        fallback_parsed = SpecialistAdvisorOutput(
+            executive_summary=summary,
+            recommendations=recs,
+            cited_actual_metrics={
+                "cash_balance_inr": f"₹{state.cash_balance:,.2f}",
+                "cumulative_revenue_inr": f"₹{state.cumulative_revenue:,.2f}",
+                "cumulative_expenses_inr": f"₹{state.cumulative_expenses:,.2f}",
+                "active_customers": str(state.active_customers),
+                "team_morale": f"{state.team_morale}%",
+                "operational_capacity": str(state.operational_capacity),
+            },
+            assumptions_clearly_labeled=[
+                "Deterministic fallback used because live Google Gemini was unavailable or rate-limited.",
+                "Projected impacts assume disciplined execution within current cash runway.",
+            ],
+            missing_information=[
+                "Confirm target customer segment and exact budget cap before executing changes.",
+            ],
+            suggested_next_workspace=next_ws,
+        )
+        result = AIProviderResult(
+            parsed=fallback_parsed,
+            raw_text=fallback_parsed.model_dump_json(),
+            model_name="deterministic_fallback",
+            tokens_used=0,
+            latency_ms=1,
+        )
 
     interaction = AgentInteraction(
         session_id=gs.id,

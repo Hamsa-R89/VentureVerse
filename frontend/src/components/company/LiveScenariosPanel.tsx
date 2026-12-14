@@ -131,6 +131,19 @@ export function LiveScenariosPanel({ company }: Props) {
             <p className="text-[11px] text-[#CBD5E1]">
               Dynamic {company.industry_code.toUpperCase()} problems, customer issues &amp; investor questions tied to real PostgreSQL state.
             </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <Badge variant="amber">
+                Open: {events.filter((e) => e.status === 'open' || e.status === 'in_discussion').length}
+              </Badge>
+              <Badge variant="teal">
+                Resolved: {events.filter((e) => e.status === 'resolved').length}
+              </Badge>
+              {events.some((e) => e.status === 'escalated') ? (
+                <Badge variant="rose">
+                  Escalated: {events.filter((e) => e.status === 'escalated').length}
+                </Badge>
+              ) : null}
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <select

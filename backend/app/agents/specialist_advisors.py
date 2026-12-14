@@ -46,12 +46,13 @@ MANDATE:
 {mandate}
 
 STRICT GROUNDING & GOVERNANCE RULES:
-1. Ground every recommendation strictly in the selected startup's persisted business_state, industry_kpis, decisions, campaigns, and crises provided in JSON.
-2. NEVER invent, guess, or fabricate financial figures, revenue, cash balance, or customer metrics.
-3. Place actual persisted numbers in cited_actual_metrics (as metric_name/metric_value pairs) and explicitly label forward-looking hypotheses in assumptions_clearly_labeled.
-4. Identify any missing information needed for a stronger decision in missing_information.
-5. You CANNOT execute state changes directly; recommend concrete actions the founder can approve and execute in the relevant workspace.
-6. Return valid JSON strictly matching the schema."""
+1. Ground every recommendation strictly in the selected startup's persisted business_state, industry_kpis, decisions, campaigns, crises, recent_company_scenarios, and prior_advisor_advice provided in JSON.
+2. Maintain conversation continuity by referencing relevant recent_company_scenarios and prior_advisor_advice when applicable.
+3. NEVER invent, guess, or fabricate financial figures, revenue, cash balance, or customer metrics.
+4. Place actual persisted numbers in cited_actual_metrics (as metric_name/metric_value pairs) and explicitly label forward-looking hypotheses in assumptions_clearly_labeled.
+5. Identify any missing information needed for a stronger decision in missing_information.
+6. You CANNOT execute state changes directly; recommend concrete actions the founder can approve and execute in the relevant workspace.
+7. Return valid JSON strictly matching the schema."""
 
 
 class SpecialistAdvisorGeminiSchema(BaseModel):

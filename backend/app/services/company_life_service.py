@@ -260,7 +260,11 @@ def _resolve_active_session(
         st = db.get(Startup, game_session.startup_id)
         if st is not None:
             startup_name = st.name
-            industry_code = st.industry_code
+            industry_code = (
+                getattr(st, "industry_code", None)
+                or getattr(st, "industry_name", None)
+                or industry_code
+            )
     else:
         sc = db.get(Scenario, game_session.scenario_id)
         if sc is not None:
@@ -1359,6 +1363,35 @@ def hire_company_employee(
         avatar_color="#39D9A5",
     )
     db.add(emp)
+    db.flush()
+
+    # Apply real deterministic financial & operational hiring consequences in the same transaction
+    salary_dec = _q(payload.salary_inr)
+    state.cash_balance = _q(max(Decimal("0.00"), state.cash_balance - salary_dec))
+    state.cumulative_expenses = _q(state.cumulative_expenses + salary_dec)
+    state.operational_capacity = int(state.operational_capacity) + 40
+    state.team_morale = _q(min(Decimal("100.00"), state.team_morale + Decimal("3.00")))
+
+    db.add(
+        CompanyMessage(
+            user_id=user.id,
+            session_id=game_session.id,
+            startup_id=game_session.startup_id,
+            employee_id=emp.id,
+            sender_type="employee",
+            sender_name="Priya Kulkarni",
+            sender_role="HR Manager",
+            department="HR",
+            room_id="hr",
+            body=(
+                f"[New Hire Onboarded] {emp.name} joined {payload.department} as {emp.role_title} "
+                f"(₹{salary_dec:,.2f}/mo). First-month payroll deducted from cash (now ₹{state.cash_balance:,.2f}), "
+                f"operational capacity increased to {state.operational_capacity}, and team morale rose to {state.team_morale}%."
+            ),
+            ai_source="deterministic_engine",
+            is_read=False,
+        )
+    )
     db.commit()
     db.refresh(emp)
     return CompanyEmployeeResponse.model_validate(emp)
