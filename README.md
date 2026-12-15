@@ -1,417 +1,406 @@
 # VentureVerse
 
-**AI-Powered 3D Startup Creation, Entrepreneurship Learning, Business Simulation & Intelligence Platform**
+**AI-Powered 3D Startup Creation, Entrepreneurship Learning & Business Simulation Platform**
 
-> **"Learn business by building and running a real simulated company."**
+> **"Don't Just Learn Business. Build It, Run It, and Experience It."**
 
-VentureVerse is a full-stack, industry-independent educational startup simulation and 3D experiential learning platform. Instead of memorizing isolated textbook frameworks, learners found and operate simulated startups inside a **3-floor 3D corporate headquarters**, explore an interactive **3D Startup City**, play **8 entrepreneurship arcade simulation modes**, execute deterministic financial and marketing decisions backed by exact `Decimal` math, collaborate with AI department managers and **6 specialist Google Gemini AI advisors**, and track measurable competency mastery in PostgreSQL 18.
+![PromptEd 2026](https://img.shields.io/badge/Hackathon-PromptEd%202026%20%E2%80%93%20IIM%20Bangalore-087F80?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3.12-0B5552?style=flat-square)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-087F80?style=flat-square)
+![React](https://img.shields.io/badge/React-19-12B8AE?style=flat-square)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.7-087F80?style=flat-square)
+![Three.js](https://img.shields.io/badge/Three.js-0.187-073B3A?style=flat-square)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-0B5552?style=flat-square)
+![Redis](https://img.shields.io/badge/Redis-7-087F80?style=flat-square)
+![Gemini](https://img.shields.io/badge/AI-Google%20Gemini-12B8AE?style=flat-square)
 
-**QuickBite Bengaluru** (a ₹5,00,000 seed-funded hyperlocal food-delivery startup) is included as a guided multi-lesson beginner tutorial alongside open-ended startup creation for any industry.
+VentureVerse helps students learn how to start, manage, and grow a real business through an interactive **3D startup simulation platform powered by AI**.
+
+Instead of only reading business textbooks or memorizing formulas, a student steps into VentureVerse as a **company founder**. They can create their own startup in any industry, walk inside a **3-floor 3D corporate headquarters**, talk to AI managers and employees, reply to office messages, assign tasks, make financial and marketing decisions, solve unexpected boardroom crises, ask a **Google Gemini AI Business Mentor** for guidance, and play **Startup Rush** 3D business challenges — all without risking real money. Meanwhile, **educators** can create classrooms, approve students, publish assignments, review submissions, and track real student progress in one place.
 
 ---
 
 ## Table of Contents
 
-1. [Overview, Problem & Solution](#1-overview-problem--solution)
-2. [Product Experience & Key Differentiators](#2-product-experience--key-differentiators)
-3. [Implemented Platform Features](#3-implemented-platform-features)
-4. [Visual Showcase (Live Microsoft Edge Screenshots)](#4-visual-showcase-live-microsoft-edge-screenshots)
-5. [System Architecture](#5-system-architecture)
-6. [Technology Stack](#6-technology-stack)
-7. [Repository Structure](#7-repository-structure)
-8. [Local Development Setup (Windows & Docker)](#8-local-development-setup-windows--docker)
-9. [Environment Configuration](#9-environment-configuration)
-10. [Testing & Quality Assurance](#10-testing--quality-assurance)
+1. [Problem Statement & Proposed Solution](#1-problem-statement--proposed-solution)
+2. [Project Objectives](#2-project-objectives)
+3. [How VentureVerse Works & User Journey](#3-how-ventureverse-works--user-journey)
+4. [Implemented Features](#4-implemented-features)
+5. [Visual Showcase (Live Application Screenshots)](#5-visual-showcase-live-application-screenshots)
+6. [System & AI Architecture](#6-system--ai-architecture)
+7. [Database Overview](#7-database-overview)
+8. [Technology Stack](#8-technology-stack)
+9. [Installation & Running Instructions](#9-installation--running-instructions)
+10. [Testing, Quality & Known Limitations](#10-testing-quality--known-limitations)
 11. [Security & Data Isolation](#11-security--data-isolation)
-12. [Documentation Index](#12-documentation-index)
-13. [Current Limitations & Roadmap](#13-current-limitations--roadmap)
-14. [Contribution & License](#14-contribution--license)
+12. [Educational Impact & Future Scope](#12-educational-impact--future-scope)
+13. [Documentation Index](#13-documentation-index)
+14. [Hackathon, Team & License](#14-hackathon-team--license)
 
 ---
 
-## 1. Overview, Problem & Solution
+## 1. Problem Statement & Proposed Solution
 
-### The Problem
-Conventional entrepreneurship education often separates theory from execution:
-- Students study SWOT, Lean Canvas, unit economics, and CAC/LTV in static slides without seeing how hiring, pricing, or marketing spend impacts real cash runway and operational capacity.
-- Single-scenario classroom games lock every learner into one fixed business instead of letting them build and test their own startup ideas.
-- Generic AI chatbots can hallucinate numbers and disconnect advice from actual financial state.
+### Problem Statement
+Traditional entrepreneurship education often stays trapped in slides and theory:
+- Students read definitions of cash flow, marketing ROI, customer retention, and unit economics, but rarely see how a single decision in one department affects the rest of a company.
+- Most classroom case studies are static: every student reads the same scenario and cannot test their own startup idea.
+- Generic AI chatbots do not know a student's real business numbers and can give vague or inaccurate advice.
+- Teachers lack an easy way to see how students think through real business trade-offs over time.
 
-### The VentureVerse Solution
-VentureVerse combines **interactive 3D company gameplay**, **deterministic Python `Decimal` business simulation**, and **strictly grounded read-only Google Gemini AI coaching**:
-- **Deterministic Source of Truth:** All cash balances, revenue, expenses, marketing ROI, capacity utilization, crisis detection, hiring payroll, and game scores are calculated deterministically on the FastAPI backend and persisted across **50 PostgreSQL 18 tables**.
-- **Grounded AI Intelligence:** AI agents (Socratic Business Mentor, 6 Specialist Advisors, Concept Connector, Learning Evaluator, and HQ AI Managers) read actual persisted metrics and never fabricate or bypass financial calculations.
-- **Role-Based Education:** Dedicated workflows for **Learners/Founders** and **Educators** (classroom creation, join codes, membership approvals, assignment publishing, student submissions, and cohort analytics).
-
-### Target Users
-- University and high-school entrepreneurship students.
-- Aspiring founders testing startup ideas and unit economics risk-free.
-- Startup incubators, bootcamps, and business educators running cohort simulations.
+### Proposed Solution
+VentureVerse combines **playable 3D environments**, a **deterministic financial simulation engine**, **grounded Google Gemini AI coaching**, and **educator classroom tools**:
+- **Learn by Doing:** Students create and operate virtual startups with real budgets, employees, customers, and operational capacity.
+- **Exact Math + Grounded AI:** Every rupee of cash balance, revenue, expense, capacity, and crisis impact is calculated deterministically on the backend using Python `Decimal` math and saved in PostgreSQL 18. AI mentors and managers read those actual numbers so advice is always grounded in reality.
+- **Built for Both Beginners and Educators:** Beginners can start with the guided **QuickBite Bengaluru** tutorial (a ₹5,00,000 hyperlocal food-delivery startup), while educators can run full classroom cohorts with join codes, assignments, and analytics.
 
 ---
 
-## 2. Product Experience & Key Differentiators
+## 2. Project Objectives
 
-| Differentiator | Implementation in VentureVerse |
-| :--- | :--- |
-| **Playable 3-Floor 3D Corporate HQ** | Walk through **17 enclosed glass-walled office cabins** across Ground, First, and Second Floors, sit at workstations (`F`), talk to the Secretary and AI department managers, delegate tasks, hire employees, and hold boardroom sessions. |
-| **8 Playable Startup Rush Modes** | Eight distinct 3D entrepreneurship runner/challenge modes across **6 themed business districts**, with live scoring, XP, levels, leaderboards, and persisted run history (`POST /api/v1/game/runs`). |
-| **Industry-Independent Startup Studio** | Create and manage multiple custom startups across any industry alongside the guided **QuickBite Bengaluru** tutorial. |
-| **Strict AI vs. Math Separation** | Python `Decimal` simulation engine owns all financial outcomes; Google Gemini (`google-genai`) provides Socratic coaching, specialist advice, and rubric evaluation with automatic deterministic fallback when Gemini is unavailable. |
-| **Complete Educator-Student Loop** | Educators create classrooms, share join codes, approve pending students, publish scenario assignments, review student submissions, and monitor cohort progress on the Educator Dashboard. |
+1. Make entrepreneurship practical, engaging, and easy to understand for school, college, and MBA students.
+2. Let learners build startups across multiple industries rather than locking everyone into one fixed case study.
+3. Connect every business department — Finance, Marketing, Operations, HR, Sales, Technology, and Strategy — inside one living virtual company.
+4. Provide safe, read-only AI mentoring that teaches reasoning and trade-offs instead of giving away answers or inventing numbers.
+5. Equip educators with classroom management, assignment workflows, and live cohort progress analytics.
 
 ---
 
-## 3. Implemented Platform Features
+## 3. How VentureVerse Works & User Journey
 
-### Founder Experience & 3D Worlds
-- **3-Floor 3D Corporate Headquarters (`/play/hq`):** 17 navigable glass cabins across 3 floors:
+```mermaid
+flowchart LR
+    A["1. Sign Up / Sign In<br/>(Learner or Educator)"] --> B["2. Create a Startup<br/>(Startup Idea Studio or<br/>QuickBite Tutorial)"]
+    B --> C["3. Enter 3D World<br/>(3D HQ, Miniature HQ,<br/>3D Startup City)"]
+    C --> D["4. Manage Company<br/>(Inbox, AI Staff,<br/>Task Delegation)"]
+    D --> E["5. Make Decisions<br/>(Decision Arena,<br/>Finance, Marketing,<br/>Boardroom Crisis)"]
+    E --> F["6. Learn with AI<br/>(Business Mentor,<br/>6 Specialist Advisors,<br/>Concept Connector)"]
+    F --> G["7. Play & Track<br/>(Startup Rush 3D,<br/>XP, Learning Analytics)"]
+    G --> H["8. Educator Review<br/>(Classrooms, Assignments,<br/>Cohort Dashboard)"]
+```
+
+### Step-by-Step User Journey
+1. **Become a Founder:** Register as a Student (or Educator), open the Founder Dashboard, and either launch the guided **QuickBite Bengaluru** tutorial or pitch your own startup idea in **Startup Idea Studio**.
+2. **Design & Approve Your Business Model:** Gemini generates a structured Business Model Canvas (Customer Segments, Channels, Revenue Streams, Cost Structure, Key Risks, AI Recommendations). Nothing launches until the founder reviews and explicitly approves it.
+3. **Walk Inside Your 3D Company:** Explore a 3-floor 3D Corporate Headquarters with 17 enclosed office cabins, inspect your company from above in the cutaway **Miniature 3D HQ**, or roam **3D Startup City**.
+4. **Lead Your Team:** Read daily briefings from Secretary Meera Kapoor, reply to department managers in the company Inbox using natural language, delegate real tasks to employees, and hire new staff.
+5. **Run Real Simulation Turns:** Allocate capital in Decision Arena, run campaigns in Marketing Arena, manage cash flow in Finance Control, and resolve Boardroom Crises triggered by your real metrics.
+6. **Get Grounded AI Guidance:** Ask the Socratic **Business Mentor AI** or any of the **6 Specialist Advisors** about your live numbers, and map business cause-and-effect in **Concept Connector**.
+7. **Practice Through Gameplay & Track Progress:** Play **Startup Rush** (8 entrepreneurship challenges across 6 3D districts) to earn XP, level up, unlock districts, and track mastery in **Learning Analytics**.
+8. **Educator Supervision:** Educators create classrooms, share join codes, approve students, publish scenario assignments, review student submissions, and monitor cohort analytics.
+
+---
+
+## 4. Implemented Features
+
+Every feature listed below is implemented and verified in the current repository:
+
+### Authentication & Role-Based Access
+- Student (`learner`) and Educator (`educator`) registration with role validation (admin self-registration is blocked).
+- JWT access tokens, rotating HTTP-only refresh tokens, bcrypt password hashing, and CSRF protection.
+- Role-aware sidebar navigation and backend RBAC enforcement across educator and student endpoints.
+
+### Startup Creation & Portfolio
+- **Startup Idea Studio (`/startup-studio`):** Enter any startup idea across multiple industries (SaaS, FinTech, EdTech, E-commerce, AgriTech, FoodTech, or Custom), generate an editable AI Business Model Canvas draft, customize seed capital and value proposition, and explicitly approve & launch a playable simulation session.
+- **Startup Setup (`/startup-setup`) & Startup Portfolio (`/startups`):** Configure startup details and manage multiple independent startups under one account.
+- **Beginner Tutorial (`/tutorial`):** Guided **QuickBite Bengaluru** hyperlocal food-delivery startup with ₹5,00,000 seed capital.
+
+### Interactive 3D Worlds
+- **3-Floor 3D Corporate Headquarters (`/play/hq`):** 17 navigable glass-walled office cabins across Ground, First, and Second Floors with third-person founder movement (`WASD`/Arrows, `Shift` run, `Space` jump, mouse orbit, `F` workstation terminal):
   - *Ground Floor:* Reception & Visitor Lobby, Marketing Studio, Sales & CRM Office, Customer Support Center, Operations & Logistics, Cafeteria & Collaboration Lounge.
   - *First Floor:* Private CEO Office, Secretary & Executive Desk, Finance Department, Human Resources Cabin, Product & Technology Lab, Employee Meeting Room.
   - *Second Floor:* Executive Boardroom, Crisis Command Centre, Decision Arena & Strategy Room, Investor Meeting Suite, Learning & Mentoring Centre.
-- **HQ Founder Workstation & Company Terminal:** Secretary daily briefing, inbox messaging with AI managers, natural-language business decision parsing with explicit confirmation, 15-stage Founder Journey & project budgets, employee task delegation, HR hiring, executive boardroom review, and multi-department crisis response.
-- **3D Startup Universe (`/universe`):** Sunlit 3D miniature headquarters campus with smooth orbit controls and direct workspace entry.
-- **3D Startup City (`/play/city`):** Explorable 3D business city with WASD movement, camera rotation, jumping, collision physics, and interactive district buildings.
-- **Startup Setup, Studio & Multi-Startup Portfolio (`/startup-setup`, `/startup-studio`, `/startups`):** Create, configure, and manage multiple startups with persisted Business Model Canvas and unit-economics assumptions.
+- **Miniature 3D HQ (`/universe`):** Cutaway architectural 3D miniature campus with orbit/zoom camera controls, live department staff status, and one-click entry into rooms and arenas.
+- **3D Startup City (`/play/city`):** Explorable 3D business city with mini-map, day/night toggle, customizable HQ tier/theme, and interactive district buildings.
 
-### All 8 Startup Rush Game Modes (`/play/startup-rush`)
-| # | Mode | Default Environment | Focus & Business Skill |
-| :-: | :--- | :--- | :--- |
-| 1 | **Startup Rush** (`startup_rush`) | Startup City | Balanced customer growth, funding & risk management |
-| 2 | **Customer Acquisition Sprint** (`customer_acquisition`) | Retail & Restaurant District | High-velocity acquisition while dodging rival blockers |
-| 3 | **Investor Funding Pitch Run** (`investor_funding`) | Investor District | Capturing Investor Gems to meet fundraising targets |
-| 4 | **Cashflow Survival** (`cashflow_survival`) | Financial District | 2-life burn-rate discipline over cash-burn hurdles |
-| 5 | **Compliance Gauntlet** (`compliance_run`) | Corporate District | Sliding under overhead regulatory compliance gates |
-| 6 | **Competitor Pivot Challenge** (`competitor_avoidance`) | Technology Park | Rapid lane switching past aggressive competitor walls |
-| 7 | **Timed Business Crisis** (`business_crisis`) | Corporate District | High-speed 45s crisis endurance under market shocks |
-| 8 | **Final Founder Challenge** (`final_founder`) | Investor District | 75s executive gauntlet combining all events at max speed |
-
-### Deterministic Business Simulation Arenas
-- **Startup Workspace Hub & Mission Map (`/sessions/:id/hub`, `/missions`):** Live KPIs, starting capital (₹5,00,000 for QuickBite), and progressive startup missions.
-- **Decision Arena (`/sessions/:id/decision-arena`):** Multi-turn strategic business decisions with idempotent submission and persisted metric snapshots.
-- **Marketing Arena (`/sessions/:id/marketing-arena`):** ₹1,00,000 campaign budget allocation across acquisition channels with deterministic CAC, impressions, conversions, and ROI.
-- **Finance Control (`/sessions/:id/finance`):** Exact `Decimal` cash flow, revenue, expenses, runway, and budget ledger.
-- **Boardroom Crisis (`/sessions/:id/boardroom-crisis`):** Dynamic crisis detection driven by actual company state, with executive response selection and persisted consequences.
-- **Session Results (`/sessions/:id/results`):** End-of-run financial summary and rubric evaluation.
-
-### AI Intelligence & Learning Tools
-- **Socratic Business Mentor (`/sessions/:id/mentor`):** Grounded multi-turn coaching referencing real persisted session metrics.
-- **6 Specialist AI Business Advisors (`/sessions/:id/advisors`):** Dedicated Strategy, Finance, Marketing, Operations, HR, and Technology advisors separating cited metrics from labeled assumptions.
-- **Concept Connector (`/sessions/:id/connect-the-dots`):** Interactive React Flow knowledge graph connecting concepts across Marketing, Finance, Operations, HR, and Technology.
-- **Business Frameworks (`/sessions/:id/frameworks`):** Structured SWOT, Lean Canvas, and Unit Economics analyses saved to PostgreSQL.
-
-### Learning, Analytics & Educator Portal
-- **Learning Journeys & QuickBite Tutorial (`/onboarding`, `/tutorial`):** Guided beginner track and scenario launcher.
-- **Progress Journey, Learning Analytics & Compare Sessions (`/journey`, `/progress`, `/compare`):** XP/level tracking, Recharts competency mastery graphs, and side-by-side multi-session benchmarking.
-- **Classrooms & Educator Dashboard (`/classrooms`, `/educator`):** Role-based classroom creation, join codes, pending student approval, assignment publishing, student assignment submission, and cohort progress analytics.
-- **Profile & Settings (`/profile`):** Learner profile management, password updates, and accessibility preferences.
-
----
-
-## 4. Visual Showcase (Live Microsoft Edge Screenshots)
-
-All screenshots below were captured directly from the running VentureVerse application in Microsoft Edge (`1920×1080`).
-
-### Landing, Dashboard & Startup Creation
-| Landing Page | Student Command Dashboard |
-| :---: | :---: |
-| ![Landing Page](docs/screenshots/landing-page.png) | ![Dashboard](docs/screenshots/dashboard.png) |
-
-| Startup Setup | Startup Idea Studio |
-| :---: | :---: |
-| ![Startup Setup](docs/screenshots/startup-setup.png) | ![Startup Studio](docs/screenshots/startup-studio.png) |
-
-| Multi-Startup Portfolio | 3D Startup Universe (Miniature HQ) |
-| :---: | :---: |
-| ![Startup Portfolio](docs/screenshots/startup-portfolio.png) | ![3D Startup Universe](docs/screenshots/3d-startup-universe.png) |
-
-### 3-Floor 3D Corporate Headquarters, Startup City & Startup Rush
-| 3D Corporate HQ (Ground Floor) | First Floor Private CEO Office |
-| :---: | :---: |
-| ![3D Corporate Headquarters](docs/screenshots/3d-headquarters.png) | ![HQ CEO Office](docs/screenshots/hq-ceo-office.png) |
-
-| HQ Founder Workstation & Company Terminal | Second Floor Executive Boardroom |
-| :---: | :---: |
-| ![HQ Founder Workstation](docs/screenshots/hq-founder-workstation.png) | ![HQ Executive Boardroom](docs/screenshots/hq-boardroom-floor2.png) |
-
-| 3D Startup City | Startup Rush (8 Modes & 6 Districts) |
-| :---: | :---: |
-| ![3D Startup City](docs/screenshots/startup-city.png) | ![Startup Rush](docs/screenshots/startup-rush.png) |
+### AI Employees, Communication & Delegation
+- **Secretary & Company Inbox:** Daily briefing from Secretary Meera Kapoor, threaded conversations with AI department managers (Finance, Marketing, Sales, Operations, HR, Product, Support), and live natural-language business decision parsing with explicit founder confirmation before execution.
+- **Employee Task Delegation & Hiring:** Assign real tasks with priority and due turns to department employees, track task progress, and hire new employees into the 3D company.
 
 ### Business Simulation Arenas
-| Decision Arena | Marketing Arena |
-| :---: | :---: |
-| ![Decision Arena](docs/screenshots/decision-arena.png) | ![Marketing Arena](docs/screenshots/marketing-arena.png) |
+- **Decision Arena (`/sessions/:id/decision-arena`):** Multi-turn capital allocation across Marketing, Operational Capacity, Team & HR, Technology, Unit Price, and Discount %, with strategic rationale and atomic PostgreSQL turn execution.
+- **Boardroom & Crisis Command Centre (`/sessions/:id/boardroom-crisis`):** Deterministic crisis detection triggered by real business metrics (cash burn, fulfilment bottlenecks, burnout), 5 executive stakeholder perspectives, strategy selection, justification, and persisted financial consequences.
+- **Finance Control (`/sessions/:id/finance`):** Exact `Decimal` cash balance, revenue, expenses, burn rate, and financial trajectory charts.
+- **Marketing Arena (`/sessions/:id/marketing-arena`):** Multi-channel campaign budget allocation with deterministic impressions, conversions, CAC, and ROI.
+- **Session Results (`/sessions/:id/results`) & Compare Sessions (`/compare`):** Post-run summaries and side-by-side benchmarking across simulation sessions.
 
-| Finance Control Room | Boardroom & Crisis Command Centre |
-| :---: | :---: |
-| ![Finance Arena](docs/screenshots/finance-arena.png) | ![Crisis Command Centre](docs/screenshots/crisis-command-centre.png) |
+### AI Intelligence & Learning Tools
+- **Socratic Business Mentor AI (`/sessions/:id/mentor`):** Grounded coaching separating `Cited Actual Persisted Metrics` from `Educational Assumptions (Non-Authoritative)`, with trade-offs, hints, follow-up questions, and persisted conversation history.
+- **6 Specialist AI Advisors (`/sessions/:id/advisors`):** Dedicated Strategy, Finance, Marketing, Operations, HR, and Technology advisors.
+- **Concept Connector (`/sessions/:id/connect-the-dots`):** Interactive React Flow knowledge graph connecting core business concepts (`Cash Flow`, `Customer Acquisition`, `Customer Retention`, `Delivery Capacity`, `Marketing ROI`, `Profit`, `Revenue`, etc.) with causal relationship evaluation.
+- **Business Frameworks (`/sessions/:id/frameworks`) & Reflections (`/sessions/:id/reflections`):** SWOT, Lean Canvas, Unit Economics workspaces, and rubric-based AI learning evaluation.
 
-### AI Intelligence & Business Frameworks
-| Socratic AI Business Mentor | 6 Specialist AI Business Advisors |
-| :---: | :---: |
-| ![AI Business Mentor](docs/screenshots/ai-business-mentor.png) | ![AI Specialist Advisors](docs/screenshots/ai-specialist-advisors.png) |
+### Startup Rush 3D Business Game (`/play/startup-rush`)
+- **8 Playable Entrepreneurship Modes:** Startup Rush, Customer Acquisition Sprint, Investor Funding Pitch Run, Cashflow Survival, Compliance Gauntlet, Competitor Pivot Challenge, Timed Business Crisis, and Final Founder Challenge.
+- **6 3D Business Districts:** Startup City, Retail & Restaurant District, Technology Park, Financial District, Investor District, and Corporate District.
+- **Progression:** Real-time 3D lane switching (`A`/`D`), jumping (`W`/`Space`), sliding (`S`/`Down`), live HUD (`Score`, `Combo`, `Runway Lives`, `Time Left`, `Acquired`), persisted XP, level-ups, district unlocks synced to 3D Startup City, and a real PostgreSQL cohort leaderboard.
 
-| Concept Connector | Business Frameworks Workspace |
-| :---: | :---: |
-| ![Concept Connector](docs/screenshots/concept-connector.png) | ![Business Frameworks](docs/screenshots/business-frameworks.png) |
-
-### Learning, Analytics & Educator Experience
-| Learning Journeys | QuickBite Guided Tutorial |
-| :---: | :---: |
-| ![Learning Journeys](docs/screenshots/learning-journeys.png) | ![QuickBite Tutorial](docs/screenshots/quickbite-tutorial.png) |
-
-| Learning Analytics | Compare Sessions |
-| :---: | :---: |
-| ![Learning Analytics](docs/screenshots/learning-analytics.png) | ![Compare Sessions](docs/screenshots/compare-sessions.png) |
-
-| Classrooms & Assignments Portal | Educator Dashboard |
-| :---: | :---: |
-| ![Classrooms Portal](docs/screenshots/classrooms-portal.png) | ![Educator Dashboard](docs/screenshots/educator-dashboard.png) |
-
-| Session Results | Profile & Settings |
-| :---: | :---: |
-| ![Session Results](docs/screenshots/session-results.png) | ![Profile and Settings](docs/screenshots/profile-settings.png) |
+### Educator & Classroom Management
+- **Classrooms (`/classrooms`):** Create classrooms, share unique join codes (e.g., `VV-XXXXXX`), invite learners, approve or revoke pending memberships, publish scenario assignments, and inspect student submissions.
+- **Educator Dashboard (`/educator`):** Real-time PostgreSQL cohort analytics showing approved students, active sessions, decisions executed, assignment submissions, and individual student cash/progress rows.
+- **Learning Journeys (`/onboarding`), Progress Journey (`/journey`), Learning Analytics (`/progress`), & Profile (`/profile`):** Guided learning paths, XP/mission progress, Recharts mastery metrics, and learner settings.
 
 ---
 
-## 5. System Architecture
+## 5. Visual Showcase (Live Application Screenshots)
+
+All screenshots below were captured directly from the running VentureVerse application in Microsoft Edge (`1920×1080`, Teal Fusion theme).
+
+### Landing, Authentication & Startup Creation
+| Landing Page | Sign In & Authentication |
+| :---: | :---: |
+| ![Landing Page](docs/screenshots/landing-page.png) | ![Login Page](docs/screenshots/login-page.png) |
+
+| Startup Idea Studio (Live AI Business Model Canvas) | Founder Dashboard |
+| :---: | :---: |
+| ![Startup Studio](docs/screenshots/startup-studio.png) | ![Founder Dashboard](docs/screenshots/dashboard.png) |
+
+### 3D Corporate Headquarters, Miniature HQ & Startup City
+| 3-Floor 3D Corporate Headquarters | Miniature 3D HQ (Architectural Cutaway) |
+| :---: | :---: |
+| ![3D Corporate HQ](docs/screenshots/3d-headquarters.png) | ![Miniature 3D HQ](docs/screenshots/3d-startup-universe.png) |
+
+| 3D Startup City | HQ Founder Workstation & AI Employee Inbox |
+| :---: | :---: |
+| ![3D Startup City](docs/screenshots/startup-city.png) | ![AI Employee Inbox](docs/screenshots/hq-founder-workstation.png) |
+
+### Business Simulation, AI Mentor & Concept Connector
+| Decision Arena (Live Turn Execution) | Boardroom Crisis Command Centre |
+| :---: | :---: |
+| ![Decision Arena](docs/screenshots/decision-arena.png) | ![Boardroom Crisis](docs/screenshots/crisis-command-centre.png) |
+
+| Socratic AI Business Mentor (Live Gemini Response) | Concept Connector Knowledge Graph |
+| :---: | :---: |
+| ![AI Business Mentor](docs/screenshots/ai-business-mentor.png) | ![Concept Connector](docs/screenshots/concept-connector.png) |
+
+### Startup Rush 3D Gameplay, Learning Analytics & Educator Portal
+| Startup Rush (8 Modes & 6 3D Districts) | Startup Rush Live 3D Gameplay |
+| :---: | :---: |
+| ![Startup Rush Selector](docs/screenshots/startup-rush.png) | ![Startup Rush Gameplay](docs/screenshots/startup-rush-gameplay.png) |
+
+| Educator Classroom Management & Submissions | Educator Cohort Analytics Dashboard |
+| :---: | :---: |
+| ![Classroom Management](docs/screenshots/classrooms-portal.png) | ![Educator Dashboard](docs/screenshots/educator-dashboard.png) |
+
+| Learning Analytics & Mastery | Finance Control Room |
+| :---: | :---: |
+| ![Learning Analytics](docs/screenshots/learning-analytics.png) | ![Finance Control](docs/screenshots/finance-arena.png) |
+
+---
+
+## 6. System & AI Architecture
+
+### Full-Stack Platform Architecture
 
 ```mermaid
-flowchart TB
-    User["Learner / Founder / Educator Browser (Microsoft Edge / Chrome)"]
+flowchart TD
+    User["Student / Educator Browser<br/>(React 19 + TypeScript + Three.js + React Flow)"] --> Nginx["Nginx Frontend Container<br/>(Port 8088 -> 8080)"]
+    Nginx -->|"Static SPA Assets"| SPA["Vite Production Bundle"]
+    Nginx -->|"/api/v1/* Reverse Proxy"| API["FastAPI Backend<br/>(Python 3.12 · Port 8000)"]
 
-    subgraph Frontend["Frontend SPA (React 19 + TypeScript + Vite 6 + Three.js)"]
-        Router["React Router v7 (33 Protected & Public Routes)"]
-        Query["TanStack Query v5 + Axios API Client"]
-        ThreeD["Three.js 3D Engines (3-Floor HQ, Startup City, 8-Mode Rush, Miniature Campus)"]
-        Charts["Recharts Analytics + React Flow Concept Graph"]
-        Router --> Query
-        Router --> ThreeD
-        Router --> Charts
-    end
+    API --> Sim["Deterministic Simulation Engine<br/>(Python Decimal Math)"]
+    API --> AI["AI Orchestration Layer<br/>(google-genai SDK)"]
+    API --> Auth["Auth & RBAC<br/>(JWT + Refresh + CSRF)"]
 
-    subgraph Backend["Backend REST API (FastAPI + Python 3.12 — 104 OpenAPI Paths)"]
-        Auth["Auth & RBAC (JWT + HttpOnly Refresh Cookie + CSRF)"]
-        Sim["Deterministic Decimal Simulation Engine (Decisions, Marketing, Finance, Crises)"]
-        GameSvc["Company Life & Game Services (17 HQ Cabins, Tasks, Hiring, Rush Runs)"]
-        AISvc["AI Orchestrator (Mentor, 6 Advisors, Connector, Evaluator + Fallback)"]
-        EduSvc["Learning Analytics & Educator Classrooms Service"]
-    end
-
-    subgraph Data["Persistence, Cache & External AI"]
-        PG[("PostgreSQL 18 (50 App Tables + Alembic 20261214_0015)")]
-        Redis[("Redis 7 (Fail-Closed Sliding-Window Rate Limiting)")]
-        Gemini["Google Gemini API (google-genai SDK)"]
-    end
-
-    User --> Frontend
-    Query -->|"/api/v1 (JSON + Cookies)"| Backend
+    Sim --> PG[("PostgreSQL 18<br/>(Alembic Head: 20261214_0016)")]
     Auth --> PG
-    Auth --> Redis
-    Sim --> PG
-    GameSvc --> PG
-    EduSvc --> PG
-    AISvc --> PG
-    AISvc --> Redis
-    AISvc -->|"Structured Output + Circuit Breaker"| Gemini
+    Auth --> Redis[("Redis 7<br/>(Rate Limiting & Cache)")]
+
+    AI -->|"Live Grounded Calls"| Gemini["Google Gemini API"]
+    AI -->|"Automatic Fallback on Timeout/Error"| Fallback["Grounded Deterministic<br/>Fallback Coaching"]
+
+    API --> Prom["Prometheus -> Grafana / Alertmanager"]
 ```
+
+### AI Architecture Principles
+- **Strict Separation of Math and AI:** The FastAPI deterministic simulation engine owns all financial state mutations (cash, revenue, expenses, orders, capacity, payroll, crisis cost). AI agents are **read-only** with respect to simulation math.
+- **Grounded Context Injection:** Before calling Google Gemini (`google-genai`), the backend loads the startup's actual persisted PostgreSQL metrics and instructs the model to cite real numbers separately from labeled `Educational Assumptions`.
+- **Resilience & Honest Attribution:** Every AI response logs its provider model, latency, and token usage (e.g., `gemini-flash-lite-latest`), and automatically falls back to grounded deterministic coaching if Gemini is unreachable or rate-limited — never disguising a fallback as a live Gemini response.
 
 ---
 
-## 6. Technology Stack
+## 7. Database Overview
 
-| Layer | Technologies |
+VentureVerse uses **PostgreSQL 18** managed through **SQLAlchemy 2.0** and **Alembic** migrations (current verified head: `20261214_0016`). Core data domains include:
+- **Identity & Security:** Users, roles (`learner`, `educator`, `admin`), learner profiles, rotating refresh tokens, and audit logs.
+- **Startups & Simulation:** Custom startup profiles, Business Model Canvas drafts, simulation scenarios, game sessions, turn-by-turn decisions, metric snapshots, marketing campaigns, and boardroom crises.
+- **3D Company HQ & Gameplay:** Company employees, inbox messages, natural-language decision proposals, delegated employee tasks, 15-stage founder journey progress, project budgets, dynamic company scenarios, and Startup Rush runs/XP/unlocked districts.
+- **AI & Learning:** Mentor conversations, specialist advisor threads, concept connections, framework analyses, reflections, and rubric evaluations.
+- **Educator & Classrooms:** Classrooms, join codes, student memberships (`pending`/`approved`/`revoked`), published assignments, and student submissions.
+
+For full schema and entity details, see [docs/DATABASE_DOCUMENTATION.md](docs/DATABASE_DOCUMENTATION.md).
+
+---
+
+## 8. Technology Stack
+
+| Layer | Technologies & Verified Versions |
 | :--- | :--- |
-| **Frontend** | React 19, TypeScript (strict), Vite 6, Tailwind CSS v4, React Router v7, TanStack Query v5, Axios, Three.js (`0.187.0`), Recharts, React Flow (`@xyflow/react`), Lucide React |
-| **Backend** | Python 3.12, FastAPI, Uvicorn, SQLAlchemy 2.x, Alembic, Pydantic v2, PyJWT, Passlib (`bcrypt`) |
-| **Database & Cache** | PostgreSQL 18 (`psycopg` v3, 50 application tables), Redis 7 (distributed rate limiting) |
-| **AI Integration** | Official Google Gen AI Python SDK (`google-genai`, default model `gemini-flash-lite-latest`), circuit breaker, daily token/request budgets, deterministic fallback |
-| **Infrastructure & Ops** | Docker Compose (`docker-compose.yml`, `docker-compose.dev.yml`, `docker-compose.prod.yml`, `docker-compose.codespaces.yml`), Nginx (`nginx:stable-alpine`), Prometheus, Grafana, Alertmanager, Caddy (production template) |
-| **Testing & Quality** | Pytest (87 backend tests), Vitest (30 frontend tests), Playwright E2E, Pyright, Ruff, Locust |
+| **Backend** | Python 3.12, FastAPI (`>=0.115.0`), Uvicorn (`>=0.32.0`), Pydantic (`>=2.9.0`), SQLAlchemy (`>=2.0.36`), Alembic (`>=1.14.0`), `psycopg[binary]` (`>=3.2.0`), PyJWT (`>=2.9.0`), bcrypt (`>=4.2.0`), Redis client (`>=5.2.0`), `google-genai` (`>=1.0.0`), `prometheus-client`, `pytest`, `httpx` |
+| **Frontend** | React 19 (`^19.0.0`), TypeScript (`^5.7.3`), Vite (`^6.1.1`), Tailwind CSS (`^4.0.9`), Three.js (`^0.187.0`), React Flow (`@xyflow/react ^12.4.4`), TanStack Query (`^5.66.0`), React Router (`^7.1.5`), Recharts (`^2.15.1`), Lucide React (`^0.475.0`), Vitest (`^3.0.7`), Testing Library, Playwright |
+| **Database & Cache** | PostgreSQL 18 (`postgres:18-alpine`), Redis 7 (`redis:7-alpine`) |
+| **Infrastructure & Monitoring** | Docker, Docker Compose (`docker-compose.yml`, `docker-compose.dev.yml`, `docker-compose.prod.yml`), Nginx (`nginx:stable-alpine`), Prometheus (`v2.55.1`), Grafana (`11.3.1`), Alertmanager (`v0.28.1`), automated PostgreSQL backup container |
 
 ---
 
-## 7. Repository Structure
-
-```text
-VentureVerse/
-├── backend/
-│   ├── alembic/versions/        # 15 linear PostgreSQL migrations (0001 -> 20261214_0015)
-│   ├── app/
-│   │   ├── agents/              # Gemini provider, Mentor, Advisors, Connector, Evaluator
-│   │   ├── api/v1/endpoints/    # 16 domain routers (104 OpenAPI paths)
-│   │   ├── core/                # Settings, JWT/CSRF security, Redis rate limiter, logging
-│   │   ├── db/                  # SQLAlchemy 2.x engine, session, declarative Base
-│   │   ├── models/              # 50 normalized ORM tables
-│   │   ├── schemas/             # Pydantic v2 request/response contracts
-│   │   ├── services/            # Deterministic simulation, company life, game & analytics logic
-│   │   └── main.py              # FastAPI app factory & middleware
-│   ├── tests/                   # 87 automated pytest tests
-│   └── .env.example             # Backend environment template
-├── frontend/
-│   ├── src/
-│   │   ├── api/                 # Typed Axios API clients
-│   │   ├── components/          # 3D scenes, company HQ panels, layout shell, UI primitives
-│   │   ├── game/                # Three.js engines (companyHQ, startupCity, startupRush, audio)
-│   │   ├── pages/               # 33 route views (Founder, 3D worlds, Simulations, AI, Educator)
-│   │   └── test/                # 30 Vitest unit & integration tests
-│   └── .env.example             # Frontend environment template
-├── docs/
-│   ├── README.md                # Documentation index
-│   ├── BACKEND_DOCUMENTATION.md
-│   ├── FRONTEND_DOCUMENTATION.md
-│   ├── DATABASE_DOCUMENTATION.md
-│   ├── AI_AGENTS_DOCUMENTATION.md
-│   ├── GITHUB_CODESPACES_SETUP.md
-│   ├── LIVE_WEBSITE_TEST_REPORT.md
-│   └── screenshots/             # 29 genuine Microsoft Edge screenshots
-├── .devcontainer/               # GitHub Codespaces configuration
-├── docker-compose.yml           # Full stack container orchestration
-├── docker-compose.dev.yml       # Local development + Prometheus/Grafana/Alertmanager
-├── docker-compose.prod.yml      # Production hardened template
-├── CHANGELOG.md
-└── README.md
-```
-
----
-
-## 8. Local Development Setup (Windows & Docker)
-
-> **Local-Only Notice:** All `localhost` / `127.0.0.1` URLs below are local development endpoints. No public cloud production deployment is currently hosted.
+## 9. Installation & Running Instructions
 
 ### Prerequisites
-- Windows 10/11 (PowerShell 5.1+)
-- Python 3.12+
-- Node.js 20+ and npm
-- PostgreSQL 18 (or Docker Desktop for PostgreSQL 18 + Redis 7)
-- Optional: Google Gemini API key (`GEMINI_API_KEY`) for live AI responses (deterministic fallback runs automatically if omitted or unreachable)
+- **Docker Desktop** (with Docker Compose v2) running on Windows, macOS, or Linux.
+- **Git** for cloning the repository.
+- *(Optional for local non-Docker development/testing)* **Python 3.12+** and **Node.js 20+ / npm**.
 
-### Option A: Native Local Dev Servers (Recommended for Development)
-
-1. **Start PostgreSQL 18 and Redis 7 (via Docker Compose or local install):**
-   ```powershell
-   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d db redis
-   ```
-
-2. **Configure environment files (never commit real `.env` files):**
-   ```powershell
-   Copy-Item backend\.env.example backend\.env
-   Copy-Item frontend\.env.example frontend\.env
-   ```
-   Edit `backend\.env` with your local `DATABASE_URL`, `JWT_SECRET_KEY` (32+ random characters), `REDIS_URL`, and optional `GEMINI_API_KEY`.
-
-3. **Set up backend virtual environment, apply migrations, and start FastAPI:**
-   ```powershell
-   cd backend
-   python -m venv .venv
-   .\.venv\Scripts\pip.exe install -r requirements.txt
-   .\.venv\Scripts\alembic.exe upgrade head
-   .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-   ```
-
-4. **Install frontend dependencies and start Vite dev server (new terminal):**
-   ```powershell
-   cd frontend
-   npm install
-   npm run dev -- --host localhost --port 5173
-   ```
-
-### Option B: Full Docker Compose Stack
+### 1. Clone the Repository
 ```powershell
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+git clone https://github.com/Hamsa-R89/VentureVerse.git
+cd VentureVerse
 ```
-- **Docker Nginx Frontend:** `http://localhost:8088` (or `:8080` default)
-- **Vite Dev Frontend (Option A):** `http://localhost:5173`
-- **FastAPI Backend:** `http://127.0.0.1:8000`
-- **Swagger OpenAPI Docs (Dev):** `http://127.0.0.1:8000/docs`
 
-### Option C: GitHub Codespaces
-See [docs/GITHUB_CODESPACES_SETUP.md](docs/GITHUB_CODESPACES_SETUP.md) for running the complete stack in a cloud devcontainer.
+### 2. Configure Environment Variables (Including Gemini API)
+Copy the example environment file and configure your local settings without committing secrets:
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
+Open `backend/.env` and set:
+- `JWT_SECRET_KEY` (a strong random string of 32+ characters)
+- `POSTGRES_PASSWORD` (matching your Compose environment)
+- `GEMINI_API_KEY` (your Google AI Studio Gemini API key; if omitted, VentureVerse automatically uses its grounded deterministic fallback)
 
-### Health & Readiness Endpoints
-- **Liveness:** `GET http://127.0.0.1:8000/api/v1/health` → `{"status":"ok"}`
-- **Readiness (PostgreSQL + Redis):** `GET http://127.0.0.1:8000/api/v1/ready` → `{"status":"ready"}`
+> **Security Note:** Never commit `.env` files, API keys, passwords, or tokens to Git. `.env` is excluded by `.gitignore`.
+
+### 3. Start the Full Stack with Docker Compose (Windows PowerShell)
+```powershell
+$env:FRONTEND_HOST_PORT="8088"
+$env:CORS_ORIGINS="http://localhost:8088,http://127.0.0.1:8088"
+
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+```
+The `migrate` service automatically runs `alembic upgrade head` against PostgreSQL 18 before `backend` becomes healthy.
+
+### 4. Verify Services & Access the Application
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.dev.yml ps
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/health
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/ready
+```
+
+| Service | Local URL |
+| :--- | :--- |
+| **VentureVerse Web Application (Docker Nginx)** | `http://127.0.0.1:8088` |
+| **FastAPI Backend API** | `http://127.0.0.1:8000` |
+| **Health / Readiness Endpoints** | `http://127.0.0.1:8000/api/v1/health` · `/api/v1/ready` |
+| **Prometheus / Grafana / Alertmanager** | `http://127.0.0.1:9090` · `http://127.0.0.1:3001` · `http://127.0.0.1:9093` |
+
+Open in Microsoft Edge:
+```powershell
+Start-Process msedge.exe -ArgumentList "http://127.0.0.1:8088"
+```
+
+### 5. Running Database Migrations, Dev Servers, Tests & Build Manually
+
+**Apply Alembic Migrations (if running backend outside Docker):**
+```powershell
+cd backend
+.\.venv\Scripts\alembic.exe upgrade head
+```
+
+**Run Backend Dev Server:**
+```powershell
+cd backend
+.\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+**Run Frontend Dev Server (Vite on port `5173`):**
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+**Run Backend Tests (`pytest`):**
+```powershell
+cd backend
+.\.venv\Scripts\pytest.exe -q
+```
+
+**Run Frontend TypeScript Check, Unit/Integration Tests & Production Build:**
+```powershell
+cd frontend
+npx tsc --noEmit
+npx vitest run
+npm run build
+```
+
+### 6. Stop VentureVerse Safely (Preserving Database Data)
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.dev.yml down
+```
+> **Important:** Do **not** run `docker compose down -v` unless you intend to permanently erase all PostgreSQL and monitoring volumes.
 
 ---
 
-## 9. Environment Configuration
+## 10. Testing, Quality & Known Limitations
 
-All variables are templated in [backend/.env.example](backend/.env.example) and [frontend/.env.example](frontend/.env.example). Never place secrets in `frontend/.env`.
+### Latest Verified Test & Build Results (Executed December 15, 2026)
 
-| Group | Key Variables | Purpose |
+| Check | Command | Verified Result |
 | :--- | :--- | :--- |
-| **Database** | `DATABASE_URL`, `TEST_DATABASE_URL`, `DB_POOL_SIZE` | PostgreSQL 18 connection string (`postgresql+psycopg://postgres:<PASS>@localhost:5432/ventureverse`) |
-| **Auth & Security** | `JWT_SECRET_KEY`, `JWT_ACCESS_TOKEN_EXPIRE_MINUTES`, `AUTH_COOKIE_SECURE`, `CORS_ORIGINS` | HS256 JWT signing, rotating `HttpOnly` refresh cookies, CSRF protection |
-| **Redis & Rate Limits** | `RATE_LIMIT_BACKEND`, `REDIS_URL`, `LOGIN_RATE_LIMIT_ATTEMPTS` | Distributed sliding-window rate limiting (`redis` in Docker/Prod, `memory` optional for local unit tests) |
-| **Google Gemini AI** | `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_SECONDS`, `GEMINI_CIRCUIT_BREAKER_THRESHOLD` | Live `google-genai` integration, timeouts, daily budgets, and circuit breaker |
-| **Observability** | `LOG_LEVEL`, `METRICS_ENABLED`, `SENTRY_DSN` | Structured JSON logging, Prometheus `/metrics`, optional Sentry |
-| **Frontend** | `VITE_API_BASE_URL` | Relative API prefix (`/api/v1`) |
+| **Backend Test Suite** | `pytest -q` (in `backend/`) | **PASS — 91 passed, 0 failed** (8 Starlette deprecation warnings, 143.13s) |
+| **Frontend Test Suite** | `npx vitest run` (in `frontend/`) | **PASS — 7/7 test files, 34/34 tests passed** (18.40s) |
+| **TypeScript Type Check** | `npx tsc --noEmit` | **PASS — 0 errors** |
+| **Frontend Production Build** | `npm run build` (`tsc -b && vite build`) | **PASS — Built cleanly in 8.30s** |
+| **Database Migration State** | `docker exec ventureverse-backend alembic current` | **`20261214_0016 (head)`** |
+| **Docker Stack Health** | `docker compose -f docker-compose.yml -f docker-compose.dev.yml ps` | **8/8 containers running & healthy** (Postgres 18, Redis 7, Backend, Frontend, Prometheus, Grafana, Alertmanager, Backup) |
 
----
-
-## 10. Testing & Quality Assurance
-
-Verified locally against PostgreSQL 18 and Microsoft Edge:
-
-| Suite | Command | Latest Verified Result |
-| :--- | :--- | :--- |
-| **Backend Pytest** | `cd backend; $env:RATE_LIMIT_BACKEND="memory"; .\.venv\Scripts\python.exe -m pytest -q` | **87 passed**, 0 failed |
-| **Frontend TypeScript** | `cd frontend; npm run typecheck` | **Passed** (0 errors) |
-| **Frontend Vitest** | `cd frontend; npx vitest run` | **30 passed** (5 test files) |
-| **Frontend Production Build** | `cd frontend; npm run build` | **Passed** (`tsc -b && vite build`, chunk-split via `manualChunks`) |
-| **Live End-to-End Verification** | Microsoft Edge full product walkthrough | Verified all 17 HQ cabins, all 8 Startup Rush modes (scores persisted), all 6 AI advisors, simulations, and full Educator ↔ Student classroom lifecycle |
+### Known Limitations (Reported Honestly)
+- **Local / Staging Deployment:** Verified locally on Windows with Docker Compose (`http://127.0.0.1:8088`). No public cloud production URL is claimed.
+- **Three.js Bundle Size Warning:** `vite build` reports `vendor-three` at ~563 kB minified (~140 kB gzipped), which is standard for full Three.js WebGL scenes and already code-split into a separate vendor chunk.
+- **External AI Network Dependency:** Live Google Gemini calls require a valid `GEMINI_API_KEY` and outbound HTTPS access; when unavailable or rate-limited, VentureVerse falls back to deterministic grounded coaching and labels the response source transparently.
+- **No Separate `creator` Role:** Startup creation is available to `learner` accounts via Startup Idea Studio, while classroom/assignment creation belongs to `educator` accounts.
 
 ---
 
 ## 11. Security & Data Isolation
 
-- **Authentication:** Short-lived JWT access tokens + rotating `HttpOnly` refresh-token cookies backed by persisted `auth_sessions` rows (supports session revocation and logout).
-- **CSRF & Headers:** Double-submit CSRF cookie/header validation on state-changing cookie flows, security headers, and strict CORS allowlists.
-- **Role-Based Access Control (RBAC):** Server-side enforcement distinguishing `learner`, `educator`, and `admin` roles. Public registration only permits `learner` and `educator` (never `admin`).
-- **Tenant / User Isolation:** Every session, startup, decision, campaign, crisis, HQ company state, and classroom membership enforces ownership checks at the backend service layer.
-- **Rate Limiting:** Redis-backed fail-closed sliding-window rate limits on authentication and AI endpoints.
-- **Secret Hygiene:** `.env` files are excluded via `.gitignore`; no credentials or API keys are committed to Git.
+- **Password Security:** `bcrypt` hashing with strict password complexity validation on registration and password changes.
+- **Token Security:** Short-lived JWT access tokens paired with rotating refresh tokens and CSRF protection.
+- **Role-Based Access Control (RBAC):** Backend dependencies enforce role permissions (`learner` vs. `educator` vs. `admin`) and strict per-user / per-classroom ownership checks so learners cannot view another student's sessions or educator dashboards.
+- **Rate Limiting:** Redis-backed request rate limiting on authentication and AI endpoints.
+- **Input Validation:** Strict Pydantic v2 schemas on backend routes and numeric/domain bounds on simulation inputs.
 
 ---
 
-## 12. Documentation Index
+## 12. Educational Impact & Future Scope
 
-Complete technical documentation lives under [docs/README.md](docs/README.md):
+### Educational Impact
+- **Risk-Free Practical Learning:** Students experience cash burn, pricing elasticity, capacity bottlenecks, hiring trade-offs, and customer satisfaction drops without losing real capital.
+- **Cross-Department Systems Thinking:** Learners see firsthand why overspending on marketing without operational capacity degrades fulfilment and retention.
+- **Actionable Educator Visibility:** Faculty can run structured cohorts, assign real simulation objectives, review student reflections, and track measurable progress in one dashboard.
 
-- [docs/README.md](docs/README.md) — Master documentation index and reading guide
-- [docs/BACKEND_DOCUMENTATION.md](docs/BACKEND_DOCUMENTATION.md) — FastAPI architecture, 104 endpoints, services, security, and testing
-- [docs/FRONTEND_DOCUMENTATION.md](docs/FRONTEND_DOCUMENTATION.md) — React 19, 33 routes, Three.js 3D HQ/City/Rush engines, state management
-- [docs/DATABASE_DOCUMENTATION.md](docs/DATABASE_DOCUMENTATION.md) — 50 PostgreSQL 18 tables, ER architecture, and 15 Alembic migrations
-- [docs/AI_AGENTS_DOCUMENTATION.md](docs/AI_AGENTS_DOCUMENTATION.md) — Gemini SDK integration, Mentor, 6 Specialist Advisors, Concept Connector, Evaluator, circuit breaker & fallback
-- [docs/GITHUB_CODESPACES_SETUP.md](docs/GITHUB_CODESPACES_SETUP.md) — Running VentureVerse in GitHub Codespaces
-- [docs/LIVE_WEBSITE_TEST_REPORT.md](docs/LIVE_WEBSITE_TEST_REPORT.md) — Live Microsoft Edge end-to-end verification report
-- [CHANGELOG.md](CHANGELOG.md) — Version and milestone history
-- [ASSETS.md](ASSETS.md) — 3D visual asset and procedural geometry notes
-
----
-
-## 13. Current Limitations & Roadmap
-
-### Current Honest Limitations
-- **Gemini Upstream Availability:** Live Gemini responses depend on a valid `GEMINI_API_KEY` and network reachability to Google's API. When unreachable, rate-limited, or timed out, VentureVerse automatically serves grounded deterministic fallback responses so gameplay and learning continue without crashing.
-- **Public Cloud Deployment:** Production Docker/Caddy templates exist (`docker-compose.prod.yml`, `ops/caddy/Caddyfile`), but no public cloud instance is currently hosted.
-- **3D Character Models:** The Three.js scenes use procedural articulated character meshes (`GLTFLoader` support is wired in `CharacterSystem.ts`, ready for licensed `.glb` avatars when added).
-- **Email / SMTP Notifications:** Classroom invite and password-reset emails are not yet wired to an external SMTP provider.
-
-### Roadmap
-- **Completed:** Phases 1–16 — Auth & RBAC, QuickBite scenario, 5 departments, concept graph, deterministic simulation, Marketing Arena, Boardroom Crisis, Gemini AI Mentor + 6 Specialist Advisors + Evaluator, Multi-Startup Studio & Portfolio, 3-Floor 3D Corporate HQ (17 cabins) & Company Terminal, 3D Startup City, All 8 Startup Rush modes (6 districts), Learning Analytics, Compare Sessions, Classrooms & Educator Dashboard, Docker/Observability stack, and 117 automated tests.
-- **Planned Enhancements:** Hosted cloud deployment with TLS, licensed `.glb` rigged character packs, SMTP email notifications, and multiplayer cohort competitions.
+### Future Scope
+- Multi-player team startups where 3–5 students act as CEO, CFO, CMO, and COO inside the same company.
+- Public cloud production deployment with HTTPS and automated CI/CD.
+- Expanded industry templates, investor pitch deck export, and LMS (Moodle/Canvas) gradebook integration.
+- Adaptive difficulty and voice-assisted AI mentor sessions.
 
 ---
 
-## 14. Contribution & License
+## 13. Documentation Index
 
-### Contributing
-1. Fork the repository and create a feature branch from `main`.
-2. Keep `.env` files, API keys, and local database dumps out of Git.
-3. Add or update backend `pytest` and/or frontend `vitest` tests for any behavioral change.
-4. Run `pytest`, `npm run typecheck`, `npx vitest run`, and `npm run build` before opening a pull request.
+| Document | Description |
+| :--- | :--- |
+| [docs/BACKEND_DOCUMENTATION.md](docs/BACKEND_DOCUMENTATION.md) | Backend architecture, API modules, simulation engine, and security |
+| [docs/FRONTEND_DOCUMENTATION.md](docs/FRONTEND_DOCUMENTATION.md) | React 19 architecture, 3D Three.js scenes, routing, and state management |
+| [docs/DATABASE_DOCUMENTATION.md](docs/DATABASE_DOCUMENTATION.md) | PostgreSQL 18 schema, ER overview, and Alembic migration history |
+| [docs/AI_AGENTS_DOCUMENTATION.md](docs/AI_AGENTS_DOCUMENTATION.md) | Gemini integration, Socratic mentor, 6 advisors, fallback & grounding |
+| [docs/LIVE_WEBSITE_TEST_REPORT.md](docs/LIVE_WEBSITE_TEST_REPORT.md) | End-to-end live Microsoft Edge playtest and verification results |
+| [docs/GITHUB_CODESPACES_SETUP.md](docs/GITHUB_CODESPACES_SETUP.md) | Running VentureVerse inside GitHub Codespaces |
 
-### License
-No open-source license file (`LICENSE`) has been added to this repository yet. All rights are reserved by the repository owner until an explicit license is published.
+---
+
+## 14. Hackathon, Team & License
+
+- **Hackathon:** **PromptEd 2026 — IIM Bangalore**
+- **Repository:** [https://github.com/Hamsa-R89/VentureVerse](https://github.com/Hamsa-R89/VentureVerse)
+- **Team / Maintainer:** VentureVerse Team (`Hamsa-R89`)
+- **License:** No open-source `LICENSE` file is currently included in this repository. All rights reserved by the project authors unless a license is explicitly added.
