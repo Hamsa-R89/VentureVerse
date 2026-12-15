@@ -42,14 +42,14 @@ export function StartupSetupPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#C9E4DE] pb-5 sm:flex-row sm:items-end">
         <div>
           <Badge variant="indigo">
             <Rocket className="h-3.5 w-3.5" />
             <span>Startup Setup & Scenario Briefing</span>
           </Badge>
-          <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">{sc.title}</h1>
-          <p className="mt-1 text-sm text-[#9BA9C2]">{sc.description}</p>
+          <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">{sc.title}</h1>
+          <p className="mt-1 text-sm text-[#6F8582]">{sc.description}</p>
         </div>
 
         <GlowButton
@@ -75,14 +75,14 @@ export function StartupSetupPage() {
 
       <GlassPanel className="p-6">
         <div className="mb-4 flex items-center gap-2">
-          <Building2 className="h-5 w-5 text-[#37D6C0]" />
-          <h2 className="text-lg font-semibold text-[#F5F7FF]">Five Persisted Business Departments</h2>
+          <Building2 className="h-5 w-5 text-[#087F80]" />
+          <h2 className="text-lg font-semibold text-[#172C2B]">Five Persisted Business Departments</h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {sc.departments.map((d) => (
-            <div key={d.id} className="rounded-xl border border-white/10 bg-white/5 p-4">
-              <p className="text-sm font-bold text-[#F5F7FF]">{d.name}</p>
-              <p className="mt-1 text-xs text-[#9BA9C2]">{d.description}</p>
+            <div key={d.id} className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-4">
+              <p className="text-sm font-bold text-[#172C2B]">{d.name}</p>
+              <p className="mt-1 text-xs text-[#6F8582]">{d.description}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {d.kpis_owned.slice(0, 3).map((kpi) => (
                   <Badge key={kpi} variant="slate">

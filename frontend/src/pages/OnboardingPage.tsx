@@ -120,15 +120,15 @@ export function OnboardingPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
-      <div className="border-b border-white/10 pb-6">
+      <div className="border-b border-[#C9E4DE] pb-6">
         <Badge variant="indigo">
           <Compass className="h-3.5 w-3.5" />
           <span>Learner Onboarding &amp; Learning Journeys</span>
         </Badge>
-        <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF] sm:text-3xl">
+        <h1 className="mt-2 text-2xl font-bold text-[#172C2B] sm:text-3xl">
           Welcome, {user?.full_name}
         </h1>
-        <p className="mt-1 text-sm text-[#9BA9C2]">
+        <p className="mt-1 text-sm text-[#6F8582]">
           Configure your profile, select your starting learning journey, and launch or resume QuickBite Bengaluru.
         </p>
       </div>
@@ -144,8 +144,8 @@ export function OnboardingPage() {
       <GlassPanel elevated className="p-6">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold text-[#F5F7FF]">1. Learner Setup</h2>
-            <p className="text-xs text-[#9BA9C2]">
+            <h2 className="text-lg font-semibold text-[#172C2B]">1. Learner Setup</h2>
+            <p className="text-xs text-[#6F8582]">
               Saved directly to your PostgreSQL learner profile for personalized progress tracking.
             </p>
           </div>
@@ -170,7 +170,7 @@ export function OnboardingPage() {
 
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <div>
-            <label htmlFor="onb-inst" className="block text-xs font-semibold uppercase tracking-wide text-[#9BA9C2]">
+            <label htmlFor="onb-inst" className="block text-xs font-semibold uppercase tracking-wide text-[#6F8582]">
               Institution
             </label>
             <input
@@ -183,7 +183,7 @@ export function OnboardingPage() {
             />
           </div>
           <div>
-            <label htmlFor="onb-exp" className="block text-xs font-semibold uppercase tracking-wide text-[#9BA9C2]">
+            <label htmlFor="onb-exp" className="block text-xs font-semibold uppercase tracking-wide text-[#6F8582]">
               Experience Level
             </label>
             <select
@@ -200,7 +200,7 @@ export function OnboardingPage() {
             </select>
           </div>
           <div>
-            <label htmlFor="onb-goals" className="block text-xs font-semibold uppercase tracking-wide text-[#9BA9C2]">
+            <label htmlFor="onb-goals" className="block text-xs font-semibold uppercase tracking-wide text-[#6F8582]">
               Primary Learning Goal
             </label>
             <input
@@ -233,8 +233,8 @@ export function OnboardingPage() {
       {/* Step 2: Learning Journey Selection */}
       <section className="space-y-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#F5F7FF]">2. Select Your Learning Journey</h2>
-          <p className="text-xs text-[#9BA9C2]">
+          <h2 className="text-lg font-semibold text-[#172C2B]">2. Select Your Learning Journey</h2>
+          <p className="text-xs text-[#6F8582]">
             All three journeys remain accessible inside every QuickBite session.
           </p>
         </div>
@@ -248,19 +248,19 @@ export function OnboardingPage() {
                 onClick={() => setSelectedJourney(journey.slug)}
                 className={`flex flex-col justify-between rounded-2xl border p-5 text-left transition-all ${
                   active
-                    ? 'border-[#8B7CFF] bg-[#8B7CFF]/15 ring-2 ring-[#8B7CFF]/35'
-                    : 'border-white/10 bg-[#111A2E]/75 hover:border-white/25'
+                    ? 'border-[#12B8AE]/45 bg-[#DDF8F2] ring-2 ring-[#087F80]/35'
+                    : 'border-[#C9E4DE] bg-[#FFFFFF] hover:border-[#C9E4DE]'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-base font-bold text-[#F5F7FF]">{journey.title}</span>
+                    <span className="text-base font-bold text-[#172C2B]">{journey.title}</span>
                     {active ? <Badge variant="indigo">Selected</Badge> : null}
                   </div>
-                  <p className="mt-1 text-xs font-medium text-[#37D6C0]">{journey.tagline}</p>
-                  <p className="mt-2.5 text-sm text-[#9BA9C2]">{journey.description}</p>
+                  <p className="mt-1 text-xs font-medium text-[#087F80]">{journey.tagline}</p>
+                  <p className="mt-2.5 text-sm text-[#6F8582]">{journey.description}</p>
                 </div>
-                <div className="mt-4 border-t border-white/10 pt-3 text-xs text-[#9BA9C2]/80">
+                <div className="mt-4 border-t border-[#C9E4DE] pt-3 text-xs text-[#6F8582]">
                   Missions: {journey.mission_codes.join(', ')}
                 </div>
               </button>
@@ -272,8 +272,8 @@ export function OnboardingPage() {
       {/* Step 3: Startup Scenario Discovery */}
       <section className="space-y-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#F5F7FF]">3. Choose a Startup Scenario</h2>
-          <p className="text-xs text-[#9BA9C2]">
+          <h2 className="text-lg font-semibold text-[#172C2B]">3. Choose a Startup Scenario</h2>
+          <p className="text-xs text-[#6F8582]">
             Start a brand-new independent session with real PostgreSQL state initialization.
           </p>
         </div>
@@ -286,13 +286,13 @@ export function OnboardingPage() {
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge variant="emerald">{scenario.industry}</Badge>
-                  <span className="text-xs font-medium text-[#9BA9C2]">
+                  <span className="text-xs font-medium text-[#6F8582]">
                     {scenario.city} · {scenario.total_turns} turns · {formatLabel(scenario.difficulty_level)}
                   </span>
                 </div>
-                <h3 className="mt-3 text-xl font-bold text-[#F5F7FF]">{scenario.title}</h3>
+                <h3 className="mt-3 text-xl font-bold text-[#172C2B]">{scenario.title}</h3>
                 {scenario.subtitle ? (
-                  <p className="mt-1 text-sm text-[#9BA9C2]">{scenario.subtitle}</p>
+                  <p className="mt-1 text-sm text-[#6F8582]">{scenario.subtitle}</p>
                 ) : null}
                 <div className="mt-4 flex flex-wrap gap-2 text-xs">
                   <Badge variant="teal">Starting Capital: {formatINR(scenario.initial_capital)}</Badge>
@@ -324,8 +324,8 @@ export function OnboardingPage() {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-[#F5F7FF]">Your Simulation Sessions</h2>
-            <p className="text-xs text-[#9BA9C2]">
+            <h2 className="text-lg font-semibold text-[#172C2B]">Your Simulation Sessions</h2>
+            <p className="text-xs text-[#6F8582]">
               Resume any active run or inspect results from completed runs.
             </p>
           </div>
@@ -355,14 +355,14 @@ export function OnboardingPage() {
               <GlassPanel key={s.id} className="flex flex-col justify-between p-4">
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-[#F5F7FF]">
+                    <span className="text-sm font-bold text-[#172C2B]">
                       Session #{s.session_number}
                     </span>
                     <Badge variant={s.status === 'completed' ? 'emerald' : 'indigo'}>
                       {formatLabel(s.status)}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-xs text-[#9BA9C2]">
+                  <p className="mt-1 text-xs text-[#6F8582]">
                     Turn {s.current_turn} · Started {formatDateTime(s.started_at)}
                   </p>
                 </div>

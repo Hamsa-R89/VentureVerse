@@ -29,15 +29,15 @@ export function EducatorDashboardPage() {
   if (!isEducator) {
     return (
       <div className="mx-auto max-w-4xl space-y-6">
-        <div className="border-b border-white/10 pb-5">
+        <div className="border-b border-[#C9E4DE] pb-5">
           <Badge variant="amber">
             <ShieldAlert className="h-3.5 w-3.5" />
             <span>Educator Role Required</span>
           </Badge>
-          <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Educator Dashboard</h1>
+          <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">Educator Dashboard</h1>
         </div>
         <InfoCallout title="Access Restricted by Role-Based Authorization">
-          Your current account role is <code>{user?.role ?? 'learner'}</code>. Educator analytics are restricted to verified <code>educator</code> and <code>admin</code> accounts. To join a classroom as a student, visit <Link to="/classrooms" className="text-[#37D6C0] underline">Classrooms</Link>.
+          Your current account role is <code>{user?.role ?? 'learner'}</code>. Educator analytics are restricted to verified <code>educator</code> and <code>admin</code> accounts. To join a classroom as a student, visit <Link to="/classrooms" className="text-[#087F80] underline">Classrooms</Link>.
         </InfoCallout>
       </div>
     );
@@ -45,14 +45,14 @@ export function EducatorDashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#C9E4DE] pb-5">
         <div>
           <Badge variant="teal">
             <GraduationCap className="h-3.5 w-3.5" />
             <span>Educator Analytics · Live PostgreSQL Data</span>
           </Badge>
-          <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Educator Dashboard</h1>
-          <p className="mt-1 text-sm text-[#9BA9C2]">
+          <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">Educator Dashboard</h1>
+          <p className="mt-1 text-sm text-[#6F8582]">
             Monitor enrolled student sessions, mission completions, simulation decisions, and rubric evaluations across your classrooms.
           </p>
         </div>
@@ -63,7 +63,7 @@ export function EducatorDashboardPage() {
               aria-label="Select classroom"
               value={activeClassroomId}
               onChange={(e) => setSelectedId(e.target.value)}
-              className="rounded-xl border border-white/15 bg-[#111A2E] px-3 py-2 text-xs text-[#F5F7FF]"
+              className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-xs text-[#172C2B]"
             >
               {classroomsQuery.data.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -76,7 +76,7 @@ export function EducatorDashboardPage() {
             aria-label="Time window"
             value={days}
             onChange={(e) => setDays(Number(e.target.value))}
-            className="rounded-xl border border-white/15 bg-[#111A2E] px-3 py-2 text-xs text-[#F5F7FF]"
+            className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-xs text-[#172C2B]"
           >
             <option value={7}>Last 7 days</option>
             <option value={30}>Last 30 days</option>
@@ -95,7 +95,7 @@ export function EducatorDashboardPage() {
           action={
             <Link
               to="/classrooms"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#8B7CFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#7A68F5]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#087F80] px-4 py-2 text-xs font-semibold text-[#073B3A] font-bold hover:bg-[#7A68F5]"
             >
               <Users className="h-4 w-4" />
               Open Classroom Management
@@ -111,26 +111,26 @@ export function EducatorDashboardPage() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <GlassPanel className="p-5">
-              <p className="text-xs text-[#9BA9C2]">Approved Students</p>
-              <p className="mt-2 text-2xl font-bold text-[#F5F7FF]">{analyticsQuery.data.approved_students}</p>
-              <p className="mt-1 text-xs text-[#9BA9C2]">{analyticsQuery.data.pending_students} pending / invited</p>
+              <p className="text-xs text-[#6F8582]">Approved Students</p>
+              <p className="mt-2 text-2xl font-bold text-[#172C2B]">{analyticsQuery.data.approved_students}</p>
+              <p className="mt-1 text-xs text-[#6F8582]">{analyticsQuery.data.pending_students} pending / invited</p>
             </GlassPanel>
             <GlassPanel className="p-5">
-              <p className="text-xs text-[#9BA9C2]">Simulation Sessions</p>
-              <p className="mt-2 text-2xl font-bold text-[#37D6C0]">{analyticsQuery.data.total_sessions}</p>
-              <p className="mt-1 text-xs text-[#9BA9C2]">{analyticsQuery.data.completed_sessions} completed</p>
+              <p className="text-xs text-[#6F8582]">Simulation Sessions</p>
+              <p className="mt-2 text-2xl font-bold text-[#087F80]">{analyticsQuery.data.total_sessions}</p>
+              <p className="mt-1 text-xs text-[#6F8582]">{analyticsQuery.data.completed_sessions} completed</p>
             </GlassPanel>
             <GlassPanel className="p-5">
-              <p className="text-xs text-[#9BA9C2]">Decisions &amp; Missions</p>
-              <p className="mt-2 text-2xl font-bold text-[#8B7CFF]">{analyticsQuery.data.total_decisions}</p>
-              <p className="mt-1 text-xs text-[#9BA9C2]">{analyticsQuery.data.total_missions_completed} missions completed</p>
+              <p className="text-xs text-[#6F8582]">Decisions &amp; Missions</p>
+              <p className="mt-2 text-2xl font-bold text-[#087F80]">{analyticsQuery.data.total_decisions}</p>
+              <p className="mt-1 text-xs text-[#6F8582]">{analyticsQuery.data.total_missions_completed} missions completed</p>
             </GlassPanel>
             <GlassPanel className="p-5">
-              <p className="text-xs text-[#9BA9C2]">Avg Rubric Score</p>
-              <p className="mt-2 text-2xl font-bold text-[#39D9A5]">
+              <p className="text-xs text-[#6F8582]">Avg Rubric Score</p>
+              <p className="mt-2 text-2xl font-bold text-[#087F80]">
                 {analyticsQuery.data.average_rubric_score ? `${analyticsQuery.data.average_rubric_score} / 100` : 'No evals yet'}
               </p>
-              <p className="mt-1 text-xs text-[#9BA9C2]">
+              <p className="mt-1 text-xs text-[#6F8582]">
                 {analyticsQuery.data.assignments_count} assignments · {analyticsQuery.data.total_submissions} submissions
               </p>
             </GlassPanel>
@@ -138,15 +138,15 @@ export function EducatorDashboardPage() {
 
           <GlassPanel className="p-6">
             <div className="mb-4 flex items-center gap-2">
-              <BarChart3 className="h-4 w-4 text-[#37D6C0]" />
-              <h2 className="text-base font-bold text-[#F5F7FF]">Enrolled Student Performance</h2>
+              <BarChart3 className="h-4 w-4 text-[#087F80]" />
+              <h2 className="text-base font-bold text-[#172C2B]">Enrolled Student Performance</h2>
             </div>
             {analyticsQuery.data.students.length === 0 ? (
-              <p className="text-sm text-[#9BA9C2]">No approved students enrolled in this classroom yet.</p>
+              <p className="text-sm text-[#6F8582]">No approved students enrolled in this classroom yet.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-white/10 text-[#9BA9C2]">
+                  <thead className="border-b border-[#C9E4DE] text-[#6F8582]">
                     <tr>
                       <th className="py-2 pr-4">Student</th>
                       <th className="py-2 pr-4">Sessions</th>
@@ -157,12 +157,12 @@ export function EducatorDashboardPage() {
                       <th className="py-2">Avg Rubric</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/5 text-[#F5F7FF]">
+                  <tbody className="divide-y divide-white/5 text-[#172C2B]">
                     {analyticsQuery.data.students.map((s) => (
                       <tr key={s.student_id}>
                         <td className="py-3 pr-4">
                           <div className="font-semibold">{s.student_name}</div>
-                          <div className="text-[#9BA9C2]">{s.student_email}</div>
+                          <div className="text-[#6F8582]">{s.student_email}</div>
                         </td>
                         <td className="py-3 pr-4">{s.sessions_count} ({s.completed_sessions} done)</td>
                         <td className="py-3 pr-4">{s.missions_completed}</td>

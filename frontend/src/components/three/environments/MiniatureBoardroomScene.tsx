@@ -151,7 +151,7 @@ export function MiniatureBoardroomScene({
 
     // Large Live Presentation Screen on Back Wall
     const accentHex =
-      severity === 'critical' || severity === 'high' ? '#ff647c' : '#37d6c0';
+      severity === 'critical' || severity === 'high' ? '#ff647c' : '#38e8da';
     const screenTex = createMonitorTexture(headline, metrics, accentHex);
     const screenBezel = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.85, 0.12), frameMat);
     screenBezel.position.set(0, 1.85, -3.06);
@@ -201,7 +201,7 @@ export function MiniatureBoardroomScene({
 
     const chairLeather = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.55 });
     const laptopMat = new THREE.MeshStandardMaterial({ color: '#64748b', metalness: 0.75, roughness: 0.25 });
-    const laptopScreenMat = new THREE.MeshBasicMaterial({ color: '#38bdf8' });
+    const laptopScreenMat = new THREE.MeshBasicMaterial({ color: '#a8e7f5' });
 
     const createdFigures = new Map<CharacterRole, MiniatureCharacterHandle>();
 
@@ -287,20 +287,20 @@ export function MiniatureBoardroomScene({
     <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#091022]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#111A2E]/90 px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <Users className="h-4 w-4 text-[#37D6C0]" />
-          <span className="text-xs font-bold text-[#F5F7FF]">
+          <Users className="h-4 w-4 text-[#38e8da]" />
+          <span className="text-xs font-bold text-[#f3fafc]">
             Miniature Executive Boardroom · Live Session State
           </span>
         </div>
-        <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] text-[#9BA9C2]">
+        <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-[10px] text-[#b7ccd1]">
           Architectural Miniature Stand-Ins · GLB Rig Ready
         </span>
       </div>
 
       {useFallback ? (
         <div className="flex flex-col items-center justify-center p-8 text-center" style={{ minHeight: height }}>
-          <p className="text-sm font-semibold text-[#F5F7FF]">{headline}</p>
-          <p className="mt-1 text-xs text-[#9BA9C2]">
+          <p className="text-sm font-semibold text-[#f3fafc]">{headline}</p>
+          <p className="mt-1 text-xs text-[#b7ccd1]">
             2D Accessible Boardroom Mode active. Select any executive below to review their perspective.
           </p>
         </div>
@@ -310,7 +310,7 @@ export function MiniatureBoardroomScene({
 
       {/* Interactive Executive Speaker Bar */}
       <div className="flex flex-wrap items-center gap-2 border-t border-white/10 bg-[#0B132B]/90 px-4 py-2.5">
-        <span className="text-[11px] font-semibold text-[#9BA9C2]">Active Speaker:</span>
+        <span className="text-[11px] font-semibold text-[#b7ccd1]">Active Speaker:</span>
         {executives.map((ex) => {
           const active = activeSpeakerRole === ex.role;
           return (
@@ -320,8 +320,8 @@ export function MiniatureBoardroomScene({
               onClick={() => onSelectExecutive?.(ex.role)}
               className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
                 active
-                  ? 'border-[#37D6C0] bg-[#37D6C0]/15 text-[#F5F7FF]'
-                  : 'border-white/10 bg-white/5 text-[#9BA9C2] hover:border-white/25 hover:text-[#F5F7FF]'
+                  ? 'border-[#38e8da] bg-[#38e8da]/15 text-[#f3fafc]'
+                  : 'border-white/10 bg-white/5 text-[#b7ccd1] hover:border-white/25 hover:text-[#f3fafc]'
               }`}
             >
               {ex.label}

@@ -51,9 +51,9 @@ export function ProgressJourneyPage() {
               Level {prog.level} · {prog.levelTitle} ({prog.xp} XP)
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-[#F5F7FF] sm:text-3xl">Your Entrepreneurship Adventure</h1>
-          <p className="max-w-2xl text-sm text-[#9BA9C2]">
-            Next recommended step: <strong className="text-[#37D6C0]">{prog.nextStage.title}</strong> —{' '}
+          <h1 className="text-2xl font-bold text-[#172C2B] sm:text-3xl">Your Entrepreneurship Adventure</h1>
+          <p className="max-w-2xl text-sm text-[#6F8582]">
+            Next recommended step: <strong className="text-[#087F80]">{prog.nextStage.title}</strong> —{' '}
             {prog.nextStage.whyItMatters}
           </p>
         </div>
@@ -90,15 +90,15 @@ export function ProgressJourneyPage() {
               key={stage.id}
               className={`flex flex-col justify-between rounded-2xl p-5 ${
                 isCurrent
-                  ? 'border-[#8B7CFF]/70 bg-[#8B7CFF]/15 ring-1 ring-[#37D6C0]'
+                  ? 'border-[#12B8AE]/45 bg-[#DDF8F2] ring-1 ring-[#087F80]/45'
                   : isCompleted
-                    ? 'border-[#39D9A5]/40 bg-[#39D9A5]/10'
+                    ? 'border-[#12B8AE]/45 bg-[#DDF8F2]'
                     : 'opacity-80'
               }`}
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#9BA9C2]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#6F8582]">
                     Stage 0{stage.order}
                   </span>
                   {isCompleted ? (
@@ -120,14 +120,14 @@ export function ProgressJourneyPage() {
                     </Badge>
                   )}
                 </div>
-                <h2 className="text-base font-bold text-[#F5F7FF]">{stage.title}</h2>
-                <p className="text-xs text-[#C5D1E8]">{stage.description}</p>
-                <p className="text-[11px] text-[#9BA9C2]">
+                <h2 className="text-base font-bold text-[#172C2B]">{stage.title}</h2>
+                <p className="text-xs text-[#172C2B]">{stage.description}</p>
+                <p className="text-[11px] text-[#6F8582]">
                   <strong>Verified by:</strong> {stage.completionEvidence}
                 </p>
               </div>
 
-              <div className="mt-4 border-t border-white/10 pt-3">
+              <div className="mt-4 border-t border-[#C9E4DE] pt-3">
                 <Link to={route}>
                   <GlowButton variant={isCurrent ? 'primary' : 'secondary'}>
                     <span>{isCompleted ? 'Revisit Stage' : stage.primaryActionLabel}</span>
@@ -143,8 +143,8 @@ export function ProgressJourneyPage() {
       {/* Earned & Upcoming Badges */}
       <GlassPanel className="space-y-4 rounded-2xl p-6">
         <div className="flex items-center gap-2">
-          <Award className="h-5 w-5 text-[#F6C453]" />
-          <h2 className="text-base font-bold text-[#F5F7FF]">
+          <Award className="h-5 w-5 text-[#087F80]" />
+          <h2 className="text-base font-bold text-[#172C2B]">
             Verified Achievement Badges ({prog.badges.filter((b) => b.earned).length}/{prog.badges.length})
           </h2>
         </div>
@@ -155,7 +155,7 @@ export function ProgressJourneyPage() {
               className={`rounded-xl border p-3.5 text-xs ${
                 b.earned
                   ? 'vv-gold-badge'
-                  : 'border-white/10 bg-[#080D1C]/60 text-[#9BA9C2] opacity-70'
+                  : 'border-[#C9E4DE] bg-[#FFFFFF] text-[#6F8582] opacity-70'
               }`}
             >
               <p className="font-bold">{b.label}</p>

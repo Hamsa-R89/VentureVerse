@@ -80,14 +80,14 @@ export function MissionSelectionPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#C9E4DE] pb-5 sm:flex-row sm:items-end">
         <div>
           <Badge variant="indigo">
             <Flag className="h-3.5 w-3.5" />
             <span>Mission Selection &amp; Evidence-Gated Progression</span>
           </Badge>
-          <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">{startupTitle} Mission Map</h1>
-          <p className="mt-1 text-sm text-[#9BA9C2]">
+          <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">{startupTitle} Mission Map</h1>
+          <p className="mt-1 text-sm text-[#6F8582]">
             Every objective below is verified live against your persisted PostgreSQL decisions, campaigns, crises, and reflections.
           </p>
         </div>
@@ -127,15 +127,15 @@ export function MissionSelectionPage() {
               }}
               className={`group relative flex flex-col justify-between rounded-2xl border p-5 text-left transition-all ${
                 m.status === 'completed'
-                  ? 'border-[#39D9A5]/45 bg-[#39D9A5]/10'
+                  ? 'border-[#12B8AE]/45 bg-[#DDF8F2]'
                   : m.status === 'in_progress'
-                    ? 'border-[#8B7CFF]/60 bg-[#8B7CFF]/15 shadow-[0_0_24px_rgba(139,124,255,0.18)]'
-                    : 'border-white/10 bg-[#111A2E]/70 opacity-75'
-              } ${isSelected ? 'ring-2 ring-[#37D6C0]' : ''}`}
+                    ? 'border-[#12B8AE]/45 bg-[#DDF8F2] shadow-[0_0_24px_rgba(139,124,255,0.18)]'
+                    : 'border-[#C9E4DE] bg-[#FFFFFF] opacity-75'
+              } ${isSelected ? 'ring-2 ring-[#087F80]/45' : ''}`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#9BA9C2]">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#6F8582]">
                     Stage 0{m.sequence_order}
                   </span>
                   {m.status === 'completed' ? (
@@ -155,10 +155,10 @@ export function MissionSelectionPage() {
                     </Badge>
                   )}
                 </div>
-                <h2 className="mt-3 text-base font-bold text-[#F5F7FF]">{m.title}</h2>
-                <p className="mt-1.5 line-clamp-3 text-xs text-[#9BA9C2]">{m.description}</p>
+                <h2 className="mt-3 text-base font-bold text-[#172C2B]">{m.title}</h2>
+                <p className="mt-1.5 line-clamp-3 text-xs text-[#6F8582]">{m.description}</p>
               </div>
-              <div className="mt-4 border-t border-white/10 pt-3 text-[11px] font-medium text-[#37D6C0]">
+              <div className="mt-4 border-t border-[#C9E4DE] pt-3 text-[11px] font-medium text-[#087F80]">
                 Target Turn {m.target_turn} · {m.code}
               </div>
             </button>
@@ -171,13 +171,13 @@ export function MissionSelectionPage() {
         <GlassPanel elevated className="space-y-5 p-6">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#37D6C0]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#087F80]">
                 Mission {activeMission.sequence_order} · {activeMission.code}
               </p>
-              <h2 className="mt-1 text-xl font-bold text-[#F5F7FF]">{activeMission.title}</h2>
-              <p className="mt-2 max-w-3xl text-sm text-[#9BA9C2]">{activeMission.description}</p>
+              <h2 className="mt-1 text-xl font-bold text-[#172C2B]">{activeMission.title}</h2>
+              <p className="mt-2 max-w-3xl text-sm text-[#6F8582]">{activeMission.description}</p>
               {activeMission.completed_at ? (
-                <p className="mt-2 text-xs text-[#39D9A5]">
+                <p className="mt-2 text-xs text-[#087F80]">
                   Completed on {formatDateTime(activeMission.completed_at)}
                 </p>
               ) : null}
@@ -210,9 +210,9 @@ export function MissionSelectionPage() {
 
           {/* Granular Objective Checklist */}
           {checks.length > 0 ? (
-            <div className="space-y-3 border-t border-white/10 pt-5">
+            <div className="space-y-3 border-t border-[#C9E4DE] pt-5">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-[#F5F7FF]">
+                <h3 className="text-sm font-semibold text-[#172C2B]">
                   Required Objectives ({checks.filter((c) => c.is_met).length}/{checks.length} Satisfied)
                 </h3>
                 {activeMission.ready_to_complete ? (
@@ -228,26 +228,26 @@ export function MissionSelectionPage() {
                     key={check.key}
                     className={`rounded-xl border p-4 ${
                       check.is_met
-                        ? 'border-[#39D9A5]/35 bg-[#39D9A5]/10'
-                        : 'border-[#F6B94B]/35 bg-[#F6B94B]/10'
+                        ? 'border-[#12B8AE]/45 bg-[#DDF8F2]'
+                        : 'border-[#12B8AE]/45 bg-[#DDF8F2]'
                     }`}
                   >
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           {check.is_met ? (
-                            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#39D9A5]" />
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#087F80]" />
                           ) : (
-                            <AlertCircle className="h-4 w-4 shrink-0 text-[#F6B94B]" />
+                            <AlertCircle className="h-4 w-4 shrink-0 text-[#087F80]" />
                           )}
-                          <span className="text-sm font-semibold text-[#F5F7FF]">{check.label}</span>
+                          <span className="text-sm font-semibold text-[#172C2B]">{check.label}</span>
                         </div>
-                        <p className="text-xs text-[#C5D1E8]">
+                        <p className="text-xs text-[#172C2B]">
                           <strong>Observed:</strong> {check.current_value} · <strong>Required:</strong>{' '}
                           {check.required_value}
                         </p>
                         {!check.is_met ? (
-                          <p className="text-xs text-[#FDE68A]">
+                          <p className="text-xs text-[#172C2B]">
                             <strong>Missing:</strong> {check.missing_explanation || check.required_action}
                           </p>
                         ) : null}
@@ -256,7 +256,7 @@ export function MissionSelectionPage() {
                       {!check.is_met && activeMission.status !== 'locked' ? (
                         <Link
                           to={`/sessions/${sessionId}/${check.target_route_suffix}`}
-                          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-[#111A2E] px-3 py-1.5 text-xs font-medium text-[#37D6C0] hover:bg-white/10"
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#087F80] hover:bg-[#DDF8F2]"
                         >
                           <span>{ROUTE_LABEL_MAP[check.target_route_suffix] || 'Go to Activity'}</span>
                           <ArrowRight className="h-3.5 w-3.5" />

@@ -18,11 +18,11 @@ import { formatDateTime, formatLabel } from '../lib/format';
 import type { BusinessConcept, ConceptConnectionResponse } from '../types/api';
 
 const DEPT_COLORS: Record<string, string> = {
-  marketing: '#4f46e5',
-  finance: '#059669',
-  operations: '#d97706',
-  hr: '#db2777',
-  technology: '#0284c7',
+  marketing: '#39E6D0',
+  finance: '#12B8AE',
+  operations: '#087F80',
+  hr: '#39E6D0',
+  technology: '#12B8AE',
 };
 
 export function ConnectTheDotsPage() {
@@ -91,17 +91,31 @@ export function ConnectTheDotsPage() {
 
       return {
         id: concept.slug,
-        position: { x: col * 240 + 20, y: row * 125 + 20 },
-        data: { label: `${concept.name}${concept.department_slug ? ` (${formatLabel(concept.department_slug)})` : ''}` },
+        position: { x: col * 255 + 20, y: row * 140 + 20 },
+        data: {
+          label: (
+            <div className="text-left leading-snug">
+              <div className="text-[13px] font-bold text-[#FFFFFF]">{concept.name}</div>
+              {concept.department_slug ? (
+                <div className="mt-1 text-[11px] font-semibold text-[#39E6D0]">
+                  {formatLabel(concept.department_slug)}
+                </div>
+              ) : null}
+            </div>
+          ),
+        },
         style: {
-          background: isSelected ? '#23204a' : '#18243a',
-          border: `2px solid ${isSelected ? '#4f46e5' : color}`,
+          background: isSelected ? '#087F80' : '#0B5552',
+          border: `2px solid ${isSelected ? '#39E6D0' : color}`,
           borderRadius: 12,
-          padding: '10px 14px',
+          padding: '12px 14px',
           fontSize: 12,
           fontWeight: 600,
-          color: '#f5f7ff',
-          width: 205,
+          color: '#FFFFFF',
+          width: 220,
+          boxShadow: isSelected
+            ? '0 0 0 3px rgba(57, 230, 208, 0.35), 0 8px 20px rgba(7, 59, 58, 0.45)'
+            : '0 6px 16px rgba(7, 59, 58, 0.35)',
         },
       };
     });
@@ -114,9 +128,12 @@ export function ConnectTheDotsPage() {
         target: rel.target_concept_slug,
         label: formatLabel(rel.relationship_type),
         animated: false,
-        style: { stroke: '#64748b', strokeWidth: 1.5 },
-        labelStyle: { fontSize: 10, fill: '#475569' },
-        markerEnd: { type: MarkerType.ArrowClosed, color: '#64748b' },
+        style: { stroke: '#39E6D0', strokeWidth: 2 },
+        labelStyle: { fontSize: 11, fontWeight: 700, fill: '#073B3A' },
+        labelBgStyle: { fill: '#DDF8F2', fillOpacity: 0.96, stroke: '#12B8AE', strokeWidth: 1 },
+        labelBgPadding: [6, 3] as [number, number],
+        labelBgBorderRadius: 6,
+        markerEnd: { type: MarkerType.ArrowClosed, color: '#39E6D0' },
       }));
 
     return { nodes: rfNodes, edges: rfEdges };
@@ -140,14 +157,14 @@ export function ConnectTheDotsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#C9E4DE] pb-5 sm:flex-row sm:items-end">
         <div>
-          <Badge variant="indigo">
+          <Badge variant="teal">
             <Network className="h-3.5 w-3.5" />
             <span>Connect the Dots · Interactive Concept Map</span>
           </Badge>
-          <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">QuickBite Business Concept Graph</h1>
-          <p className="mt-1 text-sm text-[#9BA9C2]">
+          <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">QuickBite Business Concept Graph</h1>
+          <p className="mt-1 text-sm text-[#6F8582]">
             Click or drag between concept nodes to propose a causal relationship, then submit your explanation to the live Gemini Concept Connector.
           </p>
         </div>
@@ -156,8 +173,10 @@ export function ConnectTheDotsPage() {
           <button
             type="button"
             onClick={() => setDeptFilter('all')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-              deptFilter === 'all' ? 'bg-[#8B7CFF] text-[#0B1020] text-white' : 'bg-[#111A2E]/80 text-[#CBD5E1] ring-1 ring-white/10'
+            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+              deptFilter === 'all'
+                ? 'bg-[#087F80] text-[#FFFFFF] shadow-sm'
+                : 'bg-[#FFFFFF] text-[#172C2B] ring-1 ring-[#C9E4DE] hover:bg-[#DDF8F2]'
             }`}
           >
             All ({concepts.length})
@@ -167,8 +186,10 @@ export function ConnectTheDotsPage() {
               key={d.id}
               type="button"
               onClick={() => setDeptFilter(d.slug)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
-                deptFilter === d.slug ? 'bg-indigo-600 text-white' : 'bg-[#111A2E]/80 text-[#CBD5E1] ring-1 ring-white/10'
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                deptFilter === d.slug
+                  ? 'bg-[#087F80] text-[#FFFFFF] shadow-sm'
+                  : 'bg-[#FFFFFF] text-[#172C2B] ring-1 ring-[#C9E4DE] hover:bg-[#DDF8F2]'
               }`}
             >
               {d.name}
@@ -179,7 +200,7 @@ export function ConnectTheDotsPage() {
 
       {/* Interactive React Flow Canvas */}
       <Card className="overflow-hidden">
-        <div className="h-[440px] w-full bg-[#0B1020]/70">
+        <div className="h-[460px] w-full bg-[#073B3A]">
           <ReactFlow
             nodes={nodes}
             edges={edges}
@@ -195,9 +216,15 @@ export function ConnectTheDotsPage() {
               }
             }}
           >
-            <Background gap={18} color="#1e293b" />
+            <Background gap={18} color="#12B8AE" />
             <Controls />
-            <MiniMap pannable zoomable />
+            <MiniMap
+              pannable
+              zoomable
+              nodeColor="#39E6D0"
+              maskColor="rgba(7, 59, 58, 0.72)"
+              style={{ backgroundColor: '#0B5552', border: '1px solid #12B8AE' }}
+            />
           </ReactFlow>
         </div>
       </Card>
@@ -206,8 +233,8 @@ export function ConnectTheDotsPage() {
         {/* Propose & Submit Connection Form */}
         <Card className="p-6 lg:col-span-3">
           <div className="mb-4 flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-[#8B7CFF]" />
-            <h2 className="text-lg font-semibold text-[#F5F7FF]">Submit Concept Connection</h2>
+            <Sparkles className="h-5 w-5 text-[#087F80]" />
+            <h2 className="text-lg font-semibold text-[#172C2B]">Submit Concept Connection</h2>
           </div>
 
           {submitMutation.error ? (
@@ -225,7 +252,7 @@ export function ConnectTheDotsPage() {
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="cc-source" className="block text-xs font-semibold uppercase tracking-wide text-[#9BA9C2]">
+                <label htmlFor="cc-source" className="block text-xs font-semibold uppercase tracking-wide text-[#6F8582]">
                   Source concept
                 </label>
                 <select
@@ -233,7 +260,7 @@ export function ConnectTheDotsPage() {
                   required
                   value={sourceSlug}
                   onChange={(e) => setSourceSlug(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-sm text-[#172C2B]"
                 >
                   <option value="">Select source concept...</option>
                   {concepts.map((c) => (
@@ -244,7 +271,7 @@ export function ConnectTheDotsPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="cc-target" className="block text-xs font-semibold uppercase tracking-wide text-[#9BA9C2]">
+                <label htmlFor="cc-target" className="block text-xs font-semibold uppercase tracking-wide text-[#6F8582]">
                   Target concept
                 </label>
                 <select
@@ -252,7 +279,7 @@ export function ConnectTheDotsPage() {
                   required
                   value={targetSlug}
                   onChange={(e) => setTargetSlug(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-sm text-[#172C2B]"
                 >
                   <option value="">Select target concept...</option>
                   {concepts.map((c) => (
@@ -265,7 +292,7 @@ export function ConnectTheDotsPage() {
             </div>
 
             <div>
-              <label htmlFor="cc-exp" className="block text-xs font-semibold uppercase tracking-wide text-[#9BA9C2]">
+              <label htmlFor="cc-exp" className="block text-xs font-semibold uppercase tracking-wide text-[#6F8582]">
                 Explain how these concepts affect each other in QuickBite
               </label>
               <textarea
@@ -276,14 +303,14 @@ export function ConnectTheDotsPage() {
                 value={explanation}
                 onChange={(e) => setExplanation(e.target.value)}
                 placeholder="Explain the causal mechanism and business trade-off (minimum 15 characters)..."
-                className="mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-sm text-[#172C2B]"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitMutation.isPending || !sourceSlug || !targetSlug || sourceSlug === targetSlug}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#087F80] to-[#12B8AE] px-4 py-2.5 text-sm font-semibold text-[#FFFFFF] shadow-sm hover:from-[#073B3A] hover:to-[#087F80] disabled:opacity-60"
             >
               <Send className="h-4 w-4" />
               <span>
@@ -296,7 +323,7 @@ export function ConnectTheDotsPage() {
 
           {/* Real Gemini Concept Connector Feedback */}
           {latestFeedback ? (
-            <div className="mt-6 space-y-4 rounded-xl border border-[#8B7CFF]/35 bg-[#8B7CFF]/15 p-5">
+            <div className="mt-6 space-y-4 rounded-xl border border-[#12B8AE]/45 bg-[#DDF8F2]/65 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   {latestFeedback.feedback.is_connection_accurate ? (
@@ -310,16 +337,16 @@ export function ConnectTheDotsPage() {
                       <span>Needs Refinement</span>
                     </Badge>
                   )}
-                  <span className="text-xs font-semibold text-[#CBD5E1]">
+                  <span className="text-xs font-semibold text-[#172C2B]">
                     {formatLabel(latestFeedback.source_concept_slug)} → {formatLabel(latestFeedback.target_concept_slug)}
                   </span>
                 </div>
-                <span className="text-[11px] text-[#9BA9C2]">
+                <span className="text-[11px] text-[#6F8582]">
                   Model: {latestFeedback.metadata.provider_model || 'Gemini'} · {latestFeedback.metadata.latency_ms}ms
                 </span>
               </div>
 
-              <div className="space-y-2 text-sm text-[#E2E8F0]">
+              <div className="space-y-2 text-sm text-[#172C2B]">
                 <p>
                   <strong>Assessment:</strong> {latestFeedback.feedback.accuracy_assessment}
                 </p>
@@ -330,10 +357,10 @@ export function ConnectTheDotsPage() {
 
               {latestFeedback.feedback.missing_or_weak_links.length > 0 ? (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#F6B94B]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#087F80]">
                     Missing or Weak Links
                   </p>
-                  <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-[#CBD5E1]">
+                  <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-[#172C2B]">
                     {latestFeedback.feedback.missing_or_weak_links.map((item, i) => (
                       <li key={i}>{item}</li>
                     ))}
@@ -343,10 +370,10 @@ export function ConnectTheDotsPage() {
 
               {latestFeedback.feedback.improvement_suggestions.length > 0 ? (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#C4B5FD]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#087F80]">
                     Improvement Suggestions
                   </p>
-                  <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-[#CBD5E1]">
+                  <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-[#172C2B]">
                     {latestFeedback.feedback.improvement_suggestions.map((item, i) => (
                       <li key={i}>{item}</li>
                     ))}
@@ -360,43 +387,43 @@ export function ConnectTheDotsPage() {
         {/* Concept Inspector & Persisted History */}
         <div className="space-y-6 lg:col-span-2">
           <Card className="p-5">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-[#9BA9C2]">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-[#6F8582]">
               Selected Concept Inspector
             </h2>
             {selectedConcept ? (
               <div className="mt-3 space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-base font-bold text-[#F5F7FF]">{selectedConcept.name}</h3>
+                  <h3 className="text-base font-bold text-[#172C2B]">{selectedConcept.name}</h3>
                   <Badge variant="slate">{formatLabel(selectedConcept.category)}</Badge>
                 </div>
-                <p className="text-sm text-[#CBD5E1]">{selectedConcept.summary}</p>
+                <p className="text-sm text-[#172C2B]">{selectedConcept.summary}</p>
                 {selectedConcept.formula_expression ? (
-                  <p className="rounded-lg bg-white/10 p-2 font-mono text-xs text-[#E2E8F0]">
+                  <p className="rounded-lg border border-[#C9E4DE] bg-[#F3FAF8] p-2 font-mono text-xs text-[#073B3A]">
                     {selectedConcept.formula_expression}
                   </p>
                 ) : null}
               </div>
             ) : (
-              <p className="mt-2 text-sm text-[#9BA9C2]">
+              <p className="mt-2 text-sm text-[#6F8582]">
                 Click any node in the React Flow graph to inspect its definition and formula.
               </p>
             )}
           </Card>
 
           <Card className="p-5">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-[#9BA9C2]">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-[#6F8582]">
               Persisted Connection History ({historyQuery.data?.length ?? 0})
             </h2>
             <div className="mt-3 space-y-2.5 max-h-72 overflow-y-auto">
               {(historyQuery.data ?? []).length === 0 ? (
-                <p className="text-xs text-[#9BA9C2]">
+                <p className="text-xs text-[#6F8582]">
                   No saved concept connections yet. Submit one to persist it to PostgreSQL.
                 </p>
               ) : (
                 (historyQuery.data ?? []).map((item) => (
-                  <div key={item.id} className="rounded-lg border border-white/10 p-3 text-xs">
-                    <p className="font-semibold text-[#F5F7FF]">{item.user_prompt}</p>
-                    <p className="mt-1 text-[11px] text-[#9BA9C2]">
+                  <div key={item.id} className="rounded-lg border border-[#C9E4DE] bg-[#F3FAF8] p-3 text-xs">
+                    <p className="font-semibold text-[#172C2B]">{item.user_prompt}</p>
+                    <p className="mt-1 text-[11px] text-[#6F8582]">
                       Turn {item.turn_number} · {item.provider_model} · {formatDateTime(item.created_at)}
                     </p>
                   </div>

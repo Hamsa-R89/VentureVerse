@@ -20,8 +20,8 @@ const AGENT_META: Record<
     subtitle: 'Knowledge Graph & Causal Systems Guide',
     description:
       'Evaluates how QuickBite departments and business concepts drive each other using your persisted PostgreSQL concept graph.',
-    accent: 'text-[#37D6C0]',
-    ring: 'from-[#37D6C0]/30 to-[#8B7CFF]/20 border-[#37D6C0]/40',
+    accent: 'text-[#087F80]',
+    ring: 'from-[#12B8AE]/30 to-[#087F80]/20 border-[#12B8AE]/45',
     icon: BrainCircuit,
   },
   business_mentor: {
@@ -29,8 +29,8 @@ const AGENT_META: Record<
     subtitle: 'Strategic Trade-Off Coach',
     description:
       'Guides decisions with Socratic questions and contextual hints grounded strictly in your persisted business state — never fabricating numbers.',
-    accent: 'text-[#A78BFA]',
-    ring: 'from-[#8B7CFF]/35 to-[#37D6C0]/20 border-[#8B7CFF]/45',
+    accent: 'text-[#087F80]',
+    ring: 'from-[#087F80]/35 to-[#12B8AE]/20 border-[#12B8AE]/45',
     icon: MessageSquare,
   },
   learning_evaluator: {
@@ -38,8 +38,8 @@ const AGENT_META: Record<
     subtitle: '5-Criterion Rubric & Mastery Assessor',
     description:
       'Scores your explanations and reflections across all 5 VentureVerse rubric criteria and maps evidence-gated mastery across 3 progress dimensions.',
-    accent: 'text-[#39D9A5]',
-    ring: 'from-[#39D9A5]/30 to-[#8B7CFF]/20 border-[#39D9A5]/40',
+    accent: 'text-[#087F80]',
+    ring: 'from-[#087F80]/30 to-[#087F80]/20 border-[#12B8AE]/45',
     icon: Award,
   },
 };
@@ -74,15 +74,15 @@ export function AICharacterCard({
           }`}
         >
           <Icon className={`h-6 w-6 ${meta.accent}`} />
-          <Sparkles className="absolute -right-1 -top-1 h-3.5 w-3.5 text-[#A78BFA]" />
+          <Sparkles className="absolute -right-1 -top-1 h-3.5 w-3.5 text-[#087F80]" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-[#F5F7FF]">{meta.name}</h3>
+            <h3 className="text-sm font-bold text-[#172C2B]">{meta.name}</h3>
             <StatusIndicator status={statusMap[status].dot} label={statusMap[status].text} />
           </div>
-          <p className="mt-0.5 text-xs font-medium text-[#A78BFA]">{meta.subtitle}</p>
-          <p className="mt-1.5 text-xs leading-relaxed text-[#9BA9C2]">
+          <p className="mt-0.5 text-xs font-medium text-[#087F80]">{meta.subtitle}</p>
+          <p className="mt-1.5 text-xs leading-relaxed text-[#6F8582]">
             {message || meta.description}
           </p>
           {!compact ? (

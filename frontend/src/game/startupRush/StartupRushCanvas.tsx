@@ -29,7 +29,7 @@ function buildEntityMesh(ent: RushTrackEntity): THREE.Group {
       const orb = new THREE.Mesh(
         new THREE.IcosahedronGeometry(0.42, 0),
         new THREE.MeshStandardMaterial({
-          color: '#37d6c0',
+          color: '#38e8da',
           emissive: '#06b6d4',
           emissiveIntensity: 0.75,
           roughness: 0.2,
@@ -43,7 +43,7 @@ function buildEntityMesh(ent: RushTrackEntity): THREE.Group {
       const gem = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.48, 0),
         new THREE.MeshStandardMaterial({
-          color: '#f6c453',
+          color: '#38e8da',
           emissive: '#f59e0b',
           emissiveIntensity: 0.85,
           roughness: 0.15,
@@ -57,7 +57,7 @@ function buildEntityMesh(ent: RushTrackEntity): THREE.Group {
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(0.42, 0.11, 10, 20),
         new THREE.MeshStandardMaterial({
-          color: '#39d9a5',
+          color: '#20d6c9',
           emissive: '#10b981',
           emissiveIntensity: 0.9,
           roughness: 0.2,
@@ -74,7 +74,7 @@ function buildEntityMesh(ent: RushTrackEntity): THREE.Group {
     // Low hurdle — jump over it
     const postMat = new THREE.MeshStandardMaterial({ color: '#334155', metalness: 0.6, roughness: 0.35 });
     const barMat = new THREE.MeshStandardMaterial({
-      color: '#f6b94b',
+      color: '#20d6c9',
       emissive: '#ea580c',
       emissiveIntensity: 0.75,
       roughness: 0.3,
@@ -94,7 +94,7 @@ function buildEntityMesh(ent: RushTrackEntity): THREE.Group {
     // Overhead beam — slide underneath it!
     const pillarMat = new THREE.MeshStandardMaterial({ color: '#475569', metalness: 0.6, roughness: 0.35 });
     const topMat = new THREE.MeshStandardMaterial({
-      color: '#a78bfa',
+      color: '#38e8da',
       emissive: '#7c3aed',
       emissiveIntensity: 0.8,
       roughness: 0.25,
@@ -175,17 +175,17 @@ export function StartupRushCanvas({
     camera.lookAt(0, 1.4, -12);
 
     // Cyberpunk-clean Startup City Lighting
-    scene.add(new THREE.HemisphereLight('#c7d2fe', '#0b1020', 1.15));
+    scene.add(new THREE.HemisphereLight('#c7d2fe', '#071c20', 1.15));
     const sun = new THREE.DirectionalLight('#f8fafc', 1.55);
     sun.position.set(8, 16, 10);
     sun.castShadow = true;
     scene.add(sun);
 
-    const cyanFill = new THREE.PointLight('#37d6c0', 2.2, 26);
+    const cyanFill = new THREE.PointLight('#38e8da', 2.2, 26);
     cyanFill.position.set(-5, 4, -8);
     scene.add(cyanFill);
 
-    const violetFill = new THREE.PointLight('#8b7cff', 2.0, 26);
+    const violetFill = new THREE.PointLight('#20d6c9', 2.0, 26);
     violetFill.position.set(5, 4, -18);
     scene.add(violetFill);
 
@@ -221,7 +221,7 @@ export function StartupRushCanvas({
 
     // Scrolling Speed Markers on Road
     const dashStrips: THREE.Mesh[] = [];
-    const dashMat = new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.28 });
+    const dashMat = new THREE.MeshBasicMaterial({ color: '#a8e7f5', transparent: true, opacity: 0.28 });
     for (let i = 0; i < 14; i += 1) {
       const strip = new THREE.Mesh(new THREE.PlaneGeometry(roadWidth - 0.6, 0.18), dashMat);
       strip.rotation.x = -Math.PI / 2;
@@ -308,7 +308,7 @@ export function StartupRushCanvas({
     const shieldSphere = new THREE.Mesh(
       new THREE.SphereGeometry(1.05, 16, 14),
       new THREE.MeshBasicMaterial({
-        color: '#39d9a5',
+        color: '#20d6c9',
         transparent: true,
         opacity: 0.22,
         wireframe: true,
@@ -489,10 +489,10 @@ export function StartupRushCanvas({
 
   if (!webglOk) {
     return (
-      <div className="flex h-full min-h-[480px] items-center justify-center rounded-3xl border border-white/10 bg-[#070D1F] p-8 text-center">
+      <div className="flex h-full min-h-[480px] items-center justify-center rounded-3xl border border-white/10 bg-[#071c20] p-8 text-center">
         <div className="max-w-md space-y-2">
-          <h2 className="text-lg font-bold text-[#F5F7FF]">WebGL Required for 3D Startup Rush</h2>
-          <p className="text-xs text-[#9BA9C2]">
+          <h2 className="text-lg font-bold text-[#f3fafc]">WebGL Required for 3D Startup Rush</h2>
+          <p className="text-xs text-[#b7ccd1]">
             Enable hardware acceleration / WebGL in Microsoft Edge to play the 3D endless-runner mode.
           </p>
         </div>

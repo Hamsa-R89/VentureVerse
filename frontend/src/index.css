@@ -2,28 +2,36 @@
 @import "@xyflow/react/dist/style.css";
 
 :root {
-  --vv-bg-deep: #0b1020;
-  --vv-bg-secondary: #111a2e;
-  --vv-bg-elevated: #16223b;
-  --vv-bg-navy: #0b132b;
-  --vv-accent-primary: #10b981;
-  --vv-accent-violet: #8b7cff;
-  --vv-accent-secondary: #37d6c0;
-  --vv-accent-gold: #f6c453;
-  --vv-positive: #39d9a5;
-  --vv-warning: #f6b94b;
-  --vv-critical: #ff647c;
-  --vv-text-primary: #f5f7ff;
-  --vv-text-secondary: #9ba9c2;
+  /* Teal Fusion Core Palette */
+  --vv-dark-teal: #073b3a;
+  --vv-secondary-teal: #0b5552;
+  --vv-ocean-teal: #087f80;
+  --vv-primary-teal: #12b8ae;
+  --vv-electric-aqua: #39e6d0;
+  --vv-soft-mint: #ddf8f2;
+  --vv-pale-bg: #f3faf8;
+  --vv-white: #ffffff;
+  --vv-graphite: #172c2b;
+  --vv-muted: #6f8582;
+  --vv-border: #c9e4de;
+  --vv-glass-surface: rgba(255, 255, 255, 0.88);
+  --vv-dark-glass: rgba(7, 59, 58, 0.9);
+
+  /* Semantic aliases */
+  --vv-positive: #087f80;
+  --vv-warning: #0b5552;
+  --vv-critical: #d9435f;
+  --vv-text-primary: #172c2b;
+  --vv-text-secondary: #6f8582;
 }
 
 @layer base {
   html,
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: var(--vv-bg-deep);
-    color: var(--vv-text-primary);
-    color-scheme: dark;
+    background-color: var(--vv-pale-bg);
+    color: var(--vv-graphite);
+    color-scheme: light;
   }
 
   h1,
@@ -32,78 +40,97 @@
   h4 {
     font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
     letter-spacing: -0.015em;
-    color: var(--vv-text-primary);
+    color: var(--vv-graphite);
   }
 
   input,
   select,
   textarea {
-    background-color: rgba(8, 13, 28, 0.84);
-    color: #f5f7ff;
-    border-color: rgba(139, 124, 255, 0.24);
+    background-color: var(--vv-white);
+    color: var(--vv-graphite);
+    border-color: var(--vv-border);
   }
 
   input::placeholder,
   textarea::placeholder {
-    color: #64748b;
+    color: var(--vv-muted);
   }
 
   input:focus,
   select:focus,
   textarea:focus {
     outline: none;
-    border-color: #8b7cff;
-    box-shadow: 0 0 0 3px rgba(139, 124, 255, 0.24);
+    border-color: var(--vv-primary-teal);
+    box-shadow: 0 0 0 3px rgba(18, 184, 174, 0.22);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #f3faf8;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #c9e4de;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #12b8ae;
   }
 }
 
 .vv-ambient-bg {
   background:
-    radial-gradient(circle at 12% 10%, rgba(139, 124, 255, 0.2), transparent 38%),
-    radial-gradient(circle at 88% 14%, rgba(55, 214, 192, 0.14), transparent 36%),
-    radial-gradient(circle at 52% 92%, rgba(167, 139, 250, 0.14), transparent 44%),
-    linear-gradient(180deg, #080d1c 0%, #0d142c 52%, #080d1c 100%);
+    radial-gradient(circle at 10% 8%, rgba(57, 230, 208, 0.16), transparent 36%),
+    radial-gradient(circle at 90% 12%, rgba(18, 184, 174, 0.12), transparent 34%),
+    radial-gradient(circle at 50% 94%, rgba(221, 248, 242, 0.72), transparent 46%),
+    linear-gradient(180deg, #ffffff 0%, #f3faf8 54%, #ddf8f2 100%);
 }
 
 .vv-glass {
-  background: rgba(17, 24, 52, 0.74);
+  background: rgba(255, 255, 255, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  box-shadow: 0 12px 32px rgba(3, 7, 18, 0.48);
+  border: 1px solid #c9e4de;
+  box-shadow: 0 10px 28px rgba(7, 59, 58, 0.07);
 }
 
 .vv-glass-elevated {
-  background: linear-gradient(145deg, rgba(24, 34, 70, 0.88), rgba(15, 22, 46, 0.84));
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(243, 250, 248, 0.92));
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(139, 124, 255, 0.32);
-  box-shadow: 0 18px 44px rgba(3, 7, 18, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(18, 184, 174, 0.35);
+  box-shadow: 0 14px 36px rgba(7, 59, 58, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .vv-quest-card {
-  background: linear-gradient(160deg, rgba(24, 34, 70, 0.86), rgba(12, 18, 38, 0.9));
-  border: 1px solid rgba(139, 124, 255, 0.28);
-  box-shadow: 0 14px 36px rgba(4, 8, 22, 0.52);
+  background: linear-gradient(160deg, #ffffff 0%, #f3faf8 100%);
+  border: 1px solid #c9e4de;
+  box-shadow: 0 10px 26px rgba(7, 59, 58, 0.08);
   transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .vv-quest-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(55, 214, 192, 0.5);
-  box-shadow: 0 18px 42px rgba(55, 214, 192, 0.14);
+  border-color: #12b8ae;
+  box-shadow: 0 14px 32px rgba(18, 184, 174, 0.16);
 }
 
 .vv-hud-pill {
-  background: rgba(17, 24, 52, 0.88);
-  border: 1px solid rgba(139, 124, 255, 0.28);
-  box-shadow: 0 4px 14px rgba(3, 7, 18, 0.35);
+  background: rgba(7, 59, 58, 0.92);
+  border: 1px solid rgba(57, 230, 208, 0.42);
+  box-shadow: 0 4px 14px rgba(7, 59, 58, 0.28);
+  color: #ffffff;
 }
 
 .vv-gold-badge {
-  background: linear-gradient(135deg, rgba(246, 196, 83, 0.2), rgba(246, 185, 75, 0.08));
-  border: 1px solid rgba(246, 196, 83, 0.45);
-  color: #fde68a;
+  background: linear-gradient(135deg, #087f80, #12b8ae);
+  border: 1px solid rgba(57, 230, 208, 0.55);
+  color: #ffffff;
 }
 
 @keyframes vvFloatSlow {
@@ -123,10 +150,18 @@
   font-family: 'Inter', system-ui, sans-serif;
 }
 
+.react-flow__node-default {
+  color: #ffffff;
+}
+
 .react-flow__controls button {
-  background-color: #182246 !important;
-  color: #f5f7ff !important;
-  border-color: rgba(148, 163, 184, 0.2) !important;
+  background-color: #ffffff !important;
+  color: #073b3a !important;
+  border-color: #c9e4de !important;
+}
+
+.react-flow__controls button:hover {
+  background-color: #ddf8f2 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

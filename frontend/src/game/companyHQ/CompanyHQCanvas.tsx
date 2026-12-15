@@ -261,7 +261,7 @@ function furnishRoom(
     addBookshelf(g, cx + 7.5, backZ - 0.35, mats);
     const screen = new THREE.Mesh(
       new THREE.BoxGeometry(4.4, 1.6, 0.08),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x7c3aed, emissiveIntensity: 0.35 }),
+      new THREE.MeshStandardMaterial({ color: 0x071c20, emissive: 0x12b8b0, emissiveIntensity: 0.35 }),
     );
     screen.position.set(cx, 1.85, backZ - 0.15);
     g.add(screen);
@@ -322,8 +322,8 @@ export function CompanyHQCanvas({
     const signTextures: THREE.Texture[] = [];
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(dayMode ? 0xdbeafe : 0x0f172a);
-    scene.fog = new THREE.FogExp2(dayMode ? 0xe0f2fe : 0x0f172a, 0.008);
+    scene.background = new THREE.Color(dayMode ? 0xe8faff : 0x071c20);
+    scene.fog = new THREE.FogExp2(dayMode ? 0xe8faff : 0x071c20, 0.008);
 
     const width = container.clientWidth || 1040;
     const height = container.clientHeight || 580;
@@ -333,7 +333,7 @@ export function CompanyHQCanvas({
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = dayMode ? 1.08 : 0.96;
     container.innerHTML = '';
@@ -341,13 +341,13 @@ export function CompanyHQCanvas({
 
     // Warm Architectural Daylight + Interior Recessed Lighting
     const hemi = new THREE.HemisphereLight(
-      dayMode ? 0xfffdf7 : 0x93c5fd,
-      dayMode ? 0xbdb5a8 : 0x1e293b,
+      dayMode ? 0xf3fafc : 0xa8e7f5,
+      dayMode ? 0xbdb5a8 : 0x0b262b,
       dayMode ? 1.25 : 0.72,
     );
     scene.add(hemi);
 
-    const sun = new THREE.DirectionalLight(dayMode ? 0xfff7ed : 0xc7d2fe, dayMode ? 1.35 : 0.85);
+    const sun = new THREE.DirectionalLight(dayMode ? 0xf3fafc : 0xc8f4ff, dayMode ? 1.35 : 0.85);
     sun.position.set(16, 28, 12);
     sun.castShadow = true;
     sun.shadow.mapSize.width = 1024;
@@ -733,12 +733,20 @@ export function CompanyHQCanvas({
       signTextures.forEach((t) => t.dispose());
       mats.dispose();
       renderer.dispose();
+      try {
+        renderer.forceContextLoss();
+      } catch {
+        // ignore if context already lost
+      }
+      if (renderer.domElement.parentNode) {
+        renderer.domElement.parentNode.removeChild(renderer.domElement);
+      }
     };
   }, [webglOk, controllerRef, activeFloor, employees, roomActivity, dayMode]);
 
   if (!webglOk) {
     return (
-      <div className="flex h-[560px] items-center justify-center rounded-2xl border border-white/10 bg-[#0B1020] p-6 text-center text-sm text-[#9BA9C2]">
+      <div className="flex h-[560px] items-center justify-center rounded-2xl border border-white/10 bg-[#071c20] p-6 text-center text-sm text-[#b7ccd1]">
         WebGL is unavailable. Use the Workstation Terminal and Floor/Room buttons to operate your startup.
       </div>
     );

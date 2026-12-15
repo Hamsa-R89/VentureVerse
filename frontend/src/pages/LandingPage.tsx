@@ -19,17 +19,17 @@ export function LandingPage() {
   const [previewBuilding, setPreviewBuilding] = useState<SceneBuilding | null>(null);
 
   return (
-    <div className="vv-ambient-bg min-h-screen text-[#F5F7FF]">
+    <div className="vv-ambient-bg min-h-screen text-[#172C2B]">
       {/* Adventure Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#8B7CFF]/20 bg-[#080D1C]/85 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-[#12B8AE]/45 bg-[#FFFFFF] backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 lg:px-8">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#8B7CFF] via-[#A78BFA] to-[#37D6C0] text-xs font-extrabold text-[#080D1C] shadow-[0_0_20px_rgba(139,124,255,0.55)]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#087F80] via-[#12B8AE] to-[#12B8AE] text-xs font-extrabold text-[#080D1C] shadow-[0_0_20px_rgba(139,124,255,0.55)]">
               VV
             </span>
             <div>
-              <span className="text-lg font-extrabold tracking-tight text-[#F5F7FF]">VentureVerse</span>
-              <span className="ml-2 hidden rounded-full bg-[#8B7CFF]/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#C4B5FD] sm:inline">
+              <span className="text-lg font-extrabold tracking-tight text-[#172C2B]">VentureVerse</span>
+              <span className="ml-2 hidden rounded-full bg-[#DDF8F2] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#087F80] sm:inline">
                 3D Startup Adventure
               </span>
             </div>
@@ -38,7 +38,7 @@ export function LandingPage() {
           <div className="flex items-center gap-3">
             <Link
               to="/login"
-              className="rounded-xl px-4 py-2 text-xs font-semibold text-[#C5D1E8] transition hover:bg-white/5 hover:text-[#F5F7FF]"
+              className="rounded-xl px-4 py-2 text-xs font-semibold text-[#172C2B] transition hover:bg-[#FFFFFF] hover:text-[#172C2B]"
             >
               Sign in
             </Link>
@@ -66,16 +66,16 @@ export function LandingPage() {
               </span>
             </div>
 
-            <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#F5F7FF] sm:text-5xl">
+            <h1 className="text-4xl font-extrabold leading-[1.08] tracking-tight text-[#172C2B] sm:text-5xl">
               Don&apos;t Just Learn Business.{' '}
-              <span className="bg-gradient-to-r from-[#A78BFA] via-[#8B7CFF] to-[#37D6C0] bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#12B8AE] via-[#087F80] to-[#12B8AE] bg-clip-text text-transparent">
                 Experience It.
               </span>
             </h1>
 
-            <p className="text-base leading-relaxed text-[#C5D1E8]">
+            <p className="text-base leading-relaxed text-[#172C2B]">
               Explore a living 3D miniature startup campus, master real business operations in our guided{' '}
-              <strong className="text-[#37D6C0]">QuickBite Bengaluru</strong> tutorial, or launch your own
+              <strong className="text-[#087F80]">QuickBite Bengaluru</strong> tutorial, or launch your own
               venture across SaaS, FinTech, EdTech, E-commerce, AgriTech, and more—backed by a deterministic
               financial engine and live Google Gemini mentors.
             </p>
@@ -105,8 +105,8 @@ export function LandingPage() {
                 { label: 'Simulation', value: '100% Real Math' },
               ].map((s) => (
                 <div key={s.label} className="vv-hud-pill rounded-2xl px-3 py-2.5 text-center">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#9BA9C2]">{s.label}</p>
-                  <p className="mt-0.5 text-xs font-bold text-[#F5F7FF]">{s.value}</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6F8582]">{s.label}</p>
+                  <p className="mt-0.5 text-xs font-bold text-[#172C2B]">{s.value}</p>
                 </div>
               ))}
             </div>
@@ -124,11 +124,11 @@ export function LandingPage() {
             {previewBuilding ? (
               <GlassPanel className="flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs">
                 <div>
-                  <span className="font-bold text-[#37D6C0]">{previewBuilding.name}</span>
+                  <span className="font-bold text-[#087F80]">{previewBuilding.name}</span>
                   <span className="mx-2 text-slate-600">·</span>
-                  <span className="text-[#C5D1E8]">{previewBuilding.subtitle}</span>
+                  <span className="text-[#172C2B]">{previewBuilding.subtitle}</span>
                 </div>
-                <Link to="/register" className="font-semibold text-[#A78BFA] hover:underline">
+                <Link to="/register" className="font-semibold text-[#087F80] hover:underline">
                   Enter world →
                 </Link>
               </GlassPanel>
@@ -146,7 +146,7 @@ export function LandingPage() {
             <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">
               Learn on QuickBite. Build Your Own Empire.
             </h2>
-            <p className="mx-auto mt-2 max-w-2xl text-sm text-[#9BA9C2]">
+            <p className="mx-auto mt-2 max-w-2xl text-sm text-[#6F8582]">
               Every beginner starts with crystal-clear guidance—one screen, one task, one verified outcome at a time.
             </p>
           </div>
@@ -157,8 +157,8 @@ export function LandingPage() {
                 <BookOpen className="h-3.5 w-3.5" />
                 <span>Path A · Beginner Tutorial World</span>
               </Badge>
-              <h3 className="mt-3 text-xl font-bold text-[#F5F7FF]">QuickBite Bengaluru Guided Tutorial</h3>
-              <p className="mt-2 text-sm text-[#C5D1E8]">
+              <h3 className="mt-3 text-xl font-bold text-[#172C2B]">QuickBite Bengaluru Guided Tutorial</h3>
+              <p className="mt-2 text-sm text-[#172C2B]">
                 Start with ₹5,00,000 seed capital and learn step-by-step how Finance, Marketing, Operations, HR, and
                 Technology work together through 9 interactive lessons and real verified missions.
               </p>
@@ -177,8 +177,8 @@ export function LandingPage() {
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Path B · Startup Idea Studio</span>
               </Badge>
-              <h3 className="mt-3 text-xl font-bold text-[#F5F7FF]">Create &amp; Operate Your Own Startup</h3>
-              <p className="mt-2 text-sm text-[#C5D1E8]">
+              <h3 className="mt-3 text-xl font-bold text-[#172C2B]">Create &amp; Operate Your Own Startup</h3>
+              <p className="mt-2 text-sm text-[#172C2B]">
                 Bring your own idea in SaaS, FinTech, EdTech, E-commerce, AgriTech, or any custom industry. Generate
                 an editable AI Business Model Canvas, customize assumptions, and run real simulation turns.
               </p>
@@ -231,13 +231,13 @@ export function LandingPage() {
             ].map(({ icon: Icon, step, title, desc }) => (
               <GlassPanel key={title} className="vv-quest-card rounded-2xl p-5">
                 <div className="flex items-center justify-between">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#8B7CFF]/20 text-[#A78BFA]">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#DDF8F2] text-[#087F80]">
                     <Icon className="h-4 w-4" />
                   </div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#37D6C0]">{step}</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#087F80]">{step}</span>
                 </div>
-                <h3 className="mt-3 text-sm font-bold text-[#F5F7FF]">{title}</h3>
-                <p className="mt-1.5 text-xs text-[#9BA9C2]">{desc}</p>
+                <h3 className="mt-3 text-sm font-bold text-[#172C2B]">{title}</h3>
+                <p className="mt-1.5 text-xs text-[#6F8582]">{desc}</p>
               </GlassPanel>
             ))}
           </div>
@@ -270,10 +270,10 @@ export function LandingPage() {
             <span className="vv-gold-badge rounded-full px-3 py-0.5 text-[11px] font-bold">
               Free Local &amp; Classroom Edition
             </span>
-            <h2 className="mt-2 text-2xl font-extrabold text-[#F5F7FF]">
+            <h2 className="mt-2 text-2xl font-extrabold text-[#172C2B]">
               Ready to launch your first startup world?
             </h2>
-            <p className="mt-1 text-sm text-[#9BA9C2]">
+            <p className="mt-1 text-sm text-[#6F8582]">
               Create a Student or Educator account in seconds and step straight into the 3D Startup Universe.
             </p>
           </div>

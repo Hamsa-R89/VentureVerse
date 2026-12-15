@@ -61,13 +61,13 @@ export function CompareSessionsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="border-b border-white/10 pb-5">
+      <div className="border-b border-[#C9E4DE] pb-5">
         <Badge variant="indigo">
           <GitCompare className="h-3.5 w-3.5" />
           <span>Replay & Strategy Comparison</span>
         </Badge>
-        <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Compare QuickBite Strategies</h1>
-        <p className="mt-1 text-sm text-[#9BA9C2]">
+        <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">Compare QuickBite Strategies</h1>
+        <p className="mt-1 text-sm text-[#6F8582]">
           Select 2 to 4 compatible sessions to compare deterministic cash, revenue, profit, operations, and learning evaluations side-by-side.
         </p>
       </div>
@@ -79,7 +79,7 @@ export function CompareSessionsPage() {
         />
       ) : (
         <Card className="p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#9BA9C2]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#6F8582]">
             Select 2–4 Sessions ({selectedIds.length} selected)
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -92,8 +92,8 @@ export function CompareSessionsPage() {
                   onClick={() => toggleSelection(s.id)}
                   className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-all ${
                     checked
-                      ? 'border-indigo-600 bg-indigo-50 text-[#C4B5FD] ring-2 ring-indigo-600/20'
-                      : 'border-white/10 bg-[#111A2E]/80 text-[#CBD5E1] hover:bg-[#0B1020]/70'
+                      ? 'border-[#FFFFFF] bg-indigo-50 text-[#087F80] ring-2 ring-[#FFFFFF]/20'
+                      : 'border-[#C9E4DE] bg-[#FFFFFF] text-[#172C2B] hover:bg-[#FFFFFF]'
                   }`}
                 >
                   Session #{s.session_number} · Turn {s.current_turn} ({formatLabel(s.status)})
@@ -112,27 +112,27 @@ export function CompareSessionsPage() {
           <InfoCallout title="Educational Simulation Disclaimer">{comparison.disclaimer}</InfoCallout>
 
           <Card className="p-6">
-            <h2 className="text-base font-semibold text-[#F5F7FF]">Financial Comparison</h2>
+            <h2 className="text-base font-semibold text-[#172C2B]">Financial Comparison</h2>
             <div className="mt-4 h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#087F80" />
                   <XAxis dataKey="name" tick={{ fontSize: 12 }} />
                   <YAxis tick={{ fontSize: 12 }} />
                   <Tooltip formatter={(v: number) => formatINR(v)} />
                   <Legend />
-                  <Bar dataKey="cash" name="Final Cash" fill="#4f46e5" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="revenue" name="Revenue" fill="#10b981" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="profit" name="Net Profit" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="cash" name="Final Cash" fill="#087F80" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="revenue" name="Revenue" fill="#12B8AE" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="profit" name="Net Profit" fill="#087F80" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </Card>
 
           <Card className="overflow-x-auto p-6">
-            <h2 className="mb-4 text-base font-semibold text-[#F5F7FF]">Side-by-Side Metrics</h2>
+            <h2 className="mb-4 text-base font-semibold text-[#172C2B]">Side-by-Side Metrics</h2>
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/10 text-xs uppercase text-[#9BA9C2]">
+              <thead className="border-b border-[#C9E4DE] text-xs uppercase text-[#6F8582]">
                 <tr>
                   <th className="py-2 pr-4">Session</th>
                   <th className="py-2 pr-4">Final Cash</th>
@@ -142,14 +142,14 @@ export function CompareSessionsPage() {
                   <th className="py-2">Avg Eval</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/10">
+              <tbody className="divide-y divide-[#C9E4DE]">
                 {comparison.sessions.map((s) => (
                   <tr key={s.session_id}>
-                    <td className="py-2.5 pr-4 font-bold text-[#F5F7FF]">#{s.session_number}</td>
+                    <td className="py-2.5 pr-4 font-bold text-[#172C2B]">#{s.session_number}</td>
                     <td className="py-2.5 pr-4 tabular-nums">{formatINR(s.final_cash_balance)}</td>
                     <td className="py-2.5 pr-4 tabular-nums">{formatINR(s.cumulative_revenue)}</td>
                     <td className="py-2.5 pr-4 tabular-nums">{s.total_orders}</td>
-                    <td className="py-2.5 pr-4 text-xs text-[#9BA9C2]">
+                    <td className="py-2.5 pr-4 text-xs text-[#6F8582]">
                       {s.decisions_count} / {s.campaigns_launched} / {s.crises_responded}
                     </td>
                     <td className="py-2.5 tabular-nums">
@@ -163,23 +163,23 @@ export function CompareSessionsPage() {
 
           {comparison.deltas_vs_baseline.map((delta) => (
             <Card key={delta.compared_session_id} className="p-5">
-              <h3 className="text-sm font-bold text-[#F5F7FF]">Deltas vs. Baseline Session</h3>
+              <h3 className="text-sm font-bold text-[#172C2B]">Deltas vs. Baseline Session</h3>
               <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 {Object.entries(delta.financial_deltas).map(([key, md]) => (
-                  <div key={key} className="rounded-lg bg-[#0B1020]/70 p-3 text-xs ring-1 ring-white/10">
-                    <p className="font-semibold text-[#9BA9C2]">{formatLabel(key)}</p>
-                    <p className="mt-1 text-sm font-bold text-[#F5F7FF] tabular-nums">
+                  <div key={key} className="rounded-lg bg-[#FFFFFF] p-3 text-xs ring-1 ring-white/10">
+                    <p className="font-semibold text-[#6F8582]">{formatLabel(key)}</p>
+                    <p className="mt-1 text-sm font-bold text-[#172C2B] tabular-nums">
                       {toNumber(md.absolute_diff) >= 0 ? '+' : ''}
                       {formatINR(md.absolute_diff)}
                     </p>
-                    <p className="text-[11px] text-[#9BA9C2]">
+                    <p className="text-[11px] text-[#6F8582]">
                       Change: {md.percent_change !== null ? formatPercent(md.percent_change) : 'N/A (zero baseline)'}
                     </p>
                   </div>
                 ))}
               </div>
               {delta.strategy_notes.length > 0 ? (
-                <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-[#CBD5E1]">
+                <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-[#172C2B]">
                   {delta.strategy_notes.map((n, i) => (
                     <li key={i}>{n}</li>
                   ))}

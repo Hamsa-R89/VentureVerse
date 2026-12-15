@@ -169,13 +169,13 @@ export function MarketingArenaPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <div className="border-b border-white/10 pb-5">
+      <div className="border-b border-[#C9E4DE] pb-5">
         <Badge variant="teal">
           <Megaphone className="h-3.5 w-3.5" />
           <span>Marketing Control Room · ₹1,00,000 Budget</span>
         </Badge>
-        <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Plan, Edit &amp; Launch Campaigns</h1>
-        <p className="mt-1 text-sm text-[#9BA9C2]">
+        <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">Plan, Edit &amp; Launch Campaigns</h1>
+        <p className="mt-1 text-sm text-[#6F8582]">
           Allocate up to ₹1,00,000 across your startup channels, validate deterministic estimates, save/edit drafts, and launch directly into the simulation engine.
         </p>
       </div>
@@ -189,7 +189,7 @@ export function MarketingArenaPage() {
           `Active Channels: ${activeAllocations.length}`,
           `Persisted Campaigns: ${campaigns.length}`,
         ]}
-        accentColor="#37d6c0"
+        accentColor="#12B8AE"
         height={210}
       />
 
@@ -201,22 +201,22 @@ export function MarketingArenaPage() {
       <GlassPanel elevated className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="text-lg font-semibold text-[#F5F7FF]">
+            <h2 className="text-lg font-semibold text-[#172C2B]">
               {editingDraftId ? 'Edit Draft Campaign' : 'Create New Campaign'}
             </h2>
             {editingDraftId ? (
               <button
                 type="button"
                 onClick={() => setEditingDraftId(null)}
-                className="text-xs font-semibold text-[#9BA9C2] hover:text-[#F5F7FF]"
+                className="text-xs font-semibold text-[#6F8582] hover:text-[#172C2B]"
               >
                 (Start fresh)
               </button>
             ) : null}
           </div>
-          <div className="text-xs font-semibold text-[#9BA9C2]">
+          <div className="text-xs font-semibold text-[#6F8582]">
             Allocated:{' '}
-            <span className={totalAllocated > MAX_CAMPAIGN_BUDGET ? 'text-[#FF647C]' : 'text-[#37D6C0]'}>
+            <span className={totalAllocated > MAX_CAMPAIGN_BUDGET ? 'text-[#F43F5E]' : 'text-[#087F80]'}>
               {formatINR(totalAllocated)}
             </span>{' '}
             / {formatINR(MAX_CAMPAIGN_BUDGET)}
@@ -225,7 +225,7 @@ export function MarketingArenaPage() {
 
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           <div>
-            <label htmlFor="camp-name" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
+            <label htmlFor="camp-name" className="block text-xs font-semibold uppercase text-[#6F8582]">
               Campaign Name
             </label>
             <input
@@ -237,7 +237,7 @@ export function MarketingArenaPage() {
             />
           </div>
           <div>
-            <label htmlFor="camp-obj" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
+            <label htmlFor="camp-obj" className="block text-xs font-semibold uppercase text-[#6F8582]">
               Objective
             </label>
             <select
@@ -254,7 +254,7 @@ export function MarketingArenaPage() {
             </select>
           </div>
           <div>
-            <label htmlFor="camp-aud" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
+            <label htmlFor="camp-aud" className="block text-xs font-semibold uppercase text-[#6F8582]">
               Target Audience
             </label>
             <select
@@ -273,17 +273,17 @@ export function MarketingArenaPage() {
         </div>
 
         <div className="mt-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#9BA9C2]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#6F8582]">
             Channel Budget Allocations (INR)
           </p>
           <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {channels.map((ch) => (
-              <div key={ch.id} className="rounded-xl border border-white/10 bg-white/5 p-3.5">
+              <div key={ch.id} className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-3.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-[#F5F7FF]">{ch.name}</span>
-                  <span className="text-[11px] text-[#37D6C0]">CPM {formatINR(ch.cpm_inr)}</span>
+                  <span className="text-sm font-semibold text-[#172C2B]">{ch.name}</span>
+                  <span className="text-[11px] text-[#087F80]">CPM {formatINR(ch.cpm_inr)}</span>
                 </div>
-                <p className="mt-1 text-xs text-[#9BA9C2] line-clamp-2">{ch.description}</p>
+                <p className="mt-1 text-xs text-[#6F8582] line-clamp-2">{ch.description}</p>
                 <input
                   aria-label={`${ch.name} allocation`}
                   type="number"
@@ -336,18 +336,18 @@ export function MarketingArenaPage() {
         </div>
 
         {validation ? (
-          <div className="mt-5 rounded-xl border border-white/10 bg-[#0B1020]/70 p-4">
+          <div className="mt-5 rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge variant={validation.is_valid ? 'emerald' : 'rose'}>
                 {validation.is_valid ? 'Valid Allocation (Pre-Launch Estimate)' : 'Validation Errors'}
               </Badge>
-              <span className="text-xs text-[#9BA9C2]">
+              <span className="text-xs text-[#6F8582]">
                 Available cash: {formatINR(validation.available_business_cash)} · Remaining budget:{' '}
                 {formatINR(validation.remaining_budget)}
               </span>
             </div>
             {validation.errors.length > 0 ? (
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-[#FF647C]">
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-[#F43F5E]">
                 {validation.errors.map((e, i) => (
                   <li key={i}>{e}</li>
                 ))}
@@ -355,12 +355,12 @@ export function MarketingArenaPage() {
             ) : (
               <div className="mt-3 grid gap-2 sm:grid-cols-3">
                 {validation.channel_estimates.map((ce) => (
-                  <div key={ce.channel} className="rounded-xl border border-white/10 bg-white/5 p-3 text-xs">
-                    <p className="font-semibold text-[#F5F7FF]">{ce.channel_name}</p>
-                    <p className="mt-1 text-[#9BA9C2]">
+                  <div key={ce.channel} className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-3 text-xs">
+                    <p className="font-semibold text-[#172C2B]">{ce.channel_name}</p>
+                    <p className="mt-1 text-[#6F8582]">
                       Est. Reach: {ce.estimated_reach.toLocaleString()} · Conversions: {ce.estimated_conversions}
                     </p>
-                    <p className="text-[#9BA9C2]">
+                    <p className="text-[#6F8582]">
                       Est. Demand: {ce.estimated_demand_orders} orders · CAC:{' '}
                       {ce.estimated_cac ? formatINR(ce.estimated_cac) : 'N/A'}
                     </p>
@@ -410,15 +410,15 @@ export function MarketingArenaPage() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={channelChartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                  <XAxis dataKey="channel" stroke="#9BA9C2" tick={{ fontSize: 11 }} />
-                  <YAxis stroke="#9BA9C2" tick={{ fontSize: 11 }} />
+                  <XAxis dataKey="channel" stroke="#6F8582" tick={{ fontSize: 11 }} />
+                  <YAxis stroke="#6F8582" tick={{ fontSize: 11 }} />
                   <Tooltip
                     formatter={(v: number) => formatINR(v)}
-                    contentStyle={{ backgroundColor: '#111A2E', borderColor: 'rgba(139,124,255,0.4)', borderRadius: 12 }}
+                    contentStyle={{ backgroundColor: '#FFFFFF', borderColor: 'rgba(139,124,255,0.4)', borderRadius: 12 }}
                   />
                   <Legend />
-                  <Bar dataKey="spend" name="Spend (INR)" fill="#8B7CFF" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="revenue" name="Actual Revenue (INR)" fill="#39D9A5" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="spend" name="Spend (INR)" fill="#087F80" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="revenue" name="Actual Revenue (INR)" fill="#087F80" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -427,24 +427,24 @@ export function MarketingArenaPage() {
       ) : null}
 
       <GlassPanel className="p-6">
-        <h2 className="text-lg font-semibold text-[#F5F7FF]">Session Campaigns ({campaigns.length})</h2>
+        <h2 className="text-lg font-semibold text-[#172C2B]">Session Campaigns ({campaigns.length})</h2>
         <div className="mt-4 space-y-3">
           {campaigns.length === 0 ? (
-            <p className="text-sm text-[#9BA9C2]">No campaigns saved yet for this session.</p>
+            <p className="text-sm text-[#6F8582]">No campaigns saved yet for this session.</p>
           ) : (
             campaigns.map((camp) => (
               <div
                 key={camp.id}
-                className="flex flex-col justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-4 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-3 rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-4 sm:flex-row sm:items-center"
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-[#F5F7FF]">{camp.name}</span>
+                    <span className="font-semibold text-[#172C2B]">{camp.name}</span>
                     <Badge variant={camp.status === 'draft' ? 'amber' : 'emerald'}>
                       {formatLabel(camp.status)}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-xs text-[#9BA9C2]">
+                  <p className="mt-1 text-xs text-[#6F8582]">
                     Audience: {formatLabel(camp.target_segment)} · Objective: {formatLabel(camp.objective)} · Allocated:{' '}
                     {formatINR(camp.total_allocated)}
                   </p>

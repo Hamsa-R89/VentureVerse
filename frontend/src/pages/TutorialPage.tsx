@@ -76,14 +76,14 @@ export function TutorialPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#C9E4DE] pb-5 sm:flex-row sm:items-end">
         <div>
           <Badge variant="teal">
             <BookOpen className="h-3.5 w-3.5" />
             <span>Official Training Ground</span>
           </Badge>
-          <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">{data.title}</h1>
-          <p className="mt-1 max-w-2xl text-sm text-[#9BA9C2]">{data.subtitle}</p>
+          <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">{data.title}</h1>
+          <p className="mt-1 max-w-2xl text-sm text-[#6F8582]">{data.subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -141,29 +141,29 @@ export function TutorialPage() {
             max={summary.total_lessons}
             tone="teal"
           />
-          <p className="mt-2 text-xs text-[#9BA9C2]">
-            Status: <strong className="text-[#F5F7FF]">{progress?.status ?? 'not_started'}</strong> · Restarts:{' '}
+          <p className="mt-2 text-xs text-[#6F8582]">
+            Status: <strong className="text-[#172C2B]">{progress?.status ?? 'not_started'}</strong> · Restarts:{' '}
             {progress?.restart_count ?? 0}
           </p>
         </GlassPanel>
 
         <GlassPanel className="p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#9BA9C2]">Live Persisted Cash</p>
-          <p className="mt-1 text-xl font-bold text-[#39D9A5]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#6F8582]">Live Persisted Cash</p>
+          <p className="mt-1 text-xl font-bold text-[#087F80]">
             {live.cash_balance ? formatINR(String(live.cash_balance)) : '₹5,00,000'}
           </p>
-          <p className="mt-1 text-xs text-[#9BA9C2]">
+          <p className="mt-1 text-xs text-[#6F8582]">
             Turn {String(live.turn_number ?? 1)} · Active Customers: {String(live.active_customers ?? 150)}
           </p>
         </GlassPanel>
 
         <GlassPanel className="p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#9BA9C2]">Verified Activity</p>
-          <p className="mt-1 text-sm font-semibold text-[#F5F7FF]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#6F8582]">Verified Activity</p>
+          <p className="mt-1 text-sm font-semibold text-[#172C2B]">
             {summary.decisions_executed} Decisions · {summary.missions_completed} Missions · {summary.concepts_practiced}{' '}
             Concept Maps
           </p>
-          <p className="mt-1 text-xs text-[#9BA9C2]">
+          <p className="mt-1 text-xs text-[#6F8582]">
             Fulfilment: {String(live.fulfilment_rate ?? '100.00')}% · Satisfaction:{' '}
             {String(live.customer_satisfaction ?? '72.00')}
           </p>
@@ -184,15 +184,15 @@ export function TutorialPage() {
                 onClick={() => updateMutation.mutate({ current_lesson: lesson.lesson_number })}
                 className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs transition-all ${
                   isCurrent
-                    ? 'border-[#8B7CFF] bg-[#8B7CFF]/15 text-[#F5F7FF]'
+                    ? 'border-[#12B8AE]/45 bg-[#DDF8F2] text-[#172C2B]'
                     : done
-                      ? 'border-[#39D9A5]/35 bg-[#39D9A5]/10 text-[#E2E8F0]'
-                      : 'border-white/10 bg-[#111A2E]/70 text-[#9BA9C2] hover:bg-white/5'
+                      ? 'border-[#12B8AE]/45 bg-[#DDF8F2] text-[#172C2B]'
+                      : 'border-[#C9E4DE] bg-[#FFFFFF] text-[#6F8582] hover:bg-[#FFFFFF]'
                 }`}
               >
                 <span className="font-medium">{lesson.title}</span>
                 {done ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#39D9A5]" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#087F80]" />
                 ) : skipped ? (
                   <Badge variant="slate">Skipped</Badge>
                 ) : null}
@@ -204,8 +204,8 @@ export function TutorialPage() {
         <GlassPanel elevated className="space-y-5 p-6 lg:col-span-8">
           <div>
             <Badge variant="indigo">Lesson {activeLesson.lesson_number} of 9</Badge>
-            <h2 className="mt-2 text-xl font-bold text-[#F5F7FF]">{activeLesson.title}</h2>
-            <p className="mt-1 text-sm text-[#9BA9C2]">{activeLesson.summary}</p>
+            <h2 className="mt-2 text-xl font-bold text-[#172C2B]">{activeLesson.title}</h2>
+            <p className="mt-1 text-sm text-[#6F8582]">{activeLesson.summary}</p>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -216,10 +216,10 @@ export function TutorialPage() {
             ))}
           </div>
 
-          <ul className="space-y-2 text-sm text-[#D6E0F5]">
+          <ul className="space-y-2 text-sm text-[#172C2B]">
             {activeLesson.guidance_points.map((pt) => (
               <li key={pt} className="flex gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#37D6C0]" />
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#087F80]" />
                 <span>{pt}</span>
               </li>
             ))}
@@ -227,11 +227,11 @@ export function TutorialPage() {
 
           {/* 7-Point Pre-Decision Guide (Lesson 3) */}
           {activeLesson.decision_guides.length > 0 ? (
-            <div className="space-y-3 border-t border-white/10 pt-4">
-              <h3 className="text-sm font-semibold text-[#F5F7FF]">Pre-Decision Walkthrough Guide</h3>
+            <div className="space-y-3 border-t border-[#C9E4DE] pt-4">
+              <h3 className="text-sm font-semibold text-[#172C2B]">Pre-Decision Walkthrough Guide</h3>
               {activeLesson.decision_guides.map((g) => (
-                <div key={g.decision_name} className="rounded-xl border border-white/10 bg-[#0B1020]/60 p-4 text-xs space-y-1.5">
-                  <p className="text-sm font-semibold text-[#37D6C0]">{g.decision_name}</p>
+                <div key={g.decision_name} className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-4 text-xs space-y-1.5">
+                  <p className="text-sm font-semibold text-[#087F80]">{g.decision_name}</p>
                   <p><strong>What it means:</strong> {g.meaning}</p>
                   <p><strong>Why needed:</strong> {g.why_needed}</p>
                   <p><strong>Cost:</strong> {g.cost_impact}</p>
@@ -244,7 +244,7 @@ export function TutorialPage() {
             </div>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
+          <div className="flex flex-wrap items-center gap-3 border-t border-[#C9E4DE] pt-4">
             {sessionId ? (
               <Link to={`/sessions/${sessionId}/${activeLesson.target_route_suffix}`}>
                 <GlowButton variant="secondary">
@@ -286,7 +286,7 @@ export function TutorialPage() {
         Completed {summary.lessons_completed_count}/{summary.total_lessons} lessons · {summary.decisions_executed}{' '}
         decisions executed · {summary.missions_completed} missions verified. Ready to build your own company in SaaS,
         FinTech, EdTech, E-commerce, AgriTech, or any custom industry? Open{' '}
-        <Link to="/startup-studio" className="font-semibold text-[#37D6C0] underline">
+        <Link to="/startup-studio" className="font-semibold text-[#087F80] underline">
           Startup Idea Studio
         </Link>
         .

@@ -51,7 +51,7 @@ export function MiniatureDepartmentScene({
   industryCode = 'foodtech',
   title,
   metrics,
-  accentColor = '#37d6c0',
+  accentColor = '#38e8da',
   height = 240,
 }: MiniatureDepartmentSceneProps) {
   const { reducedMotion, disable3D } = useAccessibility();
@@ -159,7 +159,7 @@ export function MiniatureDepartmentScene({
       mon.position.set(dx, 1.02, dz - 0.22);
       const monFace = new THREE.Mesh(
         new THREE.PlaneGeometry(0.56, 0.32),
-        new THREE.MeshBasicMaterial({ color: idx === 0 ? accentColor : '#38bdf8' }),
+        new THREE.MeshBasicMaterial({ color: idx === 0 ? accentColor : '#a8e7f5' }),
       );
       monFace.position.set(dx, 1.02, dz - 0.19);
       scene.add(mon, monFace);
@@ -262,19 +262,19 @@ export function MiniatureDepartmentScene({
     <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#0A1124]">
       <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#111A2E]/90 px-4 py-2">
         <div className="flex items-center gap-2">
-          <Layers className="h-3.5 w-3.5 text-[#37D6C0]" />
-          <span className="text-xs font-bold text-[#F5F7FF]">{title}</span>
+          <Layers className="h-3.5 w-3.5 text-[#38e8da]" />
+          <span className="text-xs font-bold text-[#f3fafc]">{title}</span>
         </div>
-        <span className="text-[10px] uppercase tracking-wider text-[#9BA9C2]">
+        <span className="text-[10px] uppercase tracking-wider text-[#b7ccd1]">
           {industryCode} · Miniature Office
         </span>
       </div>
       {useFallback ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-xs text-[#9BA9C2]">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4 text-xs text-[#b7ccd1]">
           <span>2D Mode Active · {title}</span>
           <div className="flex flex-wrap gap-2">
             {metrics.slice(0, 3).map((m) => (
-              <span key={m} className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[#F5F7FF]">
+              <span key={m} className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[#f3fafc]">
                 {m}
               </span>
             ))}

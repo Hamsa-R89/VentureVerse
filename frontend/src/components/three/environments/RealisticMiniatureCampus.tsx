@@ -37,7 +37,7 @@ export const ELEVEN_CAMPUS_ARENAS: MiniatureBuildingDef[] = [
     name: 'Executive Headquarters',
     department: 'CEO Office & Reception',
     description: 'Founder office, CEO suite, executive reception, and company strategy terminal.',
-    accentColor: '#8B7CFF',
+    accentColor: '#20d6c9',
     position: [0, 0, 0],
     footprint: [4.2, 3.8],
     floors: 3,
@@ -50,7 +50,7 @@ export const ELEVEN_CAMPUS_ARENAS: MiniatureBuildingDef[] = [
     name: 'Executive Boardroom',
     department: 'Investor & Board Meetings',
     description: 'Glass pavilion with oval conference table, executive chairs, and investor presentation wall.',
-    accentColor: '#F6C453',
+    accentColor: '#38e8da',
     position: [5.4, 0, -2.4],
     footprint: [3.4, 2.8],
     floors: 2,
@@ -89,7 +89,7 @@ export const ELEVEN_CAMPUS_ARENAS: MiniatureBuildingDef[] = [
     name: 'Finance Arena',
     department: 'Cash Flow & Budgeting',
     description: 'Cash-flow control room, accounting terminals, burn-rate walls, and financial review room.',
-    accentColor: '#39D9A5',
+    accentColor: '#20d6c9',
     position: [-5.4, 0, -2.4],
     footprint: [3.4, 2.8],
     floors: 2,
@@ -102,7 +102,7 @@ export const ELEVEN_CAMPUS_ARENAS: MiniatureBuildingDef[] = [
     name: 'Marketing Arena',
     department: 'Campaigns & Growth Studio',
     description: 'Creative studio with campaign planning desks, ad screens, and customer analytics displays.',
-    accentColor: '#37D6C0',
+    accentColor: '#38e8da',
     position: [-5.6, 0, -6.8],
     footprint: [3.2, 2.6],
     floors: 2,
@@ -128,7 +128,7 @@ export const ELEVEN_CAMPUS_ARENAS: MiniatureBuildingDef[] = [
     name: 'Product & Technology Lab',
     department: 'Engineering & Testing',
     description: 'Product workstations, server racks, QA testing lab, and technology demonstration area.',
-    accentColor: '#38BDF8',
+    accentColor: '#a8e7f5',
     position: [5.6, 0, -6.8],
     footprint: [3.2, 2.6],
     floors: 2,
@@ -167,7 +167,7 @@ export const ELEVEN_CAMPUS_ARENAS: MiniatureBuildingDef[] = [
     name: 'Learning & Mentoring Center',
     department: 'AI Mentors & Frameworks',
     description: 'Business Mentor hall, specialist advisor offices, and interactive framework workshop.',
-    accentColor: '#A78BFA',
+    accentColor: '#38e8da',
     position: [5.6, 0, 6.8],
     footprint: [3.2, 2.6],
     floors: 2,
@@ -177,10 +177,10 @@ export const ELEVEN_CAMPUS_ARENAS: MiniatureBuildingDef[] = [
 ];
 
 const HQ_THEME_HEX: Record<HQTheme, string> = {
-  emerald: '#39D9A5',
-  cyan: '#38BDF8',
-  violet: '#8B7CFF',
-  gold: '#F6C453',
+  emerald: '#20d6c9',
+  cyan: '#a8e7f5',
+  violet: '#20d6c9',
+  gold: '#38e8da',
 };
 
 export interface MiniatureTelemetry {
@@ -269,7 +269,7 @@ function populateArenaInterior(
       const cz = Math.sin(a) * 0.78 + 0.1;
       const person = new THREE.Mesh(
         new THREE.CylinderGeometry(0.09, 0.11, 0.3, 8),
-        new THREE.MeshStandardMaterial({ color: i === 0 ? 0xf6c453 : 0x64748b }),
+        new THREE.MeshStandardMaterial({ color: i === 0 ? 0x38e8da : 0x64748b }),
       );
       person.position.set(cx, floorY + 0.34, cz);
       group.add(person);
@@ -283,7 +283,7 @@ function populateArenaInterior(
 
     const screen = new THREE.Mesh(
       new THREE.BoxGeometry(1.9, 0.65, 0.06),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0xf6c453, emissiveIntensity: 0.45 }),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: 0x38e8da, emissiveIntensity: 0.45 }),
     );
     screen.position.set(0, floorY + 0.62, -1.15);
     group.add(screen);
@@ -305,7 +305,7 @@ function populateArenaInterior(
     group.add(incidentWall);
 
     addDeskWithChairAndMonitor(group, -0.8, floorY, 0.65, 0xff647c, 0xff647c);
-    addDeskWithChairAndMonitor(group, 0.8, floorY, 0.65, 0xff647c, 0xf6b94b);
+    addDeskWithChairAndMonitor(group, 0.8, floorY, 0.65, 0xff647c, 0x20d6c9);
   } else if (def.interiorType === 'decision') {
     // Central holographic strategy table + planning stations
     const holoBase = new THREE.Mesh(
@@ -323,7 +323,7 @@ function populateArenaInterior(
     group.add(holoTop);
 
     addDeskWithChairAndMonitor(group, -1.0, floorY, -0.7, 0xfb923c, 0x38bdf8);
-    addDeskWithChairAndMonitor(group, 1.0, floorY, -0.7, 0x39d9a5, 0x8b7cff);
+    addDeskWithChairAndMonitor(group, 1.0, floorY, -0.7, 0x20d6c9, 0x20d6c9);
   } else if (def.interiorType === 'technology') {
     // Server racks + engineering dual-monitor desks
     for (let i = -1; i <= 1; i++) {
@@ -335,7 +335,7 @@ function populateArenaInterior(
       group.add(rack);
     }
     addDeskWithChairAndMonitor(group, -0.75, floorY, 0.45, 0x38bdf8, 0x38bdf8);
-    addDeskWithChairAndMonitor(group, 0.75, floorY, 0.45, 0x38bdf8, 0x8b7cff);
+    addDeskWithChairAndMonitor(group, 0.75, floorY, 0.45, 0x38bdf8, 0x20d6c9);
   } else if (def.interiorType === 'operations') {
     // Inventory shelves + dispatch console
     for (let i = -1; i <= 1; i++) {
@@ -411,8 +411,8 @@ export function RealisticMiniatureCampus({
     const container = containerRef.current;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(dayMode ? 0xdbeafe : 0x070d1f);
-    scene.fog = new THREE.FogExp2(dayMode ? 0xdbeafe : 0x070d1f, 0.014);
+    scene.background = new THREE.Color(dayMode ? 0xdbeafe : 0x071c20);
+    scene.fog = new THREE.FogExp2(dayMode ? 0xdbeafe : 0x071c20, 0.014);
 
     const width = container.clientWidth || 960;
     const h = container.clientHeight || height;
@@ -423,7 +423,7 @@ export function RealisticMiniatureCampus({
     renderer.setSize(width, h);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = dayMode ? 1.12 : 1.05;
     container.innerHTML = '';
@@ -444,7 +444,7 @@ export function RealisticMiniatureCampus({
 
     // Physically based lighting
     const hemi = new THREE.HemisphereLight(
-      dayMode ? 0xffffff : 0x6366f1,
+      dayMode ? 0xffffff : 0x12b8b0,
       dayMode ? 0x64748b : 0x0f172a,
       dayMode ? 1.25 : 0.72,
     );
@@ -463,7 +463,7 @@ export function RealisticMiniatureCampus({
     sun.shadow.camera.bottom = -18;
     scene.add(sun);
 
-    const fill = new THREE.DirectionalLight(0x37d6c0, dayMode ? 0.35 : 0.55);
+    const fill = new THREE.DirectionalLight(0x38e8da, dayMode ? 0.35 : 0.55);
     fill.position.set(-14, 10, -14);
     scene.add(fill);
 
@@ -510,7 +510,7 @@ export function RealisticMiniatureCampus({
     parking.position.set(-9.5, 0.06, 0);
     scene.add(parking);
 
-    const carColors = [0x38bdf8, 0xf6c453, 0xff647c, 0x39d9a5];
+    const carColors = [0x38bdf8, 0x38e8da, 0xff647c, 0x20d6c9];
     carColors.forEach((col, i) => {
       const car = new THREE.Mesh(
         new THREE.BoxGeometry(0.95, 0.3, 0.52),
@@ -552,7 +552,7 @@ export function RealisticMiniatureCampus({
     const alertBeacons: THREE.Mesh[] = [];
     const meetingRings: THREE.Mesh[] = [];
 
-    const hqAccent = HQ_THEME_HEX[hqTheme] ?? '#8B7CFF';
+    const hqAccent = HQ_THEME_HEX[hqTheme] ?? '#20d6c9';
 
     ELEVEN_CAMPUS_ARENAS.forEach((def) => {
       const bGroup = new THREE.Group();
@@ -658,7 +658,7 @@ export function RealisticMiniatureCampus({
         const ringColor = act?.crisis_active
           ? 0xff647c
           : act?.meeting_active
-            ? 0xf6c453
+            ? 0x38e8da
             : accentHex;
         const ring = new THREE.Mesh(
           new THREE.RingGeometry(Math.max(fw, fd) * 0.58, Math.max(fw, fd) * 0.67, 28),
@@ -764,12 +764,20 @@ export function RealisticMiniatureCampus({
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
       controls.dispose();
       renderer.dispose();
+      try {
+        renderer.forceContextLoss();
+      } catch {
+        // ignore if context already lost
+      }
+      if (renderer.domElement.parentNode) {
+        renderer.domElement.parentNode.removeChild(renderer.domElement);
+      }
     };
   }, [webglOk, hqTier, hqTheme, dayMode, roomActivity, selectedBuildingId, height]);
 
   if (!webglOk) {
     return (
-      <div className="flex h-[420px] items-center justify-center rounded-2xl border border-white/10 bg-[#0B1020] p-6 text-center text-sm text-[#9BA9C2]">
+      <div className="flex h-[420px] items-center justify-center rounded-2xl border border-white/10 bg-[#071c20] p-6 text-center text-sm text-[#b7ccd1]">
         WebGL is unavailable in this browser context. Use the 11-building interactive campus directory below.
       </div>
     );

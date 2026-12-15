@@ -141,15 +141,15 @@ export function DecisionArenaPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <div className="border-b border-white/10 pb-5">
+      <div className="border-b border-[#C9E4DE] pb-5">
         <Badge variant="indigo">
           <Sliders className="h-3.5 w-3.5" />
           <span>Decision Arena &amp; Live AI Mentor · Turn {state.turn_number}</span>
         </Badge>
-        <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">
+        <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">
           Strategic Decision Workspace
         </h1>
-        <p className="mt-1 text-sm text-[#9BA9C2]">
+        <p className="mt-1 text-sm text-[#6F8582]">
           Configure capital allocation and pricing on the left, or consult your Socratic Gemini Business Mentor on the right before executing.
         </p>
       </div>
@@ -199,10 +199,10 @@ export function DecisionArenaPage() {
       {/* Split Workspace: Left Decision Form | Right Live Gemini Business Mentor */}
       <div className="grid gap-6 lg:grid-cols-12">
         <GlassPanel elevated className="p-6 lg:col-span-7">
-          <h2 className="text-lg font-semibold text-[#F5F7FF]">Execute Turn {state.turn_number} Decision</h2>
-          <p className="mt-1 text-xs text-[#9BA9C2]">
-            Planned discretionary spend: <strong className="text-[#37D6C0]">{formatINR(totalOutlay)}</strong> of{' '}
-            <strong className="text-[#F5F7FF]">{formatINR(availableCash)}</strong> available cash.
+          <h2 className="text-lg font-semibold text-[#172C2B]">Execute Turn {state.turn_number} Decision</h2>
+          <p className="mt-1 text-xs text-[#6F8582]">
+            Planned discretionary spend: <strong className="text-[#087F80]">{formatINR(totalOutlay)}</strong> of{' '}
+            <strong className="text-[#172C2B]">{formatINR(availableCash)}</strong> available cash.
           </p>
 
           {lastOutcome ? (
@@ -230,7 +230,7 @@ export function DecisionArenaPage() {
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="dec-type" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
+                <label htmlFor="dec-type" className="block text-xs font-semibold uppercase text-[#6F8582]">
                   Decision Category
                 </label>
                 <select
@@ -248,7 +248,7 @@ export function DecisionArenaPage() {
                 </select>
               </div>
               <div>
-                <label htmlFor="dec-summary" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
+                <label htmlFor="dec-summary" className="block text-xs font-semibold uppercase text-[#6F8582]">
                   Decision Summary
                 </label>
                 <input
@@ -287,7 +287,7 @@ export function DecisionArenaPage() {
                 ];
               })().map((f) => (
                 <div key={f.id}>
-                  <label htmlFor={f.id} className="block text-xs font-semibold text-[#9BA9C2]">
+                  <label htmlFor={f.id} className="block text-xs font-semibold text-[#6F8582]">
                     {f.label}
                   </label>
                   <input
@@ -305,7 +305,7 @@ export function DecisionArenaPage() {
             </div>
 
             <div>
-              <label htmlFor="dec-rat" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
+              <label htmlFor="dec-rat" className="block text-xs font-semibold uppercase text-[#6F8582]">
                 Strategic Rationale &amp; Expected Trade-offs
               </label>
               <textarea
@@ -348,7 +348,7 @@ export function DecisionArenaPage() {
               }}
               className="space-y-3"
             >
-              <label htmlFor="inline-mentor-q" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
+              <label htmlFor="inline-mentor-q" className="block text-xs font-semibold uppercase text-[#6F8582]">
                 Ask Socratic Mentor (Live Gemini)
               </label>
               <textarea
@@ -373,10 +373,10 @@ export function DecisionArenaPage() {
             </form>
 
             {mentorReply ? (
-              <div className="space-y-3 rounded-xl border border-[#8B7CFF]/35 bg-[#0B1020]/70 p-4 text-xs">
-                <p className="leading-relaxed text-[#F5F7FF]">{mentorReply.guidance.socratic_guidance}</p>
+              <div className="space-y-3 rounded-xl border border-[#12B8AE]/45 bg-[#FFFFFF] p-4 text-xs">
+                <p className="leading-relaxed text-[#172C2B]">{mentorReply.guidance.socratic_guidance}</p>
                 {Object.keys(mentorReply.guidance.cited_actual_metrics).length > 0 ? (
-                  <div className="rounded-lg bg-[#39D9A5]/10 p-2.5 text-[#A7F3D0]">
+                  <div className="rounded-lg bg-[#DDF8F2] p-2.5 text-[#172C2B]">
                     <p className="font-bold uppercase text-[10px]">Cited Actual Metrics</p>
                     {Object.entries(mentorReply.guidance.cited_actual_metrics).map(([k, v]) => (
                       <p key={k}>
@@ -386,7 +386,7 @@ export function DecisionArenaPage() {
                   </div>
                 ) : null}
                 {mentorReply.guidance.follow_up_questions.length > 0 ? (
-                  <div className="text-[#C4B5FD]">
+                  <div className="text-[#087F80]">
                     <p className="font-bold uppercase text-[10px]">Socratic Follow-up</p>
                     <p className="mt-0.5">{mentorReply.guidance.follow_up_questions[0]}</p>
                   </div>
@@ -406,16 +406,16 @@ export function DecisionArenaPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chartData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                    <XAxis dataKey="turn" stroke="#9BA9C2" tick={{ fontSize: 11 }} />
-                    <YAxis stroke="#9BA9C2" tick={{ fontSize: 11 }} />
+                    <XAxis dataKey="turn" stroke="#6F8582" tick={{ fontSize: 11 }} />
+                    <YAxis stroke="#6F8582" tick={{ fontSize: 11 }} />
                     <Tooltip
                       formatter={(val: number) => formatINR(val)}
-                      contentStyle={{ backgroundColor: '#111A2E', borderColor: 'rgba(139,124,255,0.4)', borderRadius: 12 }}
+                      contentStyle={{ backgroundColor: '#FFFFFF', borderColor: 'rgba(139,124,255,0.4)', borderRadius: 12 }}
                     />
                     <Legend />
-                    <Line type="monotone" dataKey="cash" name="Cash Balance" stroke="#8B7CFF" strokeWidth={2.5} />
-                    <Line type="monotone" dataKey="revenue" name="Revenue" stroke="#39D9A5" strokeWidth={2} />
-                    <Line type="monotone" dataKey="expenses" name="Expenses" stroke="#FF647C" strokeWidth={2} />
+                    <Line type="monotone" dataKey="cash" name="Cash Balance" stroke="#087F80" strokeWidth={2.5} />
+                    <Line type="monotone" dataKey="revenue" name="Revenue" stroke="#087F80" strokeWidth={2} />
+                    <Line type="monotone" dataKey="expenses" name="Expenses" stroke="#F43F5E" strokeWidth={2} />
                   </LineChart>
                 </ResponsiveContainer>
               </div>
@@ -424,19 +424,19 @@ export function DecisionArenaPage() {
         </div>
 
         <GlassPanel className="p-5 lg:col-span-5">
-          <h2 className="text-base font-semibold text-[#F5F7FF]">Decision History ({decisions.length})</h2>
+          <h2 className="text-base font-semibold text-[#172C2B]">Decision History ({decisions.length})</h2>
           <div className="mt-3 space-y-2.5 max-h-64 overflow-y-auto">
             {decisions.length === 0 ? (
-              <p className="text-xs text-[#9BA9C2]">No decisions submitted yet.</p>
+              <p className="text-xs text-[#6F8582]">No decisions submitted yet.</p>
             ) : (
               [...decisions].reverse().map((d) => (
-                <div key={d.id} className="rounded-xl border border-white/10 bg-white/5 p-3 text-xs">
+                <div key={d.id} className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-3 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[#F5F7FF]">Turn {d.turn_number}</span>
+                    <span className="font-bold text-[#172C2B]">Turn {d.turn_number}</span>
                     <Badge variant="slate">{formatLabel(d.decision_type)}</Badge>
                   </div>
-                  <p className="mt-1 text-[#F5F7FF]/90">{d.summary}</p>
-                  <div className="mt-1.5 flex justify-between text-[11px] text-[#9BA9C2]">
+                  <p className="mt-1 text-[#172C2B]">{d.summary}</p>
+                  <div className="mt-1.5 flex justify-between text-[11px] text-[#6F8582]">
                     <span>Impact: {formatINR(d.financial_impact)}</span>
                     <span>{formatDateTime(d.created_at)}</span>
                   </div>

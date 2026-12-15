@@ -2,15 +2,26 @@ import * as THREE from 'three';
 
 export type LightingPreset = 'night' | 'twilight' | 'boardroom' | 'interior';
 
+let cachedWebGLAvailability: boolean | null = null;
+
 export function isWebGLAvailable(): boolean {
   if (typeof window === 'undefined') return false;
+  if (cachedWebGLAvailability !== null) return cachedWebGLAvailability;
   try {
     const canvas = document.createElement('canvas');
-    return Boolean(
+    const gl =
       window.WebGLRenderingContext &&
-        (canvas.getContext('webgl2') || canvas.getContext('webgl')),
-    );
+      (canvas.getContext('webgl2') || canvas.getContext('webgl'));
+    if (gl) {
+      // Immediately release the probe context so it never consumes one of the browser's WebGL slots
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      cachedWebGLAvailability = true;
+      return true;
+    }
+    cachedWebGLAvailability = false;
+    return false;
   } catch {
+    cachedWebGLAvailability = false;
     return false;
   }
 }
@@ -37,6 +48,14 @@ export function disposeThreeResources(
     }
   });
   renderer.dispose();
+  try {
+    renderer.forceContextLoss();
+  } catch {
+    // Some headless or already-lost contexts ignore forceContextLoss
+  }
+  if (renderer.domElement.parentNode) {
+    renderer.domElement.parentNode.removeChild(renderer.domElement);
+  }
 }
 
 export function configureRenderer(
@@ -51,7 +70,7 @@ export function configureRenderer(
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
   renderer.setSize(container.clientWidth || 640, container.clientHeight || 360);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   return renderer;
@@ -62,7 +81,7 @@ export function applyArchitecturalLighting(
   preset: LightingPreset,
 ): void {
   if (preset === 'night') {
-    const hemi = new THREE.HemisphereLight('#7aa2f7', '#0b1020', 0.85);
+    const hemi = new THREE.HemisphereLight('#7aa2f7', '#071c20', 0.85);
     scene.add(hemi);
 
     const moon = new THREE.DirectionalLight('#c7d9ff', 1.35);
@@ -82,7 +101,7 @@ export function applyArchitecturalLighting(
     warmLobby.position.set(0, 1.8, 3.2);
     scene.add(warmLobby);
 
-    const cyanRim = new THREE.PointLight('#37d6c0', 1.6, 20);
+    const cyanRim = new THREE.PointLight('#38e8da', 1.6, 20);
     cyanRim.position.set(-7, 5, -6);
     scene.add(cyanRim);
     return;
@@ -103,7 +122,7 @@ export function applyArchitecturalLighting(
     tableWarm.position.set(0, 3.2, 0.5);
     scene.add(tableWarm);
 
-    const screenGlow = new THREE.PointLight('#37d6c0', 1.5, 12);
+    const screenGlow = new THREE.PointLight('#38e8da', 1.5, 12);
     screenGlow.position.set(0, 2.2, -3.2);
     scene.add(screenGlow);
     return;
@@ -124,7 +143,7 @@ export function applyArchitecturalLighting(
     warmCeiling.position.set(0, 3.0, 0.8);
     scene.add(warmCeiling);
 
-    const accent = new THREE.PointLight('#37d6c0', 1.4, 14);
+    const accent = new THREE.PointLight('#38e8da', 1.4, 14);
     accent.position.set(-3.5, 2.8, -2.5);
     scene.add(accent);
     return;
@@ -234,7 +253,7 @@ export function createWindowGridTexture(options?: {
 export function createMonitorTexture(
   heading: string,
   metrics: string[],
-  accentColor = '#37d6c0',
+  accentColor = '#38e8da',
 ): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;
   const canvas = document.createElement('canvas');
@@ -266,7 +285,7 @@ export function createMonitorTexture(
   ctx.fillStyle = accentColor;
   ctx.fillRect(20, 18, 8, 30);
 
-  ctx.fillStyle = '#f5f7ff';
+  ctx.fillStyle = '#f3fafc';
   ctx.font = 'bold 22px Inter, system-ui, sans-serif';
   ctx.fillText(heading.slice(0, 34), 38, 40);
 

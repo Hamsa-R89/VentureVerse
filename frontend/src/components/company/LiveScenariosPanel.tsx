@@ -124,11 +124,11 @@ export function LiveScenariosPanel({ company }: Props) {
   return (
     <div className="space-y-3 text-xs">
       {/* Header & Dynamic Generator Controls */}
-      <div className="rounded-2xl border border-[#37D6C0]/30 bg-[#37D6C0]/10 p-3">
+      <div className="rounded-2xl border border-[#12B8AE]/45 bg-[#DDF8F2] p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="font-bold text-[#F5F7FF]">Live Company Situations &amp; Stakeholder Conversations</p>
-            <p className="text-[11px] text-[#CBD5E1]">
+            <p className="font-bold text-[#172C2B]">Live Company Situations &amp; Stakeholder Conversations</p>
+            <p className="text-[11px] text-[#172C2B]">
               Dynamic {company.industry_code.toUpperCase()} problems, customer issues &amp; investor questions tied to real PostgreSQL state.
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -150,7 +150,7 @@ export function LiveScenariosPanel({ company }: Props) {
               aria-label="Scenario Focus"
               value={focusFilter}
               onChange={(e) => setFocusFilter(e.target.value as typeof focusFilter)}
-              className="rounded-xl border border-white/15 bg-[#0B1020] px-2 py-1.5 text-[11px] text-[#F5F7FF]"
+              className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-1.5 text-[11px] text-[#172C2B]"
             >
               <option value="auto">Auto (State-Driven)</option>
               <option value="customer">Customer Issue</option>
@@ -171,7 +171,7 @@ export function LiveScenariosPanel({ company }: Props) {
               type="button"
               disabled={escalateMutation.isPending}
               onClick={() => escalateMutation.mutate()}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#F6C453]/35 bg-[#F6C453]/10 px-2.5 py-1.5 text-[11px] font-semibold text-[#FDE68A] hover:bg-[#F6C453]/20"
+              className="inline-flex items-center gap-1 rounded-xl border border-[#12B8AE]/45 bg-[#DDF8F2] px-2.5 py-1.5 text-[11px] font-semibold text-[#172C2B] hover:bg-[#DDF8F2]"
               title="Check if overdue high/critical issues have escalated"
             >
               <AlertTriangle className="h-3.5 w-3.5" />
@@ -198,8 +198,8 @@ export function LiveScenariosPanel({ company }: Props) {
             }}
             className={`shrink-0 rounded-xl border px-2.5 py-1.5 text-left text-[11px] transition ${
               activeEvent?.id === ev.id
-                ? 'border-[#37D6C0] bg-[#37D6C0]/15 text-[#F5F7FF]'
-                : 'border-white/10 bg-white/5 text-[#9BA9C2] hover:border-white/25'
+                ? 'border-[#12B8AE]/45 bg-[#DDF8F2] text-[#172C2B]'
+                : 'border-[#C9E4DE] bg-[#FFFFFF] text-[#6F8582] hover:border-[#C9E4DE]'
             }`}
           >
             <div className="flex items-center gap-1.5">
@@ -215,9 +215,9 @@ export function LiveScenariosPanel({ company }: Props) {
 
       {/* Resolution Outcome Banner */}
       {lastResolution ? (
-        <div className="rounded-2xl border border-[#39D9A5]/50 bg-[#10B981]/15 p-3 text-[#ECFDF5]">
+        <div className="rounded-2xl border border-[#12B8AE]/45 bg-[#DDF8F2] p-3 text-[#073B3A]">
           <p className="flex items-center gap-1.5 font-bold">
-            <CheckCircle2 className="h-4 w-4 text-[#39D9A5]" />
+            <CheckCircle2 className="h-4 w-4 text-[#087F80]" />
             <span>Decision Applied to Live Simulation (+{lastResolution.xp_awarded} XP)</span>
           </p>
           <p className="mt-1 text-[11px]">
@@ -226,25 +226,25 @@ export function LiveScenariosPanel({ company }: Props) {
             Customers: <strong>{lastResolution.updated_active_customers}</strong> ·
             Morale: <strong>{lastResolution.updated_team_morale}%</strong>
           </p>
-          <p className="mt-1.5 text-[11px] text-[#A7F3D0]">
+          <p className="mt-1.5 text-[11px] text-[#172C2B]">
             <strong>What You Learned:</strong> {lastResolution.learning_feedback}
           </p>
           {lastResolution.recommended_learning_activity ? (
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#8B7CFF]/40 bg-[#8B7CFF]/15 px-2.5 py-1.5 text-[11px] text-[#E0E7FF]">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#12B8AE]/45 bg-[#DDF8F2] px-2.5 py-1.5 text-[11px] text-[#172C2B]">
               <span>
                 <strong>Next Concept ({lastResolution.recommended_learning_activity.concept}):</strong>{' '}
                 {lastResolution.recommended_learning_activity.reason}
               </span>
               <Link
                 to={lastResolution.recommended_learning_activity.route_path}
-                className="shrink-0 rounded-lg bg-[#8B7CFF]/30 px-2.5 py-0.5 font-bold text-white hover:bg-[#8B7CFF]/45"
+                className="shrink-0 rounded-lg bg-[#087F80]/30 px-2.5 py-0.5 font-bold text-[#FFFFFF] hover:bg-[#087F80]/45"
               >
                 {lastResolution.recommended_learning_activity.route_label}
               </Link>
             </div>
           ) : null}
           {lastResolution.unlocked_opportunity ? (
-            <div className="mt-2 flex items-center justify-between rounded-xl border border-[#F6C453]/40 bg-[#F6C453]/15 px-2.5 py-1.5 text-[11px] text-[#FDE68A]">
+            <div className="mt-2 flex items-center justify-between rounded-xl border border-[#12B8AE]/45 bg-[#DDF8F2] px-2.5 py-1.5 text-[11px] text-[#172C2B]">
               <span className="flex items-center gap-1 font-semibold">
                 <Sparkles className="h-3.5 w-3.5" />
                 Opportunity Unlocked: {lastResolution.unlocked_opportunity.title}
@@ -252,7 +252,7 @@ export function LiveScenariosPanel({ company }: Props) {
               <button
                 type="button"
                 onClick={() => setSelectedId(lastResolution.unlocked_opportunity!.id)}
-                className="rounded-lg bg-[#F6C453]/25 px-2 py-0.5 font-bold hover:bg-[#F6C453]/35"
+                className="rounded-lg bg-[#087F80]/25 px-2 py-0.5 font-bold hover:bg-[#087F80]/35"
               >
                 Open
               </button>
@@ -263,7 +263,7 @@ export function LiveScenariosPanel({ company }: Props) {
 
       {/* Active Scenario Workspace */}
       {activeEvent ? (
-        <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5">
+        <div className="space-y-3 rounded-2xl border border-[#C9E4DE] bg-[#FFFFFF] p-3.5">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -274,24 +274,24 @@ export function LiveScenariosPanel({ company }: Props) {
                   <Badge variant="amber">{activeEvent.customer_personality.replace(/_/g, ' ')}</Badge>
                 ) : null}
               </div>
-              <h3 className="mt-1.5 text-sm font-bold text-[#F5F7FF]">{activeEvent.title}</h3>
-              <p className="text-[11px] text-[#9BA9C2]">
+              <h3 className="mt-1.5 text-sm font-bold text-[#172C2B]">{activeEvent.title}</h3>
+              <p className="text-[11px] text-[#6F8582]">
                 {activeEvent.stakeholder_name} · {activeEvent.stakeholder_role} ({activeEvent.department})
               </p>
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-[#0B1020]/70 p-2.5 text-[11px] text-[#E2E8F0]">
+          <div className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-2.5 text-[11px] text-[#172C2B]">
             <p>{activeEvent.situation}</p>
-            <p className="mt-1.5 text-[#FDE68A]">
+            <p className="mt-1.5 text-[#172C2B]">
               <strong>Why it matters:</strong> {activeEvent.why_it_matters}
             </p>
           </div>
 
           {/* Multi-turn Conversation Thread */}
           <div className="space-y-2">
-            <p className="flex items-center gap-1 text-[11px] font-bold text-[#CBD5E1]">
-              <MessageSquare className="h-3.5 w-3.5 text-[#37D6C0]" />
+            <p className="flex items-center gap-1 text-[11px] font-bold text-[#172C2B]">
+              <MessageSquare className="h-3.5 w-3.5 text-[#087F80]" />
               <span>Stakeholder Conversation ({activeEvent.conversation_json.length} turns)</span>
             </p>
             <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
@@ -303,12 +303,12 @@ export function LiveScenariosPanel({ company }: Props) {
                     key={idx}
                     className={`rounded-xl border p-2.5 text-[11px] ${
                       isFounder
-                        ? 'ml-5 border-[#37D6C0]/30 bg-[#37D6C0]/10 text-[#F5F7FF]'
-                        : 'mr-3 border-white/10 bg-white/5 text-[#E2E8F0]'
+                        ? 'ml-5 border-[#12B8AE]/45 bg-[#DDF8F2] text-[#172C2B]'
+                        : 'mr-3 border-[#C9E4DE] bg-[#FFFFFF] text-[#172C2B]'
                     }`}
                   >
-                    <div className="mb-1 flex items-center justify-between gap-2 text-[10px] text-[#9BA9C2]">
-                      <span className="font-bold text-[#F5F7FF]">
+                    <div className="mb-1 flex items-center justify-between gap-2 text-[10px] text-[#6F8582]">
+                      <span className="font-bold text-[#172C2B]">
                         {turn.speaker_name} · {turn.speaker_role}
                       </span>
                       <Badge variant={src.variant}>{src.label}</Badge>
@@ -326,7 +326,7 @@ export function LiveScenariosPanel({ company }: Props) {
           </div>
 
           {lastReasoningNote ? (
-            <div className="rounded-xl border border-[#8B7CFF]/40 bg-[#8B7CFF]/15 p-2.5 text-[11px] text-[#E0E7FF]">
+            <div className="rounded-xl border border-[#12B8AE]/45 bg-[#DDF8F2] p-2.5 text-[11px] text-[#172C2B]">
               <strong>Advisor Feedback:</strong> {lastReasoningNote}
             </div>
           ) : null}
@@ -347,7 +347,7 @@ export function LiveScenariosPanel({ company }: Props) {
                   value={discussInput}
                   onChange={(e) => setDiscussInput(e.target.value)}
                   placeholder="Ask a question or challenge the stakeholder before deciding..."
-                  className="flex-1 rounded-xl border border-white/15 bg-[#0B1020] px-3 py-2 text-xs text-[#F5F7FF] placeholder-[#64748B]"
+                  className="flex-1 rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-xs text-[#172C2B] placeholder-[#64748B]"
                 />
                 <GlowButton
                   type="submit"
@@ -362,19 +362,19 @@ export function LiveScenariosPanel({ company }: Props) {
 
               {/* Decision Approaches */}
               <div className="space-y-2 pt-1">
-                <p className="flex items-center gap-1 text-[11px] font-bold text-[#FDE68A]">
+                <p className="flex items-center gap-1 text-[11px] font-bold text-[#172C2B]">
                   <Zap className="h-3.5 w-3.5" />
                   <span>Choose a Decision Approach (Applies Real Simulation Consequences)</span>
                 </p>
                 {activeEvent.options_json.map((opt) => (
                   <div
                     key={opt.option_key}
-                    className="rounded-xl border border-white/10 bg-[#0B1020]/70 p-2.5 transition hover:border-[#37D6C0]/45"
+                    className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-2.5 transition hover:border-[#12B8AE]/45"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="font-bold text-[#F5F7FF]">{opt.label}</p>
-                        <p className="mt-0.5 text-[11px] text-[#9BA9C2]">{opt.description}</p>
+                        <p className="font-bold text-[#172C2B]">{opt.label}</p>
+                        <p className="mt-0.5 text-[11px] text-[#6F8582]">{opt.description}</p>
                       </div>
                       <GlowButton
                         variant="primary"
@@ -397,9 +397,9 @@ export function LiveScenariosPanel({ company }: Props) {
                     if (customPlan.trim().length < 8) return;
                     resolveMutation.mutate({ eventId: activeEvent.id, custom_response: customPlan.trim() });
                   }}
-                  className="space-y-1.5 rounded-xl border border-white/10 bg-white/[0.02] p-2.5"
+                  className="space-y-1.5 rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-2.5"
                 >
-                  <label className="block text-[11px] font-semibold text-[#CBD5E1]">
+                  <label className="block text-[11px] font-semibold text-[#172C2B]">
                     Or Submit Your Own Custom Founder Decision
                   </label>
                   <div className="flex gap-2">
@@ -408,7 +408,7 @@ export function LiveScenariosPanel({ company }: Props) {
                       value={customPlan}
                       onChange={(e) => setCustomPlan(e.target.value)}
                       placeholder="Describe your custom executive plan (include budget, owner, or customer action)..."
-                      className="flex-1 rounded-xl border border-white/15 bg-[#0B1020] px-3 py-1.5 text-xs text-[#F5F7FF] placeholder-[#64748B]"
+                      className="flex-1 rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#172C2B] placeholder-[#64748B]"
                     />
                     <GlowButton
                       type="submit"
@@ -423,7 +423,7 @@ export function LiveScenariosPanel({ company }: Props) {
               </div>
             </>
           ) : (
-            <div className="rounded-xl border border-[#39D9A5]/35 bg-[#10B981]/10 p-2.5 text-[11px] text-[#D1FAE5]">
+            <div className="rounded-xl border border-[#12B8AE]/45 bg-[#DDF8F2] p-2.5 text-[11px] text-[#D1FAE5]">
               <p className="font-bold">Resolved — Learning Takeaway</p>
               <p className="mt-0.5">{activeEvent.learning_feedback}</p>
               <p className="mt-1 text-[10px] opacity-85">

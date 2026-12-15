@@ -116,13 +116,69 @@ export function AppRoutes() {
   );
 }
 
+interface ErrorBoundaryState {
+  hasError: boolean;
+  message: string;
+}
+
+export class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, ErrorBoundaryState> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return {
+      hasError: true,
+      message: error?.message || 'An unexpected rendering error occurred.',
+    };
+  }
+
+  componentDidCatch(error: Error): void {
+    console.error('[VentureVerse ErrorBoundary]', error);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="vv-ambient-bg flex min-h-screen items-center justify-center p-6 text-[#172C2B]">
+          <div className="w-full max-w-lg rounded-2xl border border-[#C9E4DE] bg-[#FFFFFF]/92 p-6 shadow-xl backdrop-blur-xl">
+            <h2 className="text-xl font-bold text-[#073B3A]">Workspace Recovery</h2>
+            <p className="mt-2 text-sm text-[#6F8582]">
+              This workspace encountered an unexpected error ({this.state.message}). Your saved data is safe.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => this.setState({ hasError: false, message: '' })}
+                className="rounded-xl bg-gradient-to-r from-[#087F80] to-[#12B8AE] px-4 py-2 text-sm font-semibold text-[#FFFFFF] hover:from-[#073B3A] hover:to-[#087F80]"
+              >
+                Retry Screen
+              </button>
+              <a
+                href="/dashboard"
+                className="rounded-xl border border-[#C9E4DE] bg-[#F3FAF8] px-4 py-2 text-sm font-semibold text-[#172C2B] hover:bg-[#DDF8F2]"
+              >
+                Return to Dashboard
+              </a>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AccessibilityProvider>
         <AuthProvider>
           <BrowserRouter>
-            <AppRoutes />
+            <AppErrorBoundary>
+              <AppRoutes />
+            </AppErrorBoundary>
           </BrowserRouter>
         </AuthProvider>
       </AccessibilityProvider>

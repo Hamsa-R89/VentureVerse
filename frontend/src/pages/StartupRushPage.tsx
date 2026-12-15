@@ -173,7 +173,7 @@ export function StartupRushPage() {
               Lvl {world.level} {world.level_title} · {world.xp} XP · Best: {world.best_score.toLocaleString()}
             </span>
           ) : null}
-          <span className="rounded-lg border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-mono text-[#9BA9C2]">
+          <span className="rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-0.5 text-[10px] font-mono font-semibold text-[#172C2B]">
             {fps} FPS
           </span>
         </div>
@@ -183,9 +183,9 @@ export function StartupRushPage() {
             type="button"
             aria-label={muted ? 'Unmute game audio' : 'Mute game audio'}
             onClick={() => setMuted((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs text-[#CBD5E1] hover:text-[#F5F7FF]"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#172C2B] hover:border-[#12B8AE] hover:bg-[#DDF8F2]"
           >
-            {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5 text-[#37D6C0]" />}
+            {muted ? <VolumeX className="h-3.5 w-3.5 text-[#6F8582]" /> : <Volume2 className="h-3.5 w-3.5 text-[#087F80]" />}
             <span>{muted ? 'Muted' : 'SFX On'}</span>
           </button>
 
@@ -193,7 +193,7 @@ export function StartupRushPage() {
             aria-label="Graphics Quality"
             value={graphicsQuality}
             onChange={(e) => setGraphicsQuality(e.target.value as 'high' | 'medium' | 'low')}
-            className="rounded-xl border border-white/15 bg-[#0B1020] px-2.5 py-1.5 text-xs text-[#CBD5E1]"
+            className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#172C2B]"
           >
             <option value="high">Graphics: High</option>
             <option value="medium">Graphics: Medium</option>
@@ -207,7 +207,7 @@ export function StartupRushPage() {
                 engineRef.current.togglePause();
                 setHud(engineRef.current.getHudSnapshot());
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-[#F5F7FF] hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#087F80] bg-[#087F80] px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#0B5552]"
             >
               {hud.phase === 'paused' ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
               <span>{hud.phase === 'paused' ? 'Resume (P)' : 'Pause (P)'}</span>
@@ -216,16 +216,16 @@ export function StartupRushPage() {
 
           <Link
             to="/play/city"
-            className="inline-flex items-center gap-1 rounded-xl border border-[#37D6C0]/35 bg-[#37D6C0]/10 px-3 py-1.5 text-xs font-semibold text-[#37D6C0] hover:bg-[#37D6C0]/20"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#12B8AE]/50 bg-[#DDF8F2] px-3 py-1.5 text-xs font-semibold text-[#073B3A] hover:bg-[#C9F2EA]"
           >
-            <Globe2 className="h-3.5 w-3.5" />
+            <Globe2 className="h-3.5 w-3.5 text-[#087F80]" />
             <span>3D Startup City</span>
           </Link>
         </div>
       </div>
 
       {/* Full-Screen 3D Game Stage */}
-      <div className="relative h-[70vh] min-h-[540px] w-full overflow-hidden rounded-3xl border border-[#37D6C0]/30 bg-[#070D1F] shadow-2xl">
+      <div className="relative h-[70vh] min-h-[540px] w-full overflow-hidden rounded-3xl border border-[#12B8AE]/35 bg-[#073B3A] shadow-2xl">
         <StartupRushCanvas
           engineRef={engineRef}
           environmentCode={environmentCode}
@@ -238,42 +238,42 @@ export function StartupRushPage() {
         {/* Top Live Arcade HUD */}
         <div className="pointer-events-none absolute inset-x-4 top-4 flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="rounded-2xl border border-white/15 bg-[#0B1020]/85 px-4 py-2 backdrop-blur-md">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#9BA9C2]">Score</p>
-              <p className="text-xl font-extrabold text-[#F5F7FF]">{hud.score.toLocaleString()}</p>
+            <div className="rounded-2xl border border-[#12B8AE]/45 bg-[#073B3A]/90 px-4 py-2 backdrop-blur-md">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#DDF8F2]">Score</p>
+              <p className="text-xl font-extrabold text-[#FFFFFF]">{hud.score.toLocaleString()}</p>
             </div>
-            <div className="rounded-2xl border border-white/15 bg-[#0B1020]/85 px-3.5 py-2 backdrop-blur-md">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#9BA9C2]">Combo</p>
-              <p className="flex items-center gap-1 text-base font-extrabold text-[#F6C453]">
+            <div className="rounded-2xl border border-[#12B8AE]/45 bg-[#073B3A]/90 px-3.5 py-2 backdrop-blur-md">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#DDF8F2]">Combo</p>
+              <p className="flex items-center gap-1 text-base font-extrabold text-[#39E6D0]">
                 <Flame className="h-4 w-4" />
                 <span>{hud.multiplier}x</span>
               </p>
             </div>
-            <div className="rounded-2xl border border-white/15 bg-[#0B1020]/85 px-3.5 py-2 backdrop-blur-md">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#9BA9C2]">Runway Lives</p>
+            <div className="rounded-2xl border border-[#12B8AE]/45 bg-[#073B3A]/90 px-3.5 py-2 backdrop-blur-md">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#DDF8F2]">Runway Lives</p>
               <div className="mt-0.5 flex items-center gap-1">
                 {Array.from({ length: hud.maxLives }).map((_, i) => (
                   <Heart
                     key={i}
-                    className={`h-4 w-4 ${i < hud.lives ? 'fill-[#FF647C] text-[#FF647C]' : 'text-white/20'}`}
+                    className={`h-4 w-4 ${i < hud.lives ? 'fill-[#FF647C] text-[#FF647C]' : 'text-[#FFFFFF]/25'}`}
                   />
                 ))}
-                {hud.hasShield ? <Shield className="ml-1 h-4 w-4 text-[#39D9A5]" /> : null}
+                {hud.hasShield ? <Shield className="ml-1 h-4 w-4 text-[#39E6D0]" /> : null}
               </div>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="rounded-2xl border border-[#37D6C0]/35 bg-[#0B1020]/85 px-3.5 py-2 backdrop-blur-md">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#9BA9C2]">Time Left</p>
-              <p className="flex items-center gap-1 text-lg font-extrabold text-[#37D6C0]">
+            <div className="rounded-2xl border border-[#12B8AE]/45 bg-[#073B3A]/90 px-3.5 py-2 backdrop-blur-md">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#DDF8F2]">Time Left</p>
+              <p className="flex items-center gap-1 text-lg font-extrabold text-[#39E6D0]">
                 <Timer className="h-4 w-4" />
                 <span>{hud.timeRemainingSec}s</span>
               </p>
             </div>
-            <div className="rounded-2xl border border-white/15 bg-[#0B1020]/85 px-3.5 py-2 backdrop-blur-md">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#9BA9C2]">Acquired</p>
-              <p className="text-sm font-bold text-[#39D9A5]">
+            <div className="rounded-2xl border border-[#12B8AE]/45 bg-[#073B3A]/90 px-3.5 py-2 backdrop-blur-md">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#DDF8F2]">Acquired</p>
+              <p className="text-sm font-bold text-[#39E6D0]">
                 {hud.customersCollected} Cust · {formatINR(hud.fundingRaisedInr)}
               </p>
             </div>
@@ -282,14 +282,14 @@ export function StartupRushPage() {
 
         {/* Live Objectives Tracker */}
         {hud.phase === 'playing' ? (
-          <div className="pointer-events-none absolute right-4 top-24 hidden w-60 space-y-1.5 rounded-2xl border border-white/10 bg-[#0B1020]/80 p-3 backdrop-blur-md md:block">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#37D6C0]">Sprint Objectives</p>
+          <div className="pointer-events-none absolute right-4 top-24 hidden w-60 space-y-1.5 rounded-2xl border border-[#12B8AE]/45 bg-[#073B3A]/90 p-3 backdrop-blur-md md:block">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#39E6D0]">Sprint Objectives</p>
             {hud.objectives.map((obj) => (
               <div key={obj.id} className="flex items-center justify-between gap-2 text-[11px]">
-                <span className={obj.completed ? 'text-[#39D9A5] line-through' : 'text-[#CBD5E1]'}>
+                <span className={obj.completed ? 'text-[#39E6D0] line-through' : 'text-[#DDF8F2]'}>
                   {obj.label}
                 </span>
-                {obj.completed ? <CheckCircle2 className="h-3.5 w-3.5 text-[#39D9A5]" /> : null}
+                {obj.completed ? <CheckCircle2 className="h-3.5 w-3.5 text-[#39E6D0]" /> : null}
               </div>
             ))}
           </div>
@@ -301,10 +301,10 @@ export function StartupRushPage() {
             <div
               className={`rounded-full border px-4 py-1.5 text-xs font-bold shadow-lg backdrop-blur-md ${
                 hud.bannerTone === 'critical'
-                  ? 'border-[#FF647C]/60 bg-[#FF647C]/20 text-[#FFE4E6]'
+                  ? 'border-[#FF647C]/60 bg-[#073B3A]/90 text-[#FFE4E6]'
                   : hud.bannerTone === 'warning'
-                    ? 'border-[#F6B94B]/60 bg-[#F6B94B]/20 text-[#FEF3C7]'
-                    : 'border-[#39D9A5]/60 bg-[#10B981]/20 text-[#ECFDF5]'
+                    ? 'border-[#39E6D0]/60 bg-[#073B3A]/90 text-[#FEF3C7]'
+                    : 'border-[#39E6D0]/60 bg-[#073B3A]/90 text-[#DDF8F2]'
               }`}
             >
               {hud.bannerText}
@@ -320,7 +320,7 @@ export function StartupRushPage() {
                 type="button"
                 aria-label="Move Left"
                 onClick={() => engineRef.current.moveLeft()}
-                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-[#0B1020]/80 text-[#F5F7FF] backdrop-blur-md active:scale-95"
+                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#12B8AE]/50 bg-[#073B3A]/90 text-[#FFFFFF] backdrop-blur-md active:scale-95"
               >
                 <ArrowLeft className="h-5 w-5" />
               </button>
@@ -328,17 +328,17 @@ export function StartupRushPage() {
                 type="button"
                 aria-label="Move Right"
                 onClick={() => engineRef.current.moveRight()}
-                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-[#0B1020]/80 text-[#F5F7FF] backdrop-blur-md active:scale-95"
+                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#12B8AE]/50 bg-[#073B3A]/90 text-[#FFFFFF] backdrop-blur-md active:scale-95"
               >
                 <ArrowRight className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="hidden rounded-xl border border-white/10 bg-[#0B1020]/75 px-3 py-1.5 text-[11px] text-[#9BA9C2] backdrop-blur-md sm:block">
-              <strong className="text-[#F5F7FF]">A / D</strong>: Lanes ·{' '}
-              <strong className="text-[#F5F7FF]">W / Space</strong>: Jump ·{' '}
-              <strong className="text-[#F5F7FF]">S / Down</strong>: Slide ·{' '}
-              <strong className="text-[#F5F7FF]">P</strong>: Pause
+            <div className="hidden rounded-xl border border-[#12B8AE]/45 bg-[#073B3A]/90 px-3 py-1.5 text-[11px] text-[#DDF8F2] backdrop-blur-md sm:block">
+              <strong className="text-[#FFFFFF]">A / D</strong>: Lanes ·{' '}
+              <strong className="text-[#FFFFFF]">W / Space</strong>: Jump ·{' '}
+              <strong className="text-[#FFFFFF]">S / Down</strong>: Slide ·{' '}
+              <strong className="text-[#FFFFFF]">P</strong>: Pause
             </div>
 
             <div className="flex gap-2">
@@ -346,7 +346,7 @@ export function StartupRushPage() {
                 type="button"
                 aria-label="Slide"
                 onClick={() => engineRef.current.slide()}
-                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#A78BFA]/40 bg-[#0B1020]/80 text-[#C4B5FD] backdrop-blur-md active:scale-95"
+                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#12B8AE]/50 bg-[#073B3A]/90 text-[#DDF8F2] backdrop-blur-md active:scale-95"
               >
                 <ArrowDown className="h-5 w-5" />
               </button>
@@ -354,7 +354,7 @@ export function StartupRushPage() {
                 type="button"
                 aria-label="Jump"
                 onClick={() => engineRef.current.jump()}
-                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#37D6C0]/40 bg-[#0B1020]/80 text-[#37D6C0] backdrop-blur-md active:scale-95"
+                className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#12B8AE]/50 bg-[#073B3A]/90 text-[#39E6D0] backdrop-blur-md active:scale-95"
               >
                 <ArrowUp className="h-5 w-5" />
               </button>
@@ -364,7 +364,7 @@ export function StartupRushPage() {
 
         {/* Pre-Run Challenge & District Selector Overlay */}
         {hud.phase === 'ready' ? (
-          <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#070D1F]/78 p-4 backdrop-blur-sm">
+          <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#073B3A]/75 p-4 backdrop-blur-sm">
             <GlassPanel elevated className="my-auto w-full max-w-3xl space-y-4 rounded-3xl p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -372,8 +372,8 @@ export function StartupRushPage() {
                     <Sparkles className="h-3.5 w-3.5" />
                     <span>8 Entrepreneurship Challenges · 6 3D Districts</span>
                   </Badge>
-                  <h1 className="mt-1.5 text-2xl font-extrabold text-[#F5F7FF]">{modeCfg.name}</h1>
-                  <p className="text-xs text-[#C5D1E8]">{modeCfg.tagline}</p>
+                  <h1 className="mt-1.5 text-2xl font-extrabold text-[#172C2B]">{modeCfg.name}</h1>
+                  <p className="text-xs text-[#6F8582]">{modeCfg.tagline}</p>
                 </div>
 
                 {world?.daily_challenge ? (
@@ -385,53 +385,59 @@ export function StartupRushPage() {
                         world.daily_challenge.environment_code,
                       )
                     }
-                    className="rounded-2xl border border-[#F6C453]/45 bg-[#F6C453]/10 px-3.5 py-2 text-left transition hover:bg-[#F6C453]/20"
+                    className="rounded-2xl border border-[#12B8AE]/55 bg-[#DDF8F2] px-3.5 py-2 text-left transition hover:bg-[#C9F2EA]"
                   >
-                    <p className="text-[10px] font-bold uppercase text-[#FDE68A]">
+                    <p className="text-[10px] font-bold uppercase text-[#087F80]">
                       {world.daily_challenge.completed_today ? 'Daily Completed ✓' : `Daily Bonus +${world.daily_challenge.bonus_xp} XP`}
                     </p>
-                    <p className="text-xs font-bold text-[#F5F7FF]">{world.daily_challenge.title}</p>
+                    <p className="text-xs font-bold text-[#073B3A]">{world.daily_challenge.title}</p>
                   </button>
                 ) : null}
               </div>
 
               {/* 8 Challenge Mode Selector */}
               <div>
-                <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9BA9C2]">
+                <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#087F80]">
                   1. Select Playable Challenge
                 </p>
                 <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                  {Object.values(CHALLENGE_MODES).map((m) => (
-                    <button
-                      key={m.mode}
-                      type="button"
-                      onClick={() => {
-                        setChallengeMode(m.mode);
-                        if (unlockedDistricts.has(m.defaultEnvironment)) {
-                          setEnvironmentCode(m.defaultEnvironment);
-                        }
-                      }}
-                      className={`rounded-xl border p-2.5 text-left text-xs transition ${
-                        challengeMode === m.mode
-                          ? 'border-[#37D6C0] bg-[#37D6C0]/15 text-[#F5F7FF]'
-                          : 'border-white/10 bg-[#0B1020]/70 text-[#9BA9C2] hover:border-white/25'
-                      }`}
-                    >
-                      <p className="font-bold text-[#F5F7FF]">{m.name}</p>
-                      <p className="mt-0.5 text-[10px]">{m.durationSec}s · {m.lives} Lives</p>
-                    </button>
-                  ))}
+                  {Object.values(CHALLENGE_MODES).map((m) => {
+                    const isSelected = challengeMode === m.mode;
+                    return (
+                      <button
+                        key={m.mode}
+                        type="button"
+                        onClick={() => {
+                          setChallengeMode(m.mode);
+                          if (unlockedDistricts.has(m.defaultEnvironment)) {
+                            setEnvironmentCode(m.defaultEnvironment);
+                          }
+                        }}
+                        className={`rounded-xl border p-2.5 text-left text-xs transition ${
+                          isSelected
+                            ? 'border-[#087F80] bg-[#087F80] text-[#FFFFFF] shadow-sm'
+                            : 'border-[#C9E4DE] bg-[#FFFFFF] text-[#172C2B] hover:border-[#12B8AE] hover:bg-[#F3FAF8]'
+                        }`}
+                      >
+                        <p className={`font-bold ${isSelected ? 'text-[#FFFFFF]' : 'text-[#172C2B]'}`}>{m.name}</p>
+                        <p className={`mt-0.5 text-[10px] ${isSelected ? 'text-[#DDF8F2]' : 'text-[#6F8582]'}`}>
+                          {m.durationSec}s · {m.lives} Lives
+                        </p>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               {/* 6 3D Environments Selector */}
               <div>
-                <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9BA9C2]">
+                <p className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#087F80]">
                   2. Select 3D District Environment
                 </p>
                 <div className="grid gap-2 sm:grid-cols-3">
                   {Object.values(RUSH_ENVIRONMENTS).map((env) => {
                     const unlocked = unlockedDistricts.has(env.code);
+                    const isSelected = environmentCode === env.code;
                     return (
                       <button
                         key={env.code}
@@ -440,17 +446,19 @@ export function StartupRushPage() {
                         onClick={() => setEnvironmentCode(env.code)}
                         className={`rounded-xl border p-2.5 text-left text-xs transition ${
                           !unlocked
-                            ? 'cursor-not-allowed border-white/5 bg-[#0B1020]/40 text-[#64748B] opacity-70'
-                            : environmentCode === env.code
-                              ? 'border-[#10B981] bg-[#10B981]/15 text-[#F5F7FF]'
-                              : 'border-white/10 bg-[#0B1020]/70 text-[#9BA9C2] hover:border-white/25'
+                            ? 'cursor-not-allowed border-[#C9E4DE] bg-[#F3FAF8] text-[#6F8582]'
+                            : isSelected
+                              ? 'border-[#087F80] bg-[#087F80] text-[#FFFFFF] shadow-sm'
+                              : 'border-[#C9E4DE] bg-[#FFFFFF] text-[#172C2B] hover:border-[#12B8AE] hover:bg-[#F3FAF8]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <span className="font-bold text-[#F5F7FF]">{env.name}</span>
-                          {!unlocked ? <Lock className="h-3 w-3 text-[#F6B94B]" /> : null}
+                          <span className={`font-bold ${!unlocked ? 'text-[#172C2B]/75' : isSelected ? 'text-[#FFFFFF]' : 'text-[#172C2B]'}`}>
+                            {env.name}
+                          </span>
+                          {!unlocked ? <Lock className="h-3 w-3 text-[#087F80]" /> : null}
                         </div>
-                        <p className="mt-0.5 text-[10px]">
+                        <p className={`mt-0.5 text-[10px] ${!unlocked ? 'text-[#6F8582]' : isSelected ? 'text-[#DDF8F2]' : 'text-[#6F8582]'}`}>
                           {unlocked ? `${env.difficultyMultiplier}x speed · ${env.propType}` : `Unlocks at Level ${env.unlockLevel}`}
                         </p>
                       </button>
@@ -465,7 +473,7 @@ export function StartupRushPage() {
                     aria-label="Link Run to Active Startup"
                     value={activeSession?.id ?? ''}
                     onChange={(e) => setSelectedSessionId(e.target.value)}
-                    className="rounded-xl border border-white/15 bg-[#0B1020] px-3 py-2 text-xs text-[#F5F7FF]"
+                    className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#172C2B]"
                   >
                     {sessions.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -491,9 +499,9 @@ export function StartupRushPage() {
 
         {/* Pause Overlay */}
         {hud.phase === 'paused' ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#070D1F]/70 p-4 backdrop-blur-sm">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#073B3A]/75 p-4 backdrop-blur-sm">
             <GlassPanel elevated className="max-w-sm space-y-4 rounded-3xl p-6 text-center">
-              <h2 className="text-2xl font-bold text-[#F5F7FF]">Game Paused</h2>
+              <h2 className="text-2xl font-bold text-[#172C2B]">Game Paused</h2>
               <div className="flex justify-center gap-3">
                 <GlowButton
                   type="button"
@@ -516,7 +524,7 @@ export function StartupRushPage() {
 
         {/* Results, Server XP & Controlled Business Simulation Action Overlay */}
         {hud.phase === 'finished' && result ? (
-          <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#070D1F]/85 p-4 backdrop-blur-md">
+          <div className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-[#073B3A]/75 p-4 backdrop-blur-md">
             <GlassPanel elevated className="my-auto w-full max-w-2xl space-y-4 rounded-3xl p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <Badge variant={result.survivedFullSprint ? 'emerald' : 'amber'}>
@@ -529,33 +537,33 @@ export function StartupRushPage() {
                     {serverOutcome.leveled_up ? ` · LEVEL UP -> Lvl ${serverOutcome.new_level}!` : ''}
                   </span>
                 ) : (
-                  <span className="text-xs text-[#9BA9C2]">Saving to PostgreSQL...</span>
+                  <span className="text-xs font-medium text-[#6F8582]">Saving to PostgreSQL...</span>
                 )}
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <div className="rounded-xl border border-white/10 bg-[#0B1020]/70 p-3 text-center">
-                  <p className="text-[10px] uppercase text-[#9BA9C2]">Score</p>
-                  <p className="mt-0.5 text-lg font-extrabold text-[#F6C453]">{result.score.toLocaleString()}</p>
+                <div className="rounded-xl border border-[#C9E4DE] bg-[#F3FAF8] p-3 text-center">
+                  <p className="text-[10px] font-semibold uppercase text-[#6F8582]">Score</p>
+                  <p className="mt-0.5 text-lg font-extrabold text-[#087F80]">{result.score.toLocaleString()}</p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-[#0B1020]/70 p-3 text-center">
-                  <p className="text-[10px] uppercase text-[#9BA9C2]">Customers</p>
-                  <p className="mt-0.5 text-lg font-extrabold text-[#37D6C0]">{result.customersCollected}</p>
+                <div className="rounded-xl border border-[#C9E4DE] bg-[#F3FAF8] p-3 text-center">
+                  <p className="text-[10px] font-semibold uppercase text-[#6F8582]">Customers</p>
+                  <p className="mt-0.5 text-lg font-extrabold text-[#087F80]">{result.customersCollected}</p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-[#0B1020]/70 p-3 text-center">
-                  <p className="text-[10px] uppercase text-[#9BA9C2]">Value Raised</p>
-                  <p className="mt-0.5 text-sm font-extrabold text-[#39D9A5]">{formatINR(result.fundingRaisedInr)}</p>
+                <div className="rounded-xl border border-[#C9E4DE] bg-[#F3FAF8] p-3 text-center">
+                  <p className="text-[10px] font-semibold uppercase text-[#6F8582]">Value Raised</p>
+                  <p className="mt-0.5 text-sm font-extrabold text-[#087F80]">{formatINR(result.fundingRaisedInr)}</p>
                 </div>
-                <div className="rounded-xl border border-white/10 bg-[#0B1020]/70 p-3 text-center">
-                  <p className="text-[10px] uppercase text-[#9BA9C2]">Objectives</p>
-                  <p className="mt-0.5 text-lg font-extrabold text-[#F5F7FF]">
+                <div className="rounded-xl border border-[#C9E4DE] bg-[#F3FAF8] p-3 text-center">
+                  <p className="text-[10px] font-semibold uppercase text-[#6F8582]">Objectives</p>
+                  <p className="mt-0.5 text-lg font-extrabold text-[#172C2B]">
                     {result.objectivesCompleted}/{result.totalObjectives}
                   </p>
                 </div>
               </div>
 
               {serverOutcome?.newly_unlocked_districts.length ? (
-                <div className="rounded-xl border border-[#39D9A5]/40 bg-[#10B981]/15 p-3 text-xs font-semibold text-[#ECFDF5]">
+                <div className="rounded-xl border border-[#12B8AE]/45 bg-[#DDF8F2] p-3 text-xs font-semibold text-[#073B3A]">
                   New 3D District(s) Unlocked (Synced to Startup City &amp; Miniature World):{' '}
                   {serverOutcome.newly_unlocked_districts.join(', ')}
                 </div>
@@ -563,7 +571,7 @@ export function StartupRushPage() {
 
               {result.achievements.length > 0 ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <Award className="h-4 w-4 text-[#F6C453]" />
+                  <Award className="h-4 w-4 text-[#087F80]" />
                   {result.achievements.map((a) => (
                     <span key={a} className="vv-gold-badge rounded-full px-2.5 py-0.5 text-[11px] font-bold">
                       {a}
@@ -574,14 +582,14 @@ export function StartupRushPage() {
 
               {/* Controlled Integration with Real Business Simulation */}
               {serverOutcome?.recommended_simulation_action ? (
-                <div className="rounded-2xl border border-[#8B7CFF]/35 bg-[#8B7CFF]/10 p-4 text-xs">
-                  <p className="font-bold text-[#C4B5FD]">
+                <div className="rounded-2xl border border-[#C9E4DE] bg-[#F3FAF8] p-4 text-xs">
+                  <p className="font-bold text-[#073B3A]">
                     Business Concept: {serverOutcome.recommended_simulation_action.concept}
                   </p>
-                  <p className="mt-1 text-[#E2E8F0]">
+                  <p className="mt-1 text-[#172C2B]">
                     {serverOutcome.recommended_simulation_action.explanation}
                   </p>
-                  <p className="mt-1.5 text-[11px] text-[#9BA9C2]">
+                  <p className="mt-1.5 text-[11px] text-[#6F8582]">
                     Game scores award XP &amp; unlock districts — actual startup cash only changes when you confirm a real decision in the deterministic simulation engine.
                   </p>
                   <Link
@@ -595,8 +603,8 @@ export function StartupRushPage() {
                 </div>
               ) : null}
 
-              <div className="rounded-2xl border border-white/10 bg-[#0B1020]/70 p-3.5 text-xs text-[#CBD5E1] space-y-1">
-                <p className="font-bold text-[#37D6C0]">Run Feedback</p>
+              <div className="rounded-2xl border border-[#C9E4DE] bg-[#F3FAF8] p-3.5 text-xs text-[#172C2B] space-y-1">
+                <p className="font-bold text-[#087F80]">Run Feedback</p>
                 {result.learningFeedback.map((fb, idx) => (
                   <p key={idx}>• {fb}</p>
                 ))}
@@ -623,10 +631,10 @@ export function StartupRushPage() {
       {leaderboardQuery.data ? (
         <GlassPanel className="flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-[#F6C453]">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#087F80]">
               Real PostgreSQL Leaderboard ({leaderboardQuery.data.scope})
             </p>
-            <p className="text-[11px] text-[#9BA9C2]">{leaderboardQuery.data.note}</p>
+            <p className="text-[11px] text-[#6F8582]">{leaderboardQuery.data.note}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {leaderboardQuery.data.entries.slice(0, 5).map((entry) => (
@@ -634,11 +642,11 @@ export function StartupRushPage() {
                 key={`${entry.rank}-${entry.display_name}`}
                 className={`rounded-xl border px-3 py-1.5 text-xs ${
                   entry.is_current_user
-                    ? 'border-[#37D6C0]/50 bg-[#37D6C0]/10 text-[#F5F7FF]'
-                    : 'border-white/10 bg-white/5 text-[#CBD5E1]'
+                    ? 'border-[#087F80] bg-[#DDF8F2] text-[#073B3A]'
+                    : 'border-[#C9E4DE] bg-[#FFFFFF] text-[#172C2B]'
                 }`}
               >
-                <span className="font-bold text-[#F6C453]">#{entry.rank}</span> {entry.display_name} ·{' '}
+                <span className="font-bold text-[#087F80]">#{entry.rank}</span> {entry.display_name} ·{' '}
                 <strong>{entry.best_score.toLocaleString()}</strong> pts (Lvl {entry.level})
               </div>
             ))}

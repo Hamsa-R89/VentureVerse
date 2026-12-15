@@ -46,14 +46,14 @@ export function StartupPortfolioPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#C9E4DE] pb-5 sm:flex-row sm:items-end">
         <div>
           <Badge variant="indigo">
             <Briefcase className="h-3.5 w-3.5" />
             <span>Multi-Startup Portfolio</span>
           </Badge>
-          <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Your Ventures &amp; Training Ground</h1>
-          <p className="mt-1 text-sm text-[#9BA9C2]">
+          <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">Your Ventures &amp; Training Ground</h1>
+          <p className="mt-1 text-sm text-[#6F8582]">
             Switch cleanly between the QuickBite Bengaluru beginner tutorial and your own independent startups.
           </p>
         </div>
@@ -78,8 +78,8 @@ export function StartupPortfolioPage() {
         <GlassPanel elevated className="flex flex-col justify-between p-6">
           <div>
             <Badge variant="teal">Path A · Training Ground</Badge>
-            <h2 className="mt-2 text-lg font-bold text-[#F5F7FF]">Beginner Tutorial — QuickBite Bengaluru</h2>
-            <p className="mt-1 text-xs text-[#9BA9C2]">
+            <h2 className="mt-2 text-lg font-bold text-[#172C2B]">Beginner Tutorial — QuickBite Bengaluru</h2>
+            <p className="mt-1 text-xs text-[#6F8582]">
               Learn how departments, decisions, turns, marketing campaigns, crises, missions, and AI advisors work using
               the fictional ₹5,00,000 Bengaluru food-delivery startup.
             </p>
@@ -97,8 +97,8 @@ export function StartupPortfolioPage() {
         <GlassPanel elevated className="flex flex-col justify-between p-6">
           <div>
             <Badge variant="indigo">Path B · Creation Ground</Badge>
-            <h2 className="mt-2 text-lg font-bold text-[#F5F7FF]">Startup Idea Studio — Any Industry</h2>
-            <p className="mt-1 text-xs text-[#9BA9C2]">
+            <h2 className="mt-2 text-lg font-bold text-[#172C2B]">Startup Idea Studio — Any Industry</h2>
+            <p className="mt-1 text-xs text-[#6F8582]">
               Bring your own startup idea (SaaS, FinTech, EdTech, E-commerce, AgriTech, or custom). Generate an editable
               Business Model Canvas and run it on the generic simulation engine.
             </p>
@@ -117,9 +117,9 @@ export function StartupPortfolioPage() {
 
       {/* User-Created Startups List */}
       <div className="space-y-3">
-        <h2 className="text-base font-bold text-[#F5F7FF]">Your Created Startups ({startups.length})</h2>
+        <h2 className="text-base font-bold text-[#172C2B]">Your Created Startups ({startups.length})</h2>
         {startups.length === 0 ? (
-          <GlassPanel className="p-6 text-center text-sm text-[#9BA9C2]">
+          <GlassPanel className="p-6 text-center text-sm text-[#6F8582]">
             No custom startups created yet. Launch Startup Idea Studio above to design your first venture.
           </GlassPanel>
         ) : (
@@ -139,17 +139,17 @@ export function StartupPortfolioPage() {
                     >
                       {item.startup.status}
                     </Badge>
-                    <span className="text-xs font-medium text-[#37D6C0]">{item.industry_config.name}</span>
+                    <span className="text-xs font-medium text-[#087F80]">{item.industry_config.name}</span>
                   </div>
-                  <h3 className="mt-2 text-lg font-bold text-[#F5F7FF]">{item.startup.name}</h3>
-                  <p className="mt-1 line-clamp-2 text-xs text-[#9BA9C2]">{item.startup.idea_summary}</p>
-                  <p className="mt-2 text-xs text-[#C5D1E8]">
+                  <h3 className="mt-2 text-lg font-bold text-[#172C2B]">{item.startup.name}</h3>
+                  <p className="mt-1 line-clamp-2 text-xs text-[#6F8582]">{item.startup.idea_summary}</p>
+                  <p className="mt-2 text-xs text-[#172C2B]">
                     Capital: <strong>{formatINR(item.startup.initial_capital)}</strong> · Market:{' '}
                     {item.startup.geographic_market} · Model: {item.startup.revenue_model}
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-2 border-t border-white/10 pt-3">
+                <div className="flex flex-wrap gap-2 border-t border-[#C9E4DE] pt-3">
                   {item.active_session_id ? (
                     <Link to={`/sessions/${item.active_session_id}/hub`}>
                       <GlowButton>

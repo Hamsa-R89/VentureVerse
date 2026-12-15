@@ -134,61 +134,61 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         className={({ isActive }) =>
           `flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-all ${
             isActive
-              ? 'bg-[#8B7CFF]/20 text-[#F5F7FF] ring-1 ring-[#8B7CFF]/45'
-              : 'text-[#9BA9C2] hover:bg-white/5 hover:text-[#F5F7FF]'
+              ? 'bg-[#087F80]/85 text-[#FFFFFF] ring-1 ring-[#39E6D0]/60 shadow-sm'
+              : 'text-[#DDF8F2]/85 hover:bg-[#0B5552] hover:text-[#FFFFFF]'
           }`
         }
       >
-        <Icon className="h-4 w-4 shrink-0 text-[#8B7CFF]" />
+        <Icon className="h-4 w-4 shrink-0 text-[#39E6D0]" />
         {!collapsed ? <span className="truncate">{label}</span> : null}
       </NavLink>
     ));
 
   return (
-    <div className="vv-ambient-bg min-h-screen overflow-x-hidden text-[#F5F7FF]">
+    <div className="vv-ambient-bg min-h-screen overflow-x-hidden text-[#172C2B]">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0B1020]/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#0B5552] bg-gradient-to-r from-[#073B3A] via-[#0B5552] to-[#073B3A] text-[#FFFFFF] shadow-sm backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-[1520px] items-center justify-between px-4 lg:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               aria-label="Toggle mobile navigation"
               onClick={() => setMobileOpen((v) => !v)}
-              className="rounded-lg p-1.5 text-[#9BA9C2] hover:bg-white/10 lg:hidden"
+              className="rounded-lg p-1.5 text-[#DDF8F2] hover:bg-white/10 lg:hidden"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <Link to="/dashboard" className="flex items-center gap-2 font-bold text-[#F5F7FF]">
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#8B7CFF] to-[#37D6C0] text-xs font-extrabold text-[#0B1020] shadow-[0_0_16px_rgba(139,124,255,0.4)]">
+            <Link to="/dashboard" className="flex items-center gap-2 font-bold text-[#FFFFFF]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#12B8AE] to-[#39E6D0] text-xs font-extrabold text-[#073B3A] shadow-sm">
                 VV
               </span>
-              <span className="text-base tracking-tight">VentureVerse</span>
+              <span className="text-base tracking-tight text-[#FFFFFF]">VentureVerse</span>
             </Link>
 
-            <div className="hidden items-center gap-2 border-l border-white/10 pl-3 text-xs md:flex">
+            <div className="hidden items-center gap-2 border-l border-[#12B8AE]/30 pl-3 text-xs md:flex">
               <Link
                 to="/journey"
                 className="vv-gold-badge inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-bold"
                 title="View Progress Journey & Badges"
               >
-                <Trophy className="h-3 w-3" />
+                <Trophy className="h-3 w-3 text-[#39E6D0]" />
                 <span>
                   Lvl {hudProgression.level} · {hudProgression.xp} XP
                 </span>
               </Link>
-              <span className="rounded-full bg-[#8B7CFF]/15 px-2.5 py-0.5 font-medium text-[#C4B5FD] ring-1 ring-[#8B7CFF]/30">
+              <span className="rounded-full bg-[#087F80]/45 px-2.5 py-0.5 font-medium text-[#DDF8F2] ring-1 ring-[#39E6D0]/35">
                 {selectedJourney}
               </span>
               {sessionQuery.data ? (
                 <>
-                  <span className="font-semibold text-[#F5F7FF]">
+                  <span className="font-semibold text-[#FFFFFF]">
                     {sessionQuery.data.startup_name || 'QuickBite'} #{sessionQuery.data.session_number}
                   </span>
-                  <span className="rounded-full bg-white/5 px-2 py-0.5 text-[#9BA9C2]">
+                  <span className="rounded-full bg-[#0B5552] px-2 py-0.5 text-[#DDF8F2] ring-1 ring-[#12B8AE]/35">
                     Turn {sessionQuery.data.current_turn}
                   </span>
                   {state ? (
-                    <span className="rounded-full bg-[#39D9A5]/15 px-2.5 py-0.5 font-semibold text-[#39D9A5] tabular-nums ring-1 ring-[#39D9A5]/30">
+                    <span className="rounded-full bg-[#12B8AE]/25 px-2.5 py-0.5 font-semibold text-[#39E6D0] tabular-nums ring-1 ring-[#39E6D0]/45">
                       {formatINR(state.cash_balance)}
                     </span>
                   ) : null}
@@ -204,8 +204,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               title="Toggle 3D WebGL scenes for performance or accessibility"
               className={`hidden items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors sm:inline-flex ${
                 disable3D
-                  ? 'border-[#F6B94B]/40 bg-[#F6B94B]/15 text-[#F6B94B]'
-                  : 'border-white/10 bg-white/5 text-[#9BA9C2] hover:text-[#F5F7FF]'
+                  ? 'border-[#39E6D0]/60 bg-[#087F80]/55 text-[#FFFFFF]'
+                  : 'border-[#12B8AE]/35 bg-[#0B5552]/70 text-[#DDF8F2] hover:text-[#FFFFFF]'
               }`}
             >
               <EyeOff className="h-3 w-3" />
@@ -218,24 +218,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               title="Toggle reduced motion"
               className={`hidden rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors md:inline-flex ${
                 reducedMotion
-                  ? 'border-[#37D6C0]/40 bg-[#37D6C0]/15 text-[#37D6C0]'
-                  : 'border-white/10 bg-white/5 text-[#9BA9C2] hover:text-[#F5F7FF]'
+                  ? 'border-[#39E6D0]/60 bg-[#087F80]/55 text-[#FFFFFF]'
+                  : 'border-[#12B8AE]/35 bg-[#0B5552]/70 text-[#DDF8F2] hover:text-[#FFFFFF]'
               }`}
             >
               {reducedMotion ? 'Motion Reduced' : 'Motion Full'}
             </button>
 
-            <Link to="/profile" className="hidden text-right text-xs hover:opacity-80 sm:block">
-              <p className="font-semibold text-[#F5F7FF]">{user?.full_name}</p>
-              <p className="text-[#9BA9C2]">{user?.email}</p>
+            <Link to="/profile" className="hidden text-right text-xs hover:opacity-90 sm:block">
+              <p className="font-semibold text-[#FFFFFF]">{user?.full_name}</p>
+              <p className="text-[#DDF8F2]/80">{user?.email}</p>
             </Link>
 
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-[#F5F7FF] hover:bg-white/10"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#12B8AE]/40 bg-[#0B5552] px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#087F80]"
             >
-              <LogOut className="h-3.5 w-3.5 text-[#FF647C]" />
+              <LogOut className="h-3.5 w-3.5 text-[#39E6D0]" />
               <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
@@ -245,7 +245,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="mx-auto flex max-w-[1520px]">
         {/* Collapsible Desktop Sidebar */}
         <aside
-          className={`hidden shrink-0 border-r border-white/10 bg-[#0B1020]/70 transition-all lg:block ${
+          className={`hidden shrink-0 border-r border-[#0B5552] bg-gradient-to-b from-[#073B3A] to-[#0B5552] text-[#FFFFFF] transition-all lg:block ${
             collapsed ? 'w-20' : 'w-64'
           }`}
         >
@@ -256,7 +256,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => setCollapsed((v) => !v)}
                   aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                  className="rounded-lg p-1.5 text-[#9BA9C2] hover:bg-white/10 hover:text-[#F5F7FF]"
+                  className="rounded-lg p-1.5 text-[#DDF8F2] hover:bg-[#087F80]/50 hover:text-[#FFFFFF]"
                 >
                   {collapsed ? (
                     <PanelLeftOpen className="h-4 w-4" />
@@ -269,7 +269,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {sessionNav.length > 0 ? (
                 <div>
                   {!collapsed ? (
-                    <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#37D6C0]">
+                    <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#39E6D0]">
                       Active QuickBite Session
                     </p>
                   ) : null}
@@ -279,7 +279,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
               <div>
                 {!collapsed ? (
-                  <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#9BA9C2]/70">
+                  <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#DDF8F2]/65">
                     Platform
                   </p>
                 ) : null}
@@ -288,7 +288,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </nav>
 
             {!collapsed ? (
-              <div className="rounded-xl border border-white/10 bg-[#111A2E]/80 p-3 text-[11px] text-[#9BA9C2]">
+              <div className="rounded-xl border border-[#12B8AE]/30 bg-[#073B3A]/75 p-3 text-[11px] text-[#DDF8F2]/85">
                 Deterministic PostgreSQL simulation · Live Gemini AI mentoring.
               </div>
             ) : null}
@@ -298,14 +298,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Mobile Drawer */}
         {mobileOpen ? (
           <div className="fixed inset-0 z-40 flex lg:hidden">
-            <div className="fixed inset-0 bg-black/70" onClick={() => setMobileOpen(false)} />
-            <div className="relative z-50 flex w-72 flex-col border-r border-white/10 bg-[#0B1020] p-4 shadow-2xl">
+            <div className="fixed inset-0 bg-[#073B3A]/70 backdrop-blur-xs" onClick={() => setMobileOpen(false)} />
+            <div className="relative z-50 flex w-72 flex-col border-r border-[#0B5552] bg-gradient-to-b from-[#073B3A] to-[#0B5552] p-4 text-[#FFFFFF] shadow-2xl">
               <div className="mb-4 flex items-center justify-between">
-                <span className="font-bold text-[#F5F7FF]">VentureVerse Navigation</span>
+                <span className="font-bold text-[#FFFFFF]">VentureVerse Navigation</span>
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg p-1 text-[#9BA9C2] hover:bg-white/10"
+                  className="rounded-lg p-1 text-[#DDF8F2] hover:bg-white/10"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -313,14 +313,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <nav className="space-y-5 overflow-y-auto">
                 {sessionNav.length > 0 ? (
                   <div>
-                    <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#37D6C0]">
+                    <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#39E6D0]">
                       Active QuickBite Session
                     </p>
                     <div className="mt-2 space-y-1">{renderLinks(sessionNav)}</div>
                   </div>
                 ) : null}
                 <div>
-                  <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#9BA9C2]/70">
+                  <p className="px-3 text-[10px] font-bold uppercase tracking-widest text-[#DDF8F2]/65">
                     Platform
                   </p>
                   <div className="mt-2 space-y-1">{renderLinks(globalNav)}</div>

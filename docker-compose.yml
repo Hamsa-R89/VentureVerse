@@ -102,7 +102,7 @@ services:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-ventureverse_pg_change_me}@postgres:5432/${POSTGRES_DB:-ventureverse}
       REDIS_URL: redis://:${REDIS_PASSWORD:-ventureverse_redis_change_me}@redis:6379/0
       RATE_LIMIT_BACKEND: redis
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080,http://localhost:8088,http://127.0.0.1:8088}
       UVICORN_WORKERS: ${UVICORN_WORKERS:-2}
       LOG_FORMAT: ${LOG_FORMAT:-json}
       METRICS_ENABLED: ${METRICS_ENABLED:-true}

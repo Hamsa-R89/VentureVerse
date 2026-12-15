@@ -59,6 +59,24 @@ export function registerSessionExpiredListener(listener: SessionExpiredListener 
 
 let activeRefreshPromise: Promise<boolean> | null = null;
 
+const DEFAULT_REQUEST_TIMEOUT_MS = 30_000;
+const AI_REQUEST_TIMEOUT_MS = 55_000;
+const REFRESH_REQUEST_TIMEOUT_MS = 12_000;
+
+function isAiRoute(path: string): boolean {
+  return /\/(mentor|advisors|agents|evaluate|scenarios|connect-the-dots|ai\/)/i.test(path);
+}
+
+async function fetchWithTimeout(input: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function attemptCookieTokenRefresh(): Promise<boolean> {
   if (activeRefreshPromise) return activeRefreshPromise;
 
@@ -69,11 +87,15 @@ export async function attemptCookieTokenRefresh(): Promise<boolean> {
       if (csrf) {
         headers['X-CSRF-Token'] = csrf;
       }
-      const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
-        method: 'POST',
-        credentials: 'include',
-        headers,
-      });
+      const response = await fetchWithTimeout(
+        `${API_BASE_URL}/auth/refresh`,
+        {
+          method: 'POST',
+          credentials: 'include',
+          headers,
+        },
+        REFRESH_REQUEST_TIMEOUT_MS,
+      );
       if (!response.ok) {
         clearAuthTokens();
         return false;
@@ -120,10 +142,19 @@ export interface RequestOptions {
   headers?: Record<string, string>;
   skipAuth?: boolean;
   skipRefresh?: boolean;
+  timeoutMs?: number;
 }
 
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, headers = {}, skipAuth = false, skipRefresh = false } = options;
+  const {
+    method = 'GET',
+    body,
+    headers = {},
+    skipAuth = false,
+    skipRefresh = false,
+    timeoutMs,
+  } = options;
+  const effectiveTimeoutMs = timeoutMs ?? (isAiRoute(path) ? AI_REQUEST_TIMEOUT_MS : DEFAULT_REQUEST_TIMEOUT_MS);
 
   const buildHeaders = (): Record<string, string> => {
     const h: Record<string, string> = { ...headers };
@@ -144,13 +175,24 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      method,
-      credentials: 'include',
-      headers: buildHeaders(),
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
-  } catch {
+    response = await fetchWithTimeout(
+      `${API_BASE_URL}${path}`,
+      {
+        method,
+        credentials: 'include',
+        headers: buildHeaders(),
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      },
+      effectiveTimeoutMs,
+    );
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw new ApiError(
+        'The request timed out while waiting for the server. Please try again.',
+        408,
+        'request_timeout',
+      );
+    }
     throw new ApiError(
       'Unable to reach the VentureVerse backend server. Verify the API is running.',
       0,

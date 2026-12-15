@@ -92,7 +92,7 @@ export function StartupCityPage() {
           <span className="vv-gold-badge rounded-full px-3 py-0.5 text-xs font-bold">
             Lvl {world.level} {world.level_title} · {world.xp}/{world.xp_for_next_level} XP
           </span>
-          <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 text-xs text-[#CBD5E1]">
+          <span className="rounded-full border border-[#39E6D0]/35 bg-[#073B3A]/92 px-2.5 py-0.5 text-xs font-medium text-[#FFFFFF]">
             HQ Tier {world.hq_tier} · {world.unlocked_districts.length}/6 Districts Unlocked
           </span>
         </div>
@@ -101,16 +101,16 @@ export function StartupCityPage() {
           <button
             type="button"
             onClick={() => setDayMode((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-[#F5F7FF] hover:bg-white/10"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#39E6D0]/35 bg-[#073B3A]/92 px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#087F80]"
           >
-            {dayMode ? <Moon className="h-3.5 w-3.5 text-[#A78BFA]" /> : <Sun className="h-3.5 w-3.5 text-[#F6C453]" />}
+            {dayMode ? <Moon className="h-3.5 w-3.5 text-[#39E6D0]" /> : <Sun className="h-3.5 w-3.5 text-[#39E6D0]" />}
             <span>{dayMode ? 'Night City' : 'Day City'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowHqCustomizer((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#10B981]/40 bg-[#10B981]/15 px-3 py-1.5 text-xs font-semibold text-[#39D9A5] hover:bg-[#10B981]/25"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#39E6D0]/50 bg-[#0B5552] px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#087F80]/25"
           >
             <Palette className="h-3.5 w-3.5" />
             <span>Customize HQ</span>
@@ -136,10 +136,10 @@ export function StartupCityPage() {
       {showHqCustomizer ? (
         <GlassPanel elevated className="flex flex-wrap items-center justify-between gap-4 rounded-2xl p-4">
           <div className="space-y-1">
-            <p className="text-xs font-bold text-[#F5F7FF]">
+            <p className="text-xs font-bold text-[#172C2B]">
               Customize {world.active_startup_name} Headquarters (Tier {world.hq_tier} / 5)
             </p>
-            <p className="text-[11px] text-[#9BA9C2]">
+            <p className="text-[11px] text-[#6F8582]">
               Changes persist in PostgreSQL and instantly update both the Full 3D Startup City and the Miniature 3D World.
             </p>
             {hqError ? <ErrorBanner error={hqError} /> : null}
@@ -154,8 +154,8 @@ export function StartupCityPage() {
                 onClick={() => hqMutation.mutate({ hq_theme: theme })}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize transition ${
                   world.hq_theme === theme
-                    ? 'border-[#37D6C0] bg-[#37D6C0]/20 text-[#F5F7FF]'
-                    : 'border-white/10 bg-white/5 text-[#9BA9C2] hover:text-[#F5F7FF]'
+                    ? 'border-[#087F80] bg-[#087F80] text-[#FFFFFF]'
+                    : 'border-[#C9E4DE] bg-[#FFFFFF] text-[#172C2B] hover:border-[#12B8AE] hover:bg-[#DDF8F2]'
                 }`}
               >
                 {theme}
@@ -180,7 +180,7 @@ export function StartupCityPage() {
       ) : null}
 
       {/* Full-Screen 3D Explorable City Viewport */}
-      <div className="relative h-[72vh] min-h-[540px] w-full overflow-hidden rounded-3xl border border-[#10B981]/30 bg-[#080E1F] shadow-2xl">
+      <div className="relative h-[72vh] min-h-[540px] w-full overflow-hidden rounded-3xl border border-[#39E6D0]/30 bg-[#080E1F] shadow-2xl">
         <StartupCityCanvas
           buildings={world.buildings}
           hqTier={world.hq_tier}
@@ -196,11 +196,11 @@ export function StartupCityPage() {
 
         {/* Top-Left Startup Telemetry HUD */}
         <div className="pointer-events-none absolute left-4 top-4 space-y-2">
-          <div className="rounded-2xl border border-white/15 bg-[#0B1020]/85 px-4 py-2.5 backdrop-blur-md">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-[#37D6C0]">
+          <div className="rounded-2xl border border-[#39E6D0]/40 bg-[#073B3A]/92 px-4 py-2.5 backdrop-blur-md">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#39E6D0]">
               {world.active_startup_name} ({world.active_industry_code.toUpperCase()})
             </p>
-            <p className="mt-0.5 text-sm font-extrabold text-[#F5F7FF]">
+            <p className="mt-0.5 text-sm font-extrabold text-[#FFFFFF]">
               {world.active_cash_balance ? formatINR(world.active_cash_balance) : '₹5,00,000.00'} · Turn{' '}
               {world.active_turn_number ?? 1}
             </p>
@@ -208,11 +208,11 @@ export function StartupCityPage() {
         </div>
 
         {/* Top-Right Live 2D Mini-Map */}
-        <div className="pointer-events-none absolute right-4 top-4 rounded-2xl border border-white/15 bg-[#0B1020]/88 p-2.5 backdrop-blur-md">
-          <p className="mb-1 text-center text-[9px] font-bold uppercase tracking-wider text-[#9BA9C2]">
+        <div className="pointer-events-none absolute right-4 top-4 rounded-2xl border border-[#39E6D0]/40 bg-[#073B3A]/92 p-2.5 backdrop-blur-md">
+          <p className="mb-1 text-center text-[9px] font-bold uppercase tracking-wider text-[#DDF8F2]">
             City Mini-Map
           </p>
-          <div className="relative h-28 w-28 overflow-hidden rounded-xl border border-white/10 bg-[#070D1F]">
+          <div className="relative h-28 w-28 overflow-hidden rounded-xl border border-[#39E6D0]/35 bg-[#073B3A]/92">
             {world.buildings.map((b) => {
               const leftPct = ((b.position[0] + CITY_BOUND) / (CITY_BOUND * 2)) * 100;
               const topPct = ((b.position[2] + CITY_BOUND) / (CITY_BOUND * 2)) * 100;
@@ -234,7 +234,7 @@ export function StartupCityPage() {
                 left: `${((player.x + CITY_BOUND) / (CITY_BOUND * 2)) * 100}%`,
                 top: `${((player.z + CITY_BOUND) / (CITY_BOUND * 2)) * 100}%`,
               }}
-              className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white ring-2 ring-[#37D6C0]"
+              className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white ring-2 ring-[#39E6D0]/50"
             />
           </div>
         </div>
@@ -242,11 +242,11 @@ export function StartupCityPage() {
         {/* Dynamic Proximity Building Interaction Prompt */}
         {nearbyBuilding ? (
           <div className="absolute inset-x-0 bottom-20 flex justify-center px-4">
-            <GlassPanel elevated className="flex max-w-lg flex-wrap items-center justify-between gap-4 rounded-2xl border-[#37D6C0]/50 p-4">
+            <GlassPanel elevated className="flex max-w-lg flex-wrap items-center justify-between gap-4 rounded-2xl border-[#12B8AE]/50 p-4">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2">
-                  <Building2 className="h-4 w-4 text-[#37D6C0]" />
-                  <span className="text-sm font-bold text-[#F5F7FF]">{nearbyBuilding.name}</span>
+                  <Building2 className="h-4 w-4 text-[#087F80]" />
+                  <span className="text-sm font-bold text-[#172C2B]">{nearbyBuilding.name}</span>
                   {nearbyBuilding.unlocked ? (
                     <Badge variant="emerald">
                       <Unlock className="h-3 w-3" />
@@ -259,7 +259,7 @@ export function StartupCityPage() {
                     </Badge>
                   )}
                 </div>
-                <p className="text-xs text-[#CBD5E1]">
+                <p className="text-xs text-[#6F8582]">
                   {nearbyBuilding.unlocked ? nearbyBuilding.description : nearbyBuilding.unlock_requirement}
                 </p>
               </div>
@@ -295,7 +295,7 @@ export function StartupCityPage() {
               onPointerDown={() => { virtualInputRef.current.right = -1; }}
               onPointerUp={() => { virtualInputRef.current.right = 0; }}
               onPointerLeave={() => { virtualInputRef.current.right = 0; }}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-[#0B1020]/80 text-[#F5F7FF]"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#39E6D0]/40 bg-[#073B3A]/92 text-[#FFFFFF]"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -306,7 +306,7 @@ export function StartupCityPage() {
                 onPointerDown={() => { virtualInputRef.current.forward = 1; }}
                 onPointerUp={() => { virtualInputRef.current.forward = 0; }}
                 onPointerLeave={() => { virtualInputRef.current.forward = 0; }}
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-[#0B1020]/80 text-[#F5F7FF]"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#39E6D0]/40 bg-[#073B3A]/92 text-[#FFFFFF]"
               >
                 <ArrowUp className="h-4 w-4" />
               </button>
@@ -316,7 +316,7 @@ export function StartupCityPage() {
                 onPointerDown={() => { virtualInputRef.current.forward = -1; }}
                 onPointerUp={() => { virtualInputRef.current.forward = 0; }}
                 onPointerLeave={() => { virtualInputRef.current.forward = 0; }}
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-[#0B1020]/80 text-[#F5F7FF]"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#39E6D0]/40 bg-[#073B3A]/92 text-[#FFFFFF]"
               >
                 <ArrowDown className="h-4 w-4" />
               </button>
@@ -327,25 +327,25 @@ export function StartupCityPage() {
               onPointerDown={() => { virtualInputRef.current.right = 1; }}
               onPointerUp={() => { virtualInputRef.current.right = 0; }}
               onPointerLeave={() => { virtualInputRef.current.right = 0; }}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-[#0B1020]/80 text-[#F5F7FF]"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#39E6D0]/40 bg-[#073B3A]/92 text-[#FFFFFF]"
             >
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
 
-          <div className="hidden rounded-xl border border-white/10 bg-[#0B1020]/80 px-3.5 py-2 text-[11px] text-[#9BA9C2] backdrop-blur-md md:block">
-            <strong className="text-[#F5F7FF]">WASD / Arrows</strong>: Walk ·{' '}
-            <strong className="text-[#F5F7FF]">Shift</strong>: Run ·{' '}
-            <strong className="text-[#F5F7FF]">Space</strong>: Jump ·{' '}
-            <strong className="text-[#F5F7FF]">Mouse Drag</strong>: Rotate Camera ·{' '}
-            <strong className="text-[#37D6C0]">E</strong>: Enter Building ·{' '}
-            <strong className="text-[#F5F7FF]">Esc</strong>: Pause
+          <div className="hidden rounded-xl border border-[#39E6D0]/35 bg-[#073B3A]/92 px-3.5 py-2 text-[11px] text-[#DDF8F2] backdrop-blur-md md:block">
+            <strong className="text-[#FFFFFF]">WASD / Arrows</strong>: Walk ·{' '}
+            <strong className="text-[#FFFFFF]">Shift</strong>: Run ·{' '}
+            <strong className="text-[#FFFFFF]">Space</strong>: Jump ·{' '}
+            <strong className="text-[#FFFFFF]">Mouse Drag</strong>: Rotate Camera ·{' '}
+            <strong className="text-[#39E6D0]">E</strong>: Enter Building ·{' '}
+            <strong className="text-[#FFFFFF]">Esc</strong>: Pause
           </div>
 
           <button
             type="button"
             onClick={() => setPaused((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-[#0B1020]/85 px-3 py-2 text-xs font-semibold text-[#F5F7FF]"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#39E6D0]/40 bg-[#073B3A]/92 px-3 py-2 text-xs font-semibold text-[#FFFFFF]"
           >
             {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
             <span>{paused ? 'Resume' : 'Pause'}</span>
@@ -354,11 +354,11 @@ export function StartupCityPage() {
 
         {/* Pause Menu Overlay */}
         {paused ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#070D1F]/75 p-4 backdrop-blur-sm">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#073B3A]/75 p-4 backdrop-blur-sm">
             <GlassPanel elevated className="max-w-sm space-y-4 rounded-3xl p-6 text-center">
-              <Trophy className="mx-auto h-7 w-7 text-[#F6C453]" />
-              <h2 className="text-xl font-bold text-[#F5F7FF]">Startup City Paused</h2>
-              <p className="text-xs text-[#9BA9C2]">
+              <Trophy className="mx-auto h-7 w-7 text-[#087F80]" />
+              <h2 className="text-xl font-bold text-[#172C2B]">Startup City Paused</h2>
+              <p className="text-xs font-medium text-[#6F8582]">
                 Level {world.level} {world.level_title} · {world.achievements.length} Achievements
               </p>
               <div className="flex flex-col gap-2">

@@ -91,14 +91,14 @@ export function BoardroomCrisisPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#C9E4DE] pb-5 sm:flex-row sm:items-end">
         <div>
           <Badge variant="rose">
             <AlertTriangle className="h-3.5 w-3.5" />
             <span>Boardroom Crisis · Deterministic Risk Detection</span>
           </Badge>
-          <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Executive Boardroom</h1>
-          <p className="mt-1 text-sm text-[#9BA9C2]">
+          <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">Executive Boardroom</h1>
+          <p className="mt-1 text-sm text-[#6F8582]">
             Crises trigger deterministically from your real business metrics (capacity bottlenecks, cash pressure, satisfaction drops, or burnout).
           </p>
         </div>
@@ -107,7 +107,7 @@ export function BoardroomCrisisPage() {
           type="button"
           disabled={detectMutation.isPending}
           onClick={() => detectMutation.mutate()}
-          className="inline-flex items-center gap-2 rounded-lg bg-[#8B7CFF] text-[#0B1020] px-4 py-2 text-xs font-semibold text-white hover:bg-[#9D90FF] disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#087F80] text-[#073B3A] font-bold px-4 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#087F80] disabled:opacity-60"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${detectMutation.isPending ? 'animate-spin' : ''}`} />
           <span>{detectMutation.isPending ? 'Evaluating Triggers...' : 'Run Crisis Detection'}</span>
@@ -146,7 +146,7 @@ export function BoardroomCrisisPage() {
               <button
                 type="button"
                 onClick={() => detectMutation.mutate()}
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="rounded-lg bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#172C2B] hover:bg-indigo-700"
               >
                 Run Deterministic Crisis Check
               </button>
@@ -157,7 +157,7 @@ export function BoardroomCrisisPage() {
         <div className="grid gap-6 lg:grid-cols-4">
           {/* Crisis Selector Sidebar */}
           <Card className="p-4 lg:col-span-1">
-            <h2 className="text-xs font-bold uppercase tracking-wide text-[#9BA9C2]">
+            <h2 className="text-xs font-bold uppercase tracking-wide text-[#6F8582]">
               Crises ({allHistory.length})
             </h2>
             <div className="mt-3 space-y-2">
@@ -169,17 +169,17 @@ export function BoardroomCrisisPage() {
                     type="button"
                     onClick={() => setSelectedCrisisId(c.id)}
                     className={`w-full rounded-lg border p-3 text-left text-xs transition-all ${
-                      selected ? 'border-indigo-500 bg-[#8B7CFF]/15' : 'border-white/10 hover:bg-[#0B1020]/70'
+                      selected ? 'border-[#12B8AE]/45 bg-[#DDF8F2]' : 'border-[#C9E4DE] hover:bg-[#FFFFFF]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className="font-bold text-[#F5F7FF] truncate">{c.title}</span>
+                      <span className="font-bold text-[#172C2B] truncate">{c.title}</span>
                     </div>
                     <div className="mt-1.5 flex items-center gap-1.5">
                       <Badge variant={c.status === 'resolved' ? 'emerald' : 'rose'}>
                         {formatLabel(c.status)}
                       </Badge>
-                      <span className="text-[11px] text-[#9BA9C2]">T{c.triggered_turn}</span>
+                      <span className="text-[11px] text-[#6F8582]">T{c.triggered_turn}</span>
                     </div>
                   </button>
                 );
@@ -217,18 +217,18 @@ export function BoardroomCrisisPage() {
                       <Badge variant="amber">{formatLabel(detail.severity)} Severity</Badge>
                       {detail.category ? <Badge variant="slate">{formatLabel(detail.category)}</Badge> : null}
                     </div>
-                    <span className="text-xs text-[#9BA9C2]">Triggered Turn {detail.triggered_turn}</span>
+                    <span className="text-xs text-[#6F8582]">Triggered Turn {detail.triggered_turn}</span>
                   </div>
-                  <h2 className="mt-3 text-xl font-bold text-[#F5F7FF]">
+                  <h2 className="mt-3 text-xl font-bold text-[#172C2B]">
                     {detail.boardroom_report?.headline || detail.title}
                   </h2>
-                  <p className="mt-2 text-sm text-[#CBD5E1]">
+                  <p className="mt-2 text-sm text-[#172C2B]">
                     {detail.boardroom_report?.crisis_summary || detail.description}
                   </p>
 
                   {detail.boardroom_report?.business_risks.length ? (
-                    <div className="mt-4 rounded-xl bg-[#FF647C]/10 p-4">
-                      <p className="text-xs font-bold uppercase tracking-wide text-[#FF647C]">Business Risks</p>
+                    <div className="mt-4 rounded-xl bg-[#F43F5E]/10 p-4">
+                      <p className="text-xs font-bold uppercase tracking-wide text-[#F43F5E]">Business Risks</p>
                       <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs text-[#FECDD3]">
                         {detail.boardroom_report.business_risks.map((risk, i) => (
                           <li key={i}>{risk}</li>
@@ -241,8 +241,8 @@ export function BoardroomCrisisPage() {
                 {/* Five Structured Executive Perspectives (explicitly NOT AI agents) */}
                 <Card className="p-6">
                   <div className="flex items-center gap-2">
-                    <Users className="h-5 w-5 text-[#8B7CFF]" />
-                    <h3 className="text-base font-semibold text-[#F5F7FF]">
+                    <Users className="h-5 w-5 text-[#087F80]" />
+                    <h3 className="text-base font-semibold text-[#172C2B]">
                       Executive Stakeholder Perspectives ({detail.stakeholder_perspectives.length})
                     </h3>
                   </div>
@@ -273,20 +273,20 @@ export function BoardroomCrisisPage() {
                           onClick={() => setActiveSpeakerRole(mappedRole)}
                           className={`rounded-xl border p-4 text-left transition ${
                             isSpeaking
-                              ? 'border-[#37D6C0] bg-[#37D6C0]/10 ring-1 ring-[#37D6C0]/40'
-                              : 'border-white/10 hover:border-white/25'
+                              ? 'border-[#12B8AE]/45 bg-[#DDF8F2] ring-1 ring-[#087F80]/40'
+                              : 'border-[#C9E4DE] hover:border-[#C9E4DE]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-bold uppercase tracking-wide text-[#A78BFA]">
+                            <span className="text-xs font-bold uppercase tracking-wide text-[#087F80]">
                               {sp.stakeholder_role.toUpperCase()} · {sp.stakeholder_name}
                             </span>
                             <Badge variant={sp.sentiment === 'critical' ? 'rose' : sp.sentiment === 'concerned' ? 'amber' : 'slate'}>
                               {formatLabel(sp.sentiment)}
                             </Badge>
                           </div>
-                          <p className="mt-1.5 text-sm font-semibold text-[#F5F7FF]">{sp.title}</p>
-                          <p className="mt-1 text-xs text-[#9BA9C2]">{sp.content}</p>
+                          <p className="mt-1.5 text-sm font-semibold text-[#172C2B]">{sp.title}</p>
+                          <p className="mt-1 text-xs text-[#6F8582]">{sp.content}</p>
                         </button>
                       );
                     })}
@@ -296,14 +296,14 @@ export function BoardroomCrisisPage() {
                 {/* Response Options or Persisted Consequences */}
                 {detail.crisis_response ? (
                   <Card className="p-6">
-                    <div className="flex items-center gap-2 text-[#39D9A5]">
+                    <div className="flex items-center gap-2 text-[#087F80]">
                       <CheckCircle2 className="h-5 w-5" />
                       <h3 className="text-base font-semibold">Crisis Resolved — Persisted Consequences</h3>
                     </div>
-                    <p className="mt-2 text-sm text-[#CBD5E1]">
+                    <p className="mt-2 text-sm text-[#172C2B]">
                       <strong>Your reasoning:</strong> {detail.crisis_response.reasoning}
                     </p>
-                    <p className="mt-2 text-xs text-[#9BA9C2]">
+                    <p className="mt-2 text-xs text-[#6F8582]">
                       Outcome: <strong>{formatLabel(detail.crisis_response.outcome_status)}</strong> · Cost Incurred:{' '}
                       <strong>{formatINR(detail.crisis_response.cost_incurred)}</strong>
                     </p>
@@ -311,8 +311,8 @@ export function BoardroomCrisisPage() {
                 ) : (
                   <Card className="p-6">
                     <div className="mb-4 flex items-center gap-2">
-                      <Shield className="h-5 w-5 text-[#8B7CFF]" />
-                      <h3 className="text-base font-semibold text-[#F5F7FF]">Choose Your Crisis Response Strategy</h3>
+                      <Shield className="h-5 w-5 text-[#087F80]" />
+                      <h3 className="text-base font-semibold text-[#172C2B]">Choose Your Crisis Response Strategy</h3>
                     </div>
 
                     <div className="grid gap-3 md:grid-cols-2">
@@ -325,18 +325,18 @@ export function BoardroomCrisisPage() {
                             onClick={() => setSelectedOptionCode(opt.option_code)}
                             className={`rounded-xl border p-4 text-left transition-all ${
                               active
-                                ? 'border-indigo-600 bg-[#8B7CFF]/15 ring-2 ring-indigo-600/20'
-                                : 'border-white/10 hover:border-white/15'
+                                ? 'border-[#FFFFFF] bg-[#DDF8F2] ring-2 ring-[#FFFFFF]/20'
+                                : 'border-[#C9E4DE] hover:border-[#C9E4DE]'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-sm font-bold text-[#F5F7FF]">{opt.title}</span>
+                              <span className="text-sm font-bold text-[#172C2B]">{opt.title}</span>
                               <Badge variant={opt.risk_level === 'high' ? 'rose' : opt.risk_level === 'medium' ? 'amber' : 'emerald'}>
                                 {formatLabel(opt.risk_level)} Risk
                               </Badge>
                             </div>
-                            <p className="mt-1.5 text-xs text-[#9BA9C2]">{opt.description}</p>
-                            <p className="mt-2 text-xs font-semibold text-[#E2E8F0]">
+                            <p className="mt-1.5 text-xs text-[#6F8582]">{opt.description}</p>
+                            <p className="mt-2 text-xs font-semibold text-[#172C2B]">
                               Estimated Cost: {formatINR(opt.estimated_cost)}
                             </p>
                           </button>
@@ -352,7 +352,7 @@ export function BoardroomCrisisPage() {
                       className="mt-4 space-y-3"
                     >
                       <div>
-                        <label htmlFor="crisis-reason" className="block text-xs font-semibold uppercase text-[#9BA9C2]">
+                        <label htmlFor="crisis-reason" className="block text-xs font-semibold uppercase text-[#6F8582]">
                           Boardroom Justification (minimum 10 characters)
                         </label>
                         <textarea
@@ -363,13 +363,13 @@ export function BoardroomCrisisPage() {
                           value={reasoning}
                           onChange={(e) => setReasoning(e.target.value)}
                           placeholder="Explain why this response best balances financial survival, operations, and customer trust..."
-                          className="mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
+                          className="mt-1 w-full rounded-lg border border-[#C9E4DE] px-3 py-2 text-sm"
                         />
                       </div>
                       <button
                         type="submit"
                         disabled={!selectedOptionCode || respondMutation.isPending}
-                        className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                        className="rounded-lg bg-[#FFFFFF] px-5 py-2.5 text-sm font-semibold text-[#172C2B] hover:bg-indigo-700 disabled:opacity-60"
                       >
                         {respondMutation.isPending ? 'Executing Response...' : 'Execute Crisis Response'}
                       </button>

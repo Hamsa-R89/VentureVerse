@@ -43,7 +43,7 @@ export const TEN_CAMPUS_BUILDINGS: CampusBuilding[] = [
     name: 'Finance Citadel',
     department: 'Finance',
     subtitle: 'Cash runway, Decimal revenue, expenses & break-even',
-    color: '#39d9a5',
+    color: '#20d6c9',
     position: [3.6, 0, -1.8],
     size: [1.8, 2.5, 1.7],
   },
@@ -52,7 +52,7 @@ export const TEN_CAMPUS_BUILDINGS: CampusBuilding[] = [
     name: 'Marketing Arena',
     department: 'Marketing',
     subtitle: '₹1,00,000 multi-channel campaigns, CAC & ROI',
-    color: '#37d6c0',
+    color: '#38e8da',
     position: [-3.6, 0, -1.8],
     size: [1.9, 2.2, 1.7],
   },
@@ -61,7 +61,7 @@ export const TEN_CAMPUS_BUILDINGS: CampusBuilding[] = [
     name: 'Operations Center',
     department: 'Operations',
     subtitle: 'Fulfillment capacity, service throughput & decisions',
-    color: '#f6b94b',
+    color: '#20d6c9',
     position: [-3.6, 0, 1.8],
     size: [2.1, 1.8, 1.9],
   },
@@ -79,7 +79,7 @@ export const TEN_CAMPUS_BUILDINGS: CampusBuilding[] = [
     name: 'Technology & AI Lab',
     department: 'Technology',
     subtitle: 'Platform reliability, Gemini Mentors & Specialist AI',
-    color: '#8b7cff',
+    color: '#20d6c9',
     position: [0, 0, -3.7],
     size: [2.0, 2.6, 1.7],
   },
@@ -97,7 +97,7 @@ export const TEN_CAMPUS_BUILDINGS: CampusBuilding[] = [
     name: 'Strategy Studio',
     department: 'Strategy & Frameworks',
     subtitle: 'SWOT, Business Model Canvas & concept graph',
-    color: '#a78bfa',
+    color: '#38e8da',
     position: [-2.2, 0, 3.8],
     size: [1.7, 1.7, 1.5],
   },
@@ -115,7 +115,7 @@ export const TEN_CAMPUS_BUILDINGS: CampusBuilding[] = [
     name: 'Employee Workspace',
     department: 'Open Studio & Missions',
     subtitle: 'Active missions, team desks & founder reflections',
-    color: '#38bdf8',
+    color: '#a8e7f5',
     position: [-3.8, 0, -4.1],
     size: [1.6, 1.6, 1.5],
   },
@@ -168,8 +168,8 @@ export function MiniatureCampusScene({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(dayMode ? '#1e3a5f' : '#0b1020');
-    scene.fog = new THREE.FogExp2(dayMode ? '#1e3a5f' : '#0b1020', 0.018);
+    scene.background = new THREE.Color(dayMode ? '#1e3a5f' : '#071c20');
+    scene.fog = new THREE.FogExp2(dayMode ? '#1e3a5f' : '#071c20', 0.018);
     applyArchitecturalLighting(scene, dayMode ? 'twilight' : 'night');
     if (dayMode) {
       scene.add(new THREE.AmbientLight('#f1f5f9', 0.65));
@@ -297,7 +297,7 @@ export function MiniatureCampusScene({
         b.status === 'critical'
           ? '#ff647c'
           : b.status === 'warning'
-            ? '#f6b94b'
+            ? '#20d6c9'
             : b.color;
       const stripMat = new THREE.MeshStandardMaterial({
         color: statusHex,
@@ -330,7 +330,7 @@ export function MiniatureCampusScene({
         } else {
           const awning = new THREE.Mesh(
             new THREE.BoxGeometry(bw + 0.22, 0.12, 0.45),
-            new THREE.MeshStandardMaterial({ color: '#f6b94b', roughness: 0.5 }),
+            new THREE.MeshStandardMaterial({ color: '#20d6c9', roughness: 0.5 }),
           );
           awning.position.set(0, 0.72, bd / 2 + 0.2);
           group.add(awning);
@@ -372,7 +372,7 @@ export function MiniatureCampusScene({
 
     // Two Miniature Vehicles cruising the campus perimeter road
     const vehicles: { mesh: THREE.Group; phase: number; speed: number }[] = [];
-    const vehicleColors = ['#37d6c0', '#f6b94b'];
+    const vehicleColors = ['#38e8da', '#20d6c9'];
     vehicleColors.forEach((col, i) => {
       const car = new THREE.Group();
       const ch = new THREE.Mesh(
@@ -479,22 +479,22 @@ export function MiniatureCampusScene({
   const activeCard = hovered || selected;
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#0B1020]">
+    <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#071c20]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#111A2E]/90 px-4 py-2.5">
         <div className="flex items-center gap-2">
-          <Building2 className="h-4 w-4 text-[#39D9A5]" />
-          <span className="text-xs font-bold text-[#F5F7FF]">{title}</span>
+          <Building2 className="h-4 w-4 text-[#20d6c9]" />
+          <span className="text-xs font-bold text-[#f3fafc]">{title}</span>
         </div>
         <div className="flex items-center gap-2">
           {!compact ? (
-            <span className="hidden text-[11px] text-[#9BA9C2] sm:inline">
+            <span className="hidden text-[11px] text-[#b7ccd1] sm:inline">
               Drag to orbit · Scroll to zoom · Click any building
             </span>
           ) : null}
           <button
             type="button"
             onClick={() => setShowAccessibleGrid((v) => !v)}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1] hover:border-[#37D6C0]/40 hover:text-[#F5F7FF]"
+            className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-[#CBD5E1] hover:border-[#38e8da]/40 hover:text-[#f3fafc]"
           >
             {useFallback ? <Box className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
             <span>{useFallback ? '3D Miniature' : '2D Directory'}</span>
@@ -512,20 +512,20 @@ export function MiniatureCampusScene({
                 setSelected(b);
                 onSelectBuilding?.(b);
               }}
-              className="rounded-2xl border border-white/10 bg-[#111A2E]/90 p-3.5 text-left transition hover:border-[#37D6C0]/50"
+              className="rounded-2xl border border-white/10 bg-[#111A2E]/90 p-3.5 text-left transition hover:border-[#38e8da]/50"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[#F5F7FF]">{b.name}</span>
+                <span className="text-xs font-bold text-[#f3fafc]">{b.name}</span>
                 <span
                   className="h-2.5 w-2.5 rounded-full"
                   style={{ backgroundColor: b.color }}
                   aria-hidden="true"
                 />
               </div>
-              <p className="mt-0.5 text-[11px] font-medium text-[#37D6C0]">{b.department}</p>
-              <p className="mt-1 text-[11px] text-[#9BA9C2]">{b.subtitle}</p>
+              <p className="mt-0.5 text-[11px] font-medium text-[#38e8da]">{b.department}</p>
+              <p className="mt-1 text-[11px] text-[#b7ccd1]">{b.subtitle}</p>
               {b.metricValue ? (
-                <p className="mt-2 text-xs font-semibold text-[#F5F7FF]">
+                <p className="mt-2 text-xs font-semibold text-[#f3fafc]">
                   {b.metricLabel}: {b.metricValue}
                 </p>
               ) : null}
@@ -538,23 +538,23 @@ export function MiniatureCampusScene({
 
           {/* Floating Glass Building Inspector Overlay */}
           {activeCard ? (
-            <div className="pointer-events-none absolute bottom-3 left-3 max-w-xs rounded-2xl border border-[#37D6C0]/35 bg-[#0B1020]/90 p-3.5 backdrop-blur-md">
+            <div className="pointer-events-none absolute bottom-3 left-3 max-w-xs rounded-2xl border border-[#38e8da]/35 bg-[#071c20]/90 p-3.5 backdrop-blur-md">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-[#F5F7FF]">{activeCard.name}</span>
+                <span className="text-xs font-bold text-[#f3fafc]">{activeCard.name}</span>
                 <Badge variant={activeCard.status === 'critical' ? 'rose' : activeCard.status === 'warning' ? 'amber' : 'emerald'}>
                   {activeCard.department}
                 </Badge>
               </div>
               <p className="mt-1 text-[11px] text-[#CBD5E1]">{activeCard.subtitle}</p>
               {activeCard.metricValue ? (
-                <p className="mt-1.5 text-xs font-semibold text-[#39D9A5]">
+                <p className="mt-1.5 text-xs font-semibold text-[#20d6c9]">
                   {activeCard.metricLabel}: {activeCard.metricValue}
                 </p>
               ) : null}
             </div>
           ) : (
-            <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#0B1020]/80 px-3 py-1.5 text-[11px] text-[#9BA9C2] backdrop-blur-md">
-              <RotateCw className="h-3 w-3 text-[#37D6C0]" />
+            <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#071c20]/80 px-3 py-1.5 text-[11px] text-[#b7ccd1] backdrop-blur-md">
+              <RotateCw className="h-3 w-3 text-[#38e8da]" />
               <span>Hover or click any building to inspect & enter</span>
             </div>
           )}

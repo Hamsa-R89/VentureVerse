@@ -77,16 +77,16 @@ export function JourneyAndBudgetPanel({ company, onJumpToTabAndRoom }: SharedPan
   return (
     <div className="space-y-4 text-xs">
       {journey ? (
-        <div className="rounded-2xl border border-[#37D6C0]/35 bg-[#37D6C0]/10 p-3">
+        <div className="rounded-2xl border border-[#12B8AE]/45 bg-[#DDF8F2] p-3">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-[#F5F7FF]">
+            <span className="font-bold text-[#172C2B]">
               Founder Journey: {journey.completed_count} / {journey.total_stages} Stages Done
             </span>
             <Badge variant="teal">Stage {journey.current_stage}</Badge>
           </div>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#DDF8F2]">
             <div
-              className="h-full rounded-full bg-[#37D6C0] transition-all"
+              className="h-full rounded-full bg-[#087F80] transition-all"
               style={{ width: `${Math.round((journey.completed_count / 15) * 100)}%` }}
             />
           </div>
@@ -99,9 +99,9 @@ export function JourneyAndBudgetPanel({ company, onJumpToTabAndRoom }: SharedPan
           e.preventDefault();
           budgetMutation.mutate();
         }}
-        className="space-y-2 rounded-2xl border border-[#39D9A5]/35 bg-[#39D9A5]/5 p-3"
+        className="space-y-2 rounded-2xl border border-[#12B8AE]/45 bg-[#087F80]/5 p-3"
       >
-        <p className="flex items-center gap-1.5 font-bold text-[#A7F3D0]">
+        <p className="flex items-center gap-1.5 font-bold text-[#172C2B]">
           <Wallet className="h-3.5 w-3.5" />
           <span>Prepare Project Budget with Finance Manager (Stages 6–7)</span>
         </p>
@@ -109,31 +109,31 @@ export function JourneyAndBudgetPanel({ company, onJumpToTabAndRoom }: SharedPan
           value={projectName}
           onChange={(e) => setProjectName(e.target.value)}
           placeholder="Project Name"
-          className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2.5 py-1.5 text-xs text-[#F5F7FF]"
+          className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#172C2B]"
         />
         <div className="grid grid-cols-2 gap-2">
-          <label className="space-y-0.5 text-[10px] text-[#9BA9C2]">
+          <label className="space-y-0.5 text-[10px] text-[#6F8582]">
             <span>Marketing (₹)</span>
-            <input type="number" value={mktBudget} onChange={(e) => setMktBudget(e.target.value)} className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2 py-1 text-xs text-[#F5F7FF]" />
+            <input type="number" value={mktBudget} onChange={(e) => setMktBudget(e.target.value)} className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-1 text-xs text-[#172C2B]" />
           </label>
-          <label className="space-y-0.5 text-[10px] text-[#9BA9C2]">
+          <label className="space-y-0.5 text-[10px] text-[#6F8582]">
             <span>Operations (₹)</span>
-            <input type="number" value={opsBudget} onChange={(e) => setOpsBudget(e.target.value)} className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2 py-1 text-xs text-[#F5F7FF]" />
+            <input type="number" value={opsBudget} onChange={(e) => setOpsBudget(e.target.value)} className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-1 text-xs text-[#172C2B]" />
           </label>
-          <label className="space-y-0.5 text-[10px] text-[#9BA9C2]">
+          <label className="space-y-0.5 text-[10px] text-[#6F8582]">
             <span>Product (₹)</span>
-            <input type="number" value={prodBudget} onChange={(e) => setProdBudget(e.target.value)} className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2 py-1 text-xs text-[#F5F7FF]" />
+            <input type="number" value={prodBudget} onChange={(e) => setProdBudget(e.target.value)} className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-1 text-xs text-[#172C2B]" />
           </label>
-          <label className="space-y-0.5 text-[10px] text-[#9BA9C2]">
+          <label className="space-y-0.5 text-[10px] text-[#6F8582]">
             <span>Team / HR (₹)</span>
-            <input type="number" value={hrBudget} onChange={(e) => setHrBudget(e.target.value)} className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2 py-1 text-xs text-[#F5F7FF]" />
+            <input type="number" value={hrBudget} onChange={(e) => setHrBudget(e.target.value)} className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-1 text-xs text-[#172C2B]" />
           </label>
         </div>
-        <label className="block space-y-0.5 text-[10px] text-[#9BA9C2]">
+        <label className="block space-y-0.5 text-[10px] text-[#6F8582]">
           <span>Expected Revenue (₹)</span>
-          <input type="number" value={expRevenue} onChange={(e) => setExpRevenue(e.target.value)} className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2 py-1 text-xs text-[#F5F7FF]" />
+          <input type="number" value={expRevenue} onChange={(e) => setExpRevenue(e.target.value)} className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-1 text-xs text-[#172C2B]" />
         </label>
-        <p className="text-[11px] text-[#CBD5E1]">
+        <p className="text-[11px] text-[#172C2B]">
           Total Spend: <strong>₹{totalBudget.toLocaleString('en-IN')}</strong> · Bank Cash: ₹
           {Number(company.cash_balance).toLocaleString('en-IN')}
         </p>
@@ -150,14 +150,14 @@ export function JourneyAndBudgetPanel({ company, onJumpToTabAndRoom }: SharedPan
             key={s.stage_number}
             className={`rounded-xl border p-2.5 ${
               s.completed
-                ? 'border-[#39D9A5]/35 bg-[#39D9A5]/10'
+                ? 'border-[#12B8AE]/45 bg-[#DDF8F2]'
                 : s.current
-                  ? 'border-[#F6C453]/50 bg-[#F6C453]/10'
-                  : 'border-white/10 bg-white/5'
+                  ? 'border-[#12B8AE]/45 bg-[#DDF8F2]'
+                  : 'border-[#C9E4DE] bg-[#FFFFFF]'
             }`}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-[#F5F7FF]">
+              <span className="font-bold text-[#172C2B]">
                 {s.completed ? '✓ ' : `${s.stage_number}. `}
                 {s.title}
               </span>
@@ -166,7 +166,7 @@ export function JourneyAndBudgetPanel({ company, onJumpToTabAndRoom }: SharedPan
                   <button
                     type="button"
                     onClick={() => onJumpToTabAndRoom(s.target_tab, s.target_room)}
-                    className="rounded-lg bg-[#37D6C0]/20 px-2 py-0.5 text-[10px] font-bold text-[#A7F3D0] hover:bg-[#37D6C0]/30"
+                    className="rounded-lg bg-[#DDF8F2] px-2 py-0.5 text-[10px] font-bold text-[#172C2B] hover:bg-[#087F80]/30"
                   >
                     Go
                   </button>
@@ -174,7 +174,7 @@ export function JourneyAndBudgetPanel({ company, onJumpToTabAndRoom }: SharedPan
                     <button
                       type="button"
                       onClick={() => advanceMutation.mutate(15)}
-                      className="rounded-lg bg-[#8B7CFF]/25 px-2 py-0.5 text-[10px] font-bold text-[#E9D5FF]"
+                      className="rounded-lg bg-[#087F80]/25 px-2 py-0.5 text-[10px] font-bold text-[#E9D5FF]"
                     >
                       Complete
                     </button>
@@ -182,10 +182,10 @@ export function JourneyAndBudgetPanel({ company, onJumpToTabAndRoom }: SharedPan
                 </div>
               ) : null}
             </div>
-            <p className="mt-1 text-[11px] text-[#CBD5E1]">{s.simple_goal}</p>
-            <p className="mt-0.5 text-[10px] text-[#9BA9C2]">Why: {s.why_it_matters}</p>
+            <p className="mt-1 text-[11px] text-[#172C2B]">{s.simple_goal}</p>
+            <p className="mt-0.5 text-[10px] text-[#6F8582]">Why: {s.why_it_matters}</p>
             {s.outcome_note ? (
-              <p className="mt-1 text-[10px] font-semibold text-[#A7F3D0]">Outcome: {s.outcome_note}</p>
+              <p className="mt-1 text-[10px] font-semibold text-[#172C2B]">Outcome: {s.outcome_note}</p>
             ) : null}
           </div>
         ))}
@@ -246,7 +246,7 @@ export function DelegationPanel({ company }: { company: CompanyState }) {
           e.preventDefault();
           if (selectedEmp) createMutation.mutate();
         }}
-        className="space-y-2 rounded-2xl border border-[#38BDF8]/35 bg-[#38BDF8]/5 p-3"
+        className="space-y-2 rounded-2xl border border-[#12B8AE]/45 bg-[#087F80]/5 p-3"
       >
         <p className="flex items-center gap-1.5 font-bold text-[#BAE6FD]">
           <ClipboardList className="h-3.5 w-3.5" />
@@ -255,7 +255,7 @@ export function DelegationPanel({ company }: { company: CompanyState }) {
         <select
           value={selectedEmp?.id ?? ''}
           onChange={(e) => setEmployeeId(e.target.value)}
-          className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2.5 py-1.5 text-xs text-[#F5F7FF]"
+          className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#172C2B]"
         >
           {company.employees.map((emp) => (
             <option key={emp.id} value={emp.id}>
@@ -267,20 +267,20 @@ export function DelegationPanel({ company }: { company: CompanyState }) {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Task title"
-          className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2.5 py-1.5 text-xs text-[#F5F7FF]"
+          className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#172C2B]"
         />
         <textarea
           rows={2}
           value={instructions}
           onChange={(e) => setInstructions(e.target.value)}
           placeholder="Clear instructions for the employee..."
-          className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2.5 py-1.5 text-xs text-[#F5F7FF]"
+          className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#172C2B]"
         />
         <div className="grid grid-cols-2 gap-2">
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value as 'low' | 'medium' | 'high')}
-            className="rounded-lg border border-white/15 bg-[#070D1F] px-2 py-1 text-xs text-[#F5F7FF]"
+            className="rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-1 text-xs text-[#172C2B]"
           >
             <option value="low">Low Priority</option>
             <option value="medium">Medium Priority</option>
@@ -292,7 +292,7 @@ export function DelegationPanel({ company }: { company: CompanyState }) {
             value={dueTurn}
             onChange={(e) => setDueTurn(e.target.value)}
             placeholder="Due Turn"
-            className="rounded-lg border border-white/15 bg-[#070D1F] px-2 py-1 text-xs text-[#F5F7FF]"
+            className="rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-1 text-xs text-[#172C2B]"
           />
         </div>
         {createMutation.error ? <ErrorBanner error={createMutation.error} /> : null}
@@ -304,32 +304,32 @@ export function DelegationPanel({ company }: { company: CompanyState }) {
       {/* Delegated Tasks List */}
       <div className="space-y-2">
         {(delegationsQuery.data ?? []).map((t) => (
-          <div key={t.id} className="rounded-xl border border-white/10 bg-white/5 p-3">
+          <div key={t.id} className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-[#F5F7FF]">{t.title}</span>
+              <span className="font-bold text-[#172C2B]">{t.title}</span>
               <Badge variant={t.status === 'completed' ? 'emerald' : t.status === 'late' || t.status === 'failed' ? 'rose' : 'amber'}>
                 {t.status} ({t.progress_percent}%)
               </Badge>
             </div>
-            <p className="mt-0.5 text-[11px] text-[#37D6C0]">
+            <p className="mt-0.5 text-[11px] text-[#087F80]">
               Assigned to: {t.employee_name} ({t.department}) · Due Turn {t.due_turn}
             </p>
-            <p className="mt-1 text-[11px] text-[#CBD5E1]">{t.employee_response}</p>
+            <p className="mt-1 text-[11px] text-[#172C2B]">{t.employee_response}</p>
             {t.outcome_summary ? (
-              <p className="mt-1 rounded-lg bg-[#10B981]/15 p-2 text-[11px] text-[#A7F3D0]">{t.outcome_summary}</p>
+              <p className="mt-1 rounded-lg bg-[#DDF8F2] p-2 text-[11px] text-[#172C2B]">{t.outcome_summary}</p>
             ) : (
               <div className="mt-2 flex gap-1.5">
                 <button
                   type="button"
                   onClick={() => advanceMutation.mutate({ id: t.id, action: 'complete' })}
-                  className="rounded-lg bg-[#39D9A5]/20 px-2.5 py-1 text-[11px] font-bold text-[#A7F3D0] hover:bg-[#39D9A5]/30"
+                  className="rounded-lg bg-[#DDF8F2] px-2.5 py-1 text-[11px] font-bold text-[#172C2B] hover:bg-[#087F80]/30"
                 >
                   Approve &amp; Complete
                 </button>
                 <button
                   type="button"
                   onClick={() => advanceMutation.mutate({ id: t.id, action: 'mark_late_failed' })}
-                  className="rounded-lg bg-[#FF647C]/20 px-2.5 py-1 text-[11px] font-bold text-[#FDA4AF] hover:bg-[#FF647C]/30"
+                  className="rounded-lg bg-[#F43F5E]/20 px-2.5 py-1 text-[11px] font-bold text-[#FDA4AF] hover:bg-[#F43F5E]/30"
                 >
                   Simulate Missed Deadline
                 </button>
@@ -393,27 +393,27 @@ export function BoardroomPanel({ company }: { company: CompanyState }) {
   });
 
   const m = meetingQuery.data;
-  if (!m) return <p className="text-xs text-[#9BA9C2]">Loading Boardroom invitation...</p>;
+  if (!m) return <p className="text-xs text-[#6F8582]">Loading Boardroom invitation...</p>;
 
   return (
     <div className="space-y-3 text-xs">
-      <div className="rounded-2xl border border-[#F6C453]/40 bg-[#F6C453]/10 p-3">
+      <div className="rounded-2xl border border-[#12B8AE]/45 bg-[#DDF8F2] p-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 font-bold text-[#FDE68A]">
+          <span className="flex items-center gap-1.5 font-bold text-[#172C2B]">
             <Handshake className="h-4 w-4" />
             <span>{m.title}</span>
           </span>
           <Badge variant="amber">{m.status}</Badge>
         </div>
-        <p className="mt-1 text-[11px] text-[#F5F7FF]">
+        <p className="mt-1 text-[11px] text-[#172C2B]">
           Stakeholder: <strong>{m.stakeholder_name}</strong> ({m.stakeholder_role})
         </p>
       </div>
 
       {m.simulation_impact_json ? (
-        <div className="rounded-2xl border border-[#39D9A5]/45 bg-[#10B981]/15 p-3 text-[#ECFDF5]">
+        <div className="rounded-2xl border border-[#12B8AE]/45 bg-[#DDF8F2] p-3 text-[#073B3A]">
           <p className="flex items-center gap-1.5 font-bold">
-            <CheckCircle2 className="h-4 w-4 text-[#39D9A5]" />
+            <CheckCircle2 className="h-4 w-4 text-[#087F80]" />
             <span>Boardroom Decision Executed!</span>
           </p>
           <p className="mt-1">{m.simulation_impact_json.summary}</p>
@@ -425,38 +425,38 @@ export function BoardroomPanel({ company }: { company: CompanyState }) {
               e.preventDefault();
               respondMutation.mutate(m.id);
             }}
-            className="space-y-2 rounded-2xl border border-white/10 bg-white/5 p-3"
+            className="space-y-2 rounded-2xl border border-[#C9E4DE] bg-[#FFFFFF] p-3"
           >
-            <p className="font-bold text-[#F5F7FF]">1. Present Project Proposal, Budget &amp; Answer Questions</p>
+            <p className="font-bold text-[#172C2B]">1. Present Project Proposal, Budget &amp; Answer Questions</p>
             <textarea
               rows={2}
               value={proposal}
               onChange={(e) => setProposal(e.target.value)}
-              className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2.5 py-1.5 text-xs text-[#F5F7FF]"
+              className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#172C2B]"
             />
             <div className="grid grid-cols-2 gap-2">
-              <label className="text-[10px] text-[#9BA9C2]">
+              <label className="text-[10px] text-[#6F8582]">
                 <span>Budget (₹)</span>
-                <input type="number" value={budget} onChange={(e) => setBudget(e.target.value)} className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2 py-1 text-xs text-[#F5F7FF]" />
+                <input type="number" value={budget} onChange={(e) => setBudget(e.target.value)} className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-1 text-xs text-[#172C2B]" />
               </label>
-              <label className="text-[10px] text-[#9BA9C2]">
+              <label className="text-[10px] text-[#6F8582]">
                 <span>Expected Revenue (₹)</span>
-                <input type="number" value={expectedRev} onChange={(e) => setExpectedRev(e.target.value)} className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2 py-1 text-xs text-[#F5F7FF]" />
+                <input type="number" value={expectedRev} onChange={(e) => setExpectedRev(e.target.value)} className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-1 text-xs text-[#172C2B]" />
               </label>
-              <label className="text-[10px] text-[#9BA9C2]">
+              <label className="text-[10px] text-[#6F8582]">
                 <span>Funding Requested (₹)</span>
-                <input type="number" value={fundingReq} onChange={(e) => setFundingReq(e.target.value)} className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2 py-1 text-xs text-[#F5F7FF]" />
+                <input type="number" value={fundingReq} onChange={(e) => setFundingReq(e.target.value)} className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-1 text-xs text-[#172C2B]" />
               </label>
-              <label className="text-[10px] text-[#9BA9C2]">
+              <label className="text-[10px] text-[#6F8582]">
                 <span>Equity Offered (%)</span>
-                <input type="number" value={equity} onChange={(e) => setEquity(e.target.value)} className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2 py-1 text-xs text-[#F5F7FF]" />
+                <input type="number" value={equity} onChange={(e) => setEquity(e.target.value)} className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-1 text-xs text-[#172C2B]" />
               </label>
             </div>
             <div className="space-y-1.5 pt-1">
-              <p className="text-[11px] font-semibold text-[#FDE68A]">Stakeholder Questions:</p>
-              <input value={ansCustomers} onChange={(e) => setAnsCustomers(e.target.value)} placeholder="How will you acquire customers?" className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2 py-1 text-xs text-[#F5F7FF]" />
-              <input value={ansProfit} onChange={(e) => setAnsProfit(e.target.value)} placeholder="Why will revenue beat budget?" className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2 py-1 text-xs text-[#F5F7FF]" />
-              <input value={ansRisk} onChange={(e) => setAnsRisk(e.target.value)} placeholder="Backup plan if sales slow?" className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2 py-1 text-xs text-[#F5F7FF]" />
+              <p className="text-[11px] font-semibold text-[#172C2B]">Stakeholder Questions:</p>
+              <input value={ansCustomers} onChange={(e) => setAnsCustomers(e.target.value)} placeholder="How will you acquire customers?" className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-1 text-xs text-[#172C2B]" />
+              <input value={ansProfit} onChange={(e) => setAnsProfit(e.target.value)} placeholder="Why will revenue beat budget?" className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-1 text-xs text-[#172C2B]" />
+              <input value={ansRisk} onChange={(e) => setAnsRisk(e.target.value)} placeholder="Backup plan if sales slow?" className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2 py-1 text-xs text-[#172C2B]" />
             </div>
             {respondMutation.error ? <ErrorBanner error={respondMutation.error} /> : null}
             <GlowButton type="submit" variant="primary" disabled={respondMutation.isPending} className="w-full justify-center py-1.5 text-xs">
@@ -465,11 +465,11 @@ export function BoardroomPanel({ company }: { company: CompanyState }) {
           </form>
 
           {m.negotiated_terms_json?.stakeholder_verdict ? (
-            <div className="space-y-2 rounded-2xl border border-[#37D6C0]/40 bg-[#37D6C0]/10 p-3">
-              <p className="font-bold text-[#A7F3D0]">
+            <div className="space-y-2 rounded-2xl border border-[#12B8AE]/45 bg-[#DDF8F2] p-3">
+              <p className="font-bold text-[#172C2B]">
                 2. Investor Offer (Confidence {m.negotiated_terms_json.confidence_score}/100 · ROI {m.negotiated_terms_json.roi_ratio})
               </p>
-              <p className="text-[#F5F7FF]">{String(m.negotiated_terms_json.stakeholder_verdict)}</p>
+              <p className="text-[#172C2B]">{String(m.negotiated_terms_json.stakeholder_verdict)}</p>
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <GlowButton
                   variant="primary"
@@ -534,12 +534,12 @@ export function MultiDeptCrisisPanel({ company }: { company: CompanyState }) {
 
   return (
     <div className="space-y-3 text-xs">
-      <div className="rounded-2xl border border-[#FF647C]/40 bg-[#FF647C]/10 p-3">
+      <div className="rounded-2xl border border-[#F43F5E]/40 bg-[#F43F5E]/10 p-3">
         <p className="flex items-center gap-1.5 font-bold text-[#FDA4AF]">
           <ShieldAlert className="h-4 w-4" />
           <span>Multi-Department Crisis Command (Stage 14)</span>
         </p>
-        <p className="mt-1 text-[11px] text-[#E2E8F0]">
+        <p className="mt-1 text-[11px] text-[#172C2B]">
           Scan live company metrics to detect a real business emergency and coordinate Finance, Operations, Marketing,
           Sales, Product, and HR together.
         </p>
@@ -555,15 +555,15 @@ export function MultiDeptCrisisPanel({ company }: { company: CompanyState }) {
       </div>
 
       {crisis ? (
-        <div className="space-y-2.5 rounded-2xl border border-white/15 bg-white/5 p-3">
+        <div className="space-y-2.5 rounded-2xl border border-[#C9E4DE] bg-[#FFFFFF] p-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-[#F5F7FF]">{crisis.title}</h3>
+            <h3 className="text-sm font-bold text-[#172C2B]">{crisis.title}</h3>
             <Badge variant={crisis.status === 'resolved' ? 'emerald' : 'rose'}>{crisis.status}</Badge>
           </div>
-          <p className="text-[#CBD5E1]">{crisis.description}</p>
+          <p className="text-[#172C2B]">{crisis.description}</p>
 
           {crisis.status === 'resolved' && crisis.final_outcome_json ? (
-            <div className="rounded-xl border border-[#39D9A5]/45 bg-[#10B981]/15 p-2.5 text-[#ECFDF5]">
+            <div className="rounded-xl border border-[#12B8AE]/45 bg-[#DDF8F2] p-2.5 text-[#073B3A]">
               <p className="font-bold">Crisis Resolved &amp; Persisted!</p>
               <p className="mt-0.5">
                 Coordinated: {((crisis.final_outcome_json.departments_coordinated as string[]) ?? []).join(', ')} ·
@@ -573,7 +573,7 @@ export function MultiDeptCrisisPanel({ company }: { company: CompanyState }) {
             </div>
           ) : (
             <>
-              <p className="font-semibold text-[#FDE68A]">Select at least 2 department actions to coordinate:</p>
+              <p className="font-semibold text-[#172C2B]">Select at least 2 department actions to coordinate:</p>
               <div className="space-y-1.5">
                 {crisis.department_contributions_json.map((c) => {
                   const active = selectedDepts.includes(c.department);
@@ -584,19 +584,19 @@ export function MultiDeptCrisisPanel({ company }: { company: CompanyState }) {
                       onClick={() => toggleDept(c.department)}
                       className={`w-full rounded-xl border p-2 text-left transition ${
                         active
-                          ? 'border-[#37D6C0] bg-[#37D6C0]/15 text-[#F5F7FF]'
-                          : 'border-white/10 bg-[#070D1F]/70 text-[#9BA9C2]'
+                          ? 'border-[#12B8AE]/45 bg-[#DDF8F2] text-[#172C2B]'
+                          : 'border-[#C9E4DE] bg-[#FFFFFF] text-[#6F8582]'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#F5F7FF]">
+                        <span className="font-bold text-[#172C2B]">
                           {active ? '✓ ' : ''}
                           {c.department} ({c.manager})
                         </span>
-                        <span className="text-[10px] font-bold text-[#F6C453]">₹{Number(c.cost_inr).toLocaleString('en-IN')}</span>
+                        <span className="text-[10px] font-bold text-[#087F80]">₹{Number(c.cost_inr).toLocaleString('en-IN')}</span>
                       </div>
                       <p className="mt-0.5 text-[11px]">{c.proposal}</p>
-                      <p className="text-[10px] text-[#39D9A5]">{c.impact}</p>
+                      <p className="text-[10px] text-[#087F80]">{c.impact}</p>
                     </button>
                   );
                 })}
@@ -606,7 +606,7 @@ export function MultiDeptCrisisPanel({ company }: { company: CompanyState }) {
                 rows={2}
                 value={planSummary}
                 onChange={(e) => setPlanSummary(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-[#070D1F] px-2.5 py-1.5 text-xs text-[#F5F7FF]"
+                className="w-full rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#172C2B]"
               />
               {resolveMutation.error ? <ErrorBanner error={resolveMutation.error} /> : null}
               <GlowButton
@@ -668,12 +668,12 @@ export function DepartmentsWorkPanel({ company }: { company: CompanyState }) {
   return (
     <div className="space-y-3 text-xs">
       {lastResult ? (
-        <div className="rounded-2xl border border-[#39D9A5]/45 bg-[#10B981]/15 p-3 text-[#ECFDF5]">
+        <div className="rounded-2xl border border-[#12B8AE]/45 bg-[#DDF8F2] p-3 text-[#073B3A]">
           <p className="font-bold">
             {lastResult.department} Action Complete (+{lastResult.xp_awarded} XP)
           </p>
           <p className="mt-0.5">{lastResult.summary}</p>
-          <p className="mt-1 text-[11px] text-[#A7F3D0]">Lesson: {lastResult.lesson_learned}</p>
+          <p className="mt-1 text-[11px] text-[#172C2B]">Lesson: {lastResult.lesson_learned}</p>
         </div>
       ) : null}
 
@@ -681,19 +681,19 @@ export function DepartmentsWorkPanel({ company }: { company: CompanyState }) {
 
       <div className="space-y-2">
         {DEPT_WORKFLOWS.map((w) => (
-          <div key={w.department} className="rounded-xl border border-white/10 bg-white/5 p-2.5">
+          <div key={w.department} className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-[#F5F7FF]">
+              <span className="font-bold text-[#172C2B]">
                 {w.department}: {w.title}
               </span>
-              <span className="text-[10px] font-bold text-[#F6C453]">₹{w.budget.toLocaleString('en-IN')}</span>
+              <span className="text-[10px] font-bold text-[#087F80]">₹{w.budget.toLocaleString('en-IN')}</span>
             </div>
-            <p className="mt-0.5 text-[11px] text-[#9BA9C2]">{w.desc}</p>
+            <p className="mt-0.5 text-[11px] text-[#6F8582]">{w.desc}</p>
             <button
               type="button"
               disabled={actionMutation.isPending}
               onClick={() => actionMutation.mutate(w)}
-              className="mt-2 rounded-lg border border-[#37D6C0]/40 bg-[#37D6C0]/15 px-2.5 py-1 text-[11px] font-bold text-[#A7F3D0] hover:bg-[#37D6C0]/25"
+              className="mt-2 rounded-lg border border-[#12B8AE]/45 bg-[#DDF8F2] px-2.5 py-1 text-[11px] font-bold text-[#172C2B] hover:bg-[#087F80]/25"
             >
               Execute {w.department} Work
             </button>
@@ -702,7 +702,7 @@ export function DepartmentsWorkPanel({ company }: { company: CompanyState }) {
       </div>
 
       {/* Preserve & Integrate ALL Existing AI Assistants & Frameworks */}
-      <div className="rounded-2xl border border-[#8B7CFF]/35 bg-[#8B7CFF]/10 p-3">
+      <div className="rounded-2xl border border-[#12B8AE]/45 bg-[#DDF8F2] p-3">
         <p className="mb-2 flex items-center gap-1.5 font-bold text-[#E9D5FF]">
           <Brain className="h-3.5 w-3.5" />
           <span>Existing AI Assistants, Advisors &amp; Frameworks</span>
@@ -719,21 +719,21 @@ export function DepartmentsWorkPanel({ company }: { company: CompanyState }) {
             <Link
               key={to}
               to={to}
-              className="flex items-center justify-between rounded-lg border border-white/10 bg-[#070D1F]/70 px-2.5 py-1.5 text-[11px] font-semibold text-[#F5F7FF] hover:border-[#8B7CFF]/50"
+              className="flex items-center justify-between rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2.5 py-1.5 text-[11px] font-semibold text-[#172C2B] hover:border-[#12B8AE]/45"
             >
               <span className="flex items-center gap-1">
-                <Sparkles className="h-3 w-3 text-[#A78BFA]" />
+                <Sparkles className="h-3 w-3 text-[#087F80]" />
                 {label}
               </span>
-              <ArrowRight className="h-3 w-3 text-[#9BA9C2]" />
+              <ArrowRight className="h-3 w-3 text-[#6F8582]" />
             </Link>
           ))}
         </div>
       </div>
 
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-3">
-        <p className="mb-1.5 flex items-center gap-1.5 font-bold text-[#F5F7FF]">
-          <Layers className="h-3.5 w-3.5 text-[#37D6C0]" />
+      <div className="rounded-2xl border border-[#C9E4DE] bg-[#FFFFFF] p-3">
+        <p className="mb-1.5 flex items-center gap-1.5 font-bold text-[#172C2B]">
+          <Layers className="h-3.5 w-3.5 text-[#087F80]" />
           <span>Full Dedicated Arenas</span>
         </p>
         <div className="grid grid-cols-2 gap-1.5">
@@ -746,10 +746,10 @@ export function DepartmentsWorkPanel({ company }: { company: CompanyState }) {
             <Link
               key={to}
               to={to}
-              className="flex items-center justify-between rounded-lg border border-white/10 bg-[#070D1F]/70 px-2.5 py-1.5 text-[11px] font-semibold text-[#F5F7FF] hover:border-[#37D6C0]/50"
+              className="flex items-center justify-between rounded-lg border border-[#C9E4DE] bg-[#FFFFFF] px-2.5 py-1.5 text-[11px] font-semibold text-[#172C2B] hover:border-[#12B8AE]/45"
             >
               <span>{label}</span>
-              <ArrowRight className="h-3 w-3 text-[#37D6C0]" />
+              <ArrowRight className="h-3 w-3 text-[#087F80]" />
             </Link>
           ))}
         </div>

@@ -164,13 +164,13 @@ export function ClassroomManagementPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="border-b border-white/10 pb-5">
+      <div className="border-b border-[#C9E4DE] pb-5">
         <Badge variant="indigo">
           <Users className="h-3.5 w-3.5" />
           <span>{isEducator ? 'Educator Classroom Management' : 'Student Classrooms'}</span>
         </Badge>
-        <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Classroom &amp; Cohort Management</h1>
-        <p className="mt-1 text-sm text-[#9BA9C2]">
+        <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">Classroom &amp; Cohort Management</h1>
+        <p className="mt-1 text-sm text-[#6F8582]">
           {isEducator
             ? 'Create classrooms, invite learners, approve or revoke memberships, publish scenario assignments, and inspect student submissions.'
             : 'Join your instructor’s classroom using a join code, view published assignments once approved, and submit your work.'}
@@ -180,7 +180,7 @@ export function ClassroomManagementPage() {
       {feedback && (
         <div
           role="status"
-          className="rounded-xl border border-[#39D9A5]/30 bg-[#39D9A5]/10 px-4 py-3 text-xs text-[#39D9A5]"
+          className="rounded-xl border border-[#12B8AE]/45 bg-[#DDF8F2] px-4 py-3 text-xs text-[#087F80]"
         >
           {feedback}
         </div>
@@ -195,8 +195,8 @@ export function ClassroomManagementPage() {
 
       {isEducator ? (
         <GlassPanel className="p-6">
-          <h2 className="flex items-center gap-2 text-base font-bold text-[#F5F7FF]">
-            <PlusCircle className="h-4 w-4 text-[#8B7CFF]" />
+          <h2 className="flex items-center gap-2 text-base font-bold text-[#172C2B]">
+            <PlusCircle className="h-4 w-4 text-[#087F80]" />
             Create New Classroom
           </h2>
           <form onSubmit={handleCreate} className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -206,18 +206,18 @@ export function ClassroomManagementPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Classroom name (e.g. MBA Cohort A)"
-              className="rounded-xl border border-white/15 bg-[#111A2E] px-3 py-2 text-xs text-[#F5F7FF]"
+              className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-xs text-[#172C2B]"
             />
             <input
               value={institution}
               onChange={(e) => setInstitution(e.target.value)}
               placeholder="Institution (optional)"
-              className="rounded-xl border border-white/15 bg-[#111A2E] px-3 py-2 text-xs text-[#F5F7FF]"
+              className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-xs text-[#172C2B]"
             />
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="rounded-xl bg-[#8B7CFF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#7A68F5] disabled:opacity-50"
+              className="rounded-xl bg-[#087F80] px-4 py-2 text-xs font-semibold text-[#073B3A] font-bold hover:bg-[#7A68F5] disabled:opacity-50"
             >
               {createMutation.isPending ? 'Creating...' : 'Create Classroom'}
             </button>
@@ -225,19 +225,19 @@ export function ClassroomManagementPage() {
         </GlassPanel>
       ) : (
         <GlassPanel className="p-6">
-          <h2 className="text-base font-bold text-[#F5F7FF]">Join a Classroom</h2>
+          <h2 className="text-base font-bold text-[#172C2B]">Join a Classroom</h2>
           <form onSubmit={handleJoin} className="mt-4 flex flex-wrap gap-3">
             <input
               required
               value={joinCode}
               onChange={(e) => setJoinCode(e.target.value)}
               placeholder="Enter join code (e.g. VV-8F3K2A)"
-              className="min-w-[240px] flex-1 rounded-xl border border-white/15 bg-[#111A2E] px-3 py-2 text-xs text-[#F5F7FF]"
+              className="min-w-[240px] flex-1 rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-xs text-[#172C2B]"
             />
             <button
               type="submit"
               disabled={joinMutation.isPending}
-              className="rounded-xl bg-[#37D6C0] px-4 py-2 text-xs font-semibold text-[#0B1020] hover:opacity-90 disabled:opacity-50"
+              className="rounded-xl bg-[#087F80] px-4 py-2 text-xs font-semibold text-[#073B3A] font-bold hover:opacity-90 disabled:opacity-50"
             >
               {joinMutation.isPending ? 'Joining...' : 'Join Classroom'}
             </button>
@@ -260,18 +260,18 @@ export function ClassroomManagementPage() {
               }}
               className={`rounded-2xl border p-4 text-left transition ${
                 activeId === c.id
-                  ? 'border-[#8B7CFF] bg-[#8B7CFF]/15'
-                  : 'border-white/10 bg-[#111A2E]/80 hover:border-white/25'
+                  ? 'border-[#12B8AE]/45 bg-[#DDF8F2]'
+                  : 'border-[#C9E4DE] bg-[#FFFFFF] hover:border-[#C9E4DE]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm font-bold text-[#F5F7FF]">{c.name}</h3>
-                <span className="rounded-lg bg-white/10 px-2 py-0.5 font-mono text-[11px] text-[#37D6C0]">
+                <h3 className="text-sm font-bold text-[#172C2B]">{c.name}</h3>
+                <span className="rounded-lg bg-[#DDF8F2] px-2 py-0.5 font-mono text-[11px] text-[#087F80]">
                   {c.join_code}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-[#9BA9C2]">{c.institution || 'QuickBite Bengaluru'}</p>
-              <div className="mt-2 flex items-center justify-between text-[11px] text-[#9BA9C2]">
+              <p className="mt-1 text-xs text-[#6F8582]">{c.institution || 'QuickBite Bengaluru'}</p>
+              <div className="mt-2 flex items-center justify-between text-[11px] text-[#6F8582]">
                 <span>
                   {c.member_count} enrolled · {c.assignment_count} assignments
                 </span>
@@ -279,8 +279,8 @@ export function ClassroomManagementPage() {
                   <span
                     className={`rounded-md px-1.5 py-0.5 font-semibold uppercase ${
                       c.my_membership_status === 'approved'
-                        ? 'bg-[#39D9A5]/15 text-[#39D9A5]'
-                        : 'bg-[#F6B94B]/15 text-[#F6B94B]'
+                        ? 'bg-[#DDF8F2] text-[#087F80]'
+                        : 'bg-[#DDF8F2] text-[#087F80]'
                     }`}
                   >
                     {c.my_membership_status}
@@ -296,8 +296,8 @@ export function ClassroomManagementPage() {
       {activeId && isEducator && (
         <div className="grid gap-6 lg:grid-cols-2">
           <GlassPanel className="p-6">
-            <h2 className="flex items-center gap-2 text-base font-bold text-[#F5F7FF]">
-              <UserPlus className="h-4 w-4 text-[#37D6C0]" />
+            <h2 className="flex items-center gap-2 text-base font-bold text-[#172C2B]">
+              <UserPlus className="h-4 w-4 text-[#087F80]" />
               Student Roster &amp; Invitations
             </h2>
             <form onSubmit={handleInvite} className="mt-4 flex gap-2">
@@ -307,12 +307,12 @@ export function ClassroomManagementPage() {
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
                 placeholder="Registered student email"
-                className="flex-1 rounded-xl border border-white/15 bg-[#111A2E] px-3 py-2 text-xs text-[#F5F7FF]"
+                className="flex-1 rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-xs text-[#172C2B]"
               />
               <button
                 type="submit"
                 disabled={inviteMutation.isPending}
-                className="rounded-xl bg-[#37D6C0] px-3 py-2 text-xs font-semibold text-[#0B1020]"
+                className="rounded-xl bg-[#087F80] px-3 py-2 text-xs font-semibold text-[#073B3A] font-bold"
               >
                 Invite
               </button>
@@ -322,11 +322,11 @@ export function ClassroomManagementPage() {
               {membershipsQuery.data?.map((m) => (
                 <div
                   key={m.id}
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs"
+                  className="flex items-center justify-between rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-xs"
                 >
                   <div>
-                    <div className="font-semibold text-[#F5F7FF]">{m.student_name}</div>
-                    <div className="text-[#9BA9C2]">
+                    <div className="font-semibold text-[#172C2B]">{m.student_name}</div>
+                    <div className="text-[#6F8582]">
                       {m.student_email} · <span className="uppercase">{m.status}</span>
                     </div>
                   </div>
@@ -340,7 +340,7 @@ export function ClassroomManagementPage() {
                           setFeedback(null);
                           membershipStatusMutation.mutate({ membershipId: m.id, status: 'approved' });
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#39D9A5]/20 px-2.5 py-1 font-semibold text-[#39D9A5] hover:bg-[#39D9A5]/30 disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#DDF8F2] px-2.5 py-1 font-semibold text-[#087F80] hover:bg-[#087F80]/30 disabled:opacity-50"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" /> Approve
                       </button>
@@ -354,7 +354,7 @@ export function ClassroomManagementPage() {
                           setFeedback(null);
                           membershipStatusMutation.mutate({ membershipId: m.id, status: 'revoked' });
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#FF647C]/20 px-2.5 py-1 font-semibold text-[#FF647C] hover:bg-[#FF647C]/30 disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg bg-[#F43F5E]/20 px-2.5 py-1 font-semibold text-[#F43F5E] hover:bg-[#F43F5E]/30 disabled:opacity-50"
                       >
                         <XCircle className="h-3.5 w-3.5" /> Revoke
                       </button>
@@ -366,8 +366,8 @@ export function ClassroomManagementPage() {
           </GlassPanel>
 
           <GlassPanel className="p-6">
-            <h2 className="flex items-center gap-2 text-base font-bold text-[#F5F7FF]">
-              <ClipboardList className="h-4 w-4 text-[#8B7CFF]" />
+            <h2 className="flex items-center gap-2 text-base font-bold text-[#172C2B]">
+              <ClipboardList className="h-4 w-4 text-[#087F80]" />
               Assignments &amp; Submissions
             </h2>
             <form onSubmit={handleCreateAssignment} className="mt-4 space-y-2">
@@ -377,19 +377,19 @@ export function ClassroomManagementPage() {
                 value={assignmentTitle}
                 onChange={(e) => setAssignmentTitle(e.target.value)}
                 placeholder="Assignment title (e.g. Complete Marketing Arena Mission)"
-                className="w-full rounded-xl border border-white/15 bg-[#111A2E] px-3 py-2 text-xs text-[#F5F7FF]"
+                className="w-full rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-xs text-[#172C2B]"
               />
               <textarea
                 rows={2}
                 value={assignmentInstructions}
                 onChange={(e) => setAssignmentInstructions(e.target.value)}
                 placeholder="Instructions (optional)"
-                className="w-full rounded-xl border border-white/15 bg-[#111A2E] px-3 py-2 text-xs text-[#F5F7FF]"
+                className="w-full rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-xs text-[#172C2B]"
               />
               <button
                 type="submit"
                 disabled={assignmentMutation.isPending}
-                className="rounded-xl bg-[#8B7CFF] px-4 py-2 text-xs font-semibold text-white"
+                className="rounded-xl bg-[#087F80] px-4 py-2 text-xs font-semibold text-[#073B3A] font-bold"
               >
                 Publish Assignment
               </button>
@@ -397,15 +397,15 @@ export function ClassroomManagementPage() {
 
             <div className="mt-4 space-y-3">
               {assignmentsQuery.data?.map((a) => (
-                <div key={a.id} className="rounded-xl border border-white/10 bg-white/5 p-3 text-xs">
+                <div key={a.id} className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-3 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="font-semibold text-[#F5F7FF]">{a.title}</div>
+                    <div className="font-semibold text-[#172C2B]">{a.title}</div>
                     <button
                       type="button"
                       onClick={() =>
                         setInspectingAssignmentId(inspectingAssignmentId === a.id ? null : a.id)
                       }
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#8B7CFF]/20 px-2 py-1 text-[11px] font-semibold text-[#C4B5FD] hover:bg-[#8B7CFF]/30"
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#DDF8F2] px-2 py-1 text-[11px] font-semibold text-[#087F80] hover:bg-[#087F80]/30"
                     >
                       <FileCheck2 className="h-3.5 w-3.5" />
                       {inspectingAssignmentId === a.id
@@ -413,28 +413,28 @@ export function ClassroomManagementPage() {
                         : `View Submissions (${a.submissions_count})`}
                     </button>
                   </div>
-                  {a.instructions && <p className="mt-1 text-[#9BA9C2]">{a.instructions}</p>}
+                  {a.instructions && <p className="mt-1 text-[#6F8582]">{a.instructions}</p>}
 
                   {inspectingAssignmentId === a.id && (
-                    <div className="mt-3 space-y-2 border-t border-white/10 pt-3">
+                    <div className="mt-3 space-y-2 border-t border-[#C9E4DE] pt-3">
                       {submissionsQuery.isLoading && (
-                        <p className="text-[#9BA9C2]">Loading submissions...</p>
+                        <p className="text-[#6F8582]">Loading submissions...</p>
                       )}
                       {submissionsQuery.data && submissionsQuery.data.length === 0 && (
-                        <p className="text-[#9BA9C2]">No student submissions yet.</p>
+                        <p className="text-[#6F8582]">No student submissions yet.</p>
                       )}
                       {submissionsQuery.data?.map((sub) => (
                         <div
                           key={sub.id}
-                          className="rounded-lg border border-[#39D9A5]/25 bg-[#0B1020]/70 p-2.5"
+                          className="rounded-lg border border-[#12B8AE]/45 bg-[#FFFFFF] p-2.5"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="font-semibold text-[#F5F7FF]">
+                            <span className="font-semibold text-[#172C2B]">
                               {sub.student_name} ({sub.student_email})
                             </span>
-                            <span className="uppercase text-[#39D9A5]">{sub.status}</span>
+                            <span className="uppercase text-[#087F80]">{sub.status}</span>
                           </div>
-                          <p className="mt-1 text-[#CBD5E1]">{sub.submission_notes}</p>
+                          <p className="mt-1 text-[#172C2B]">{sub.submission_notes}</p>
                         </div>
                       ))}
                     </div>
@@ -461,17 +461,17 @@ export function ClassroomManagementPage() {
         <GlassPanel className="p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-[#F5F7FF]">
-                <ClipboardList className="h-4 w-4 text-[#37D6C0]" />
+              <h2 className="flex items-center gap-2 text-base font-bold text-[#172C2B]">
+                <ClipboardList className="h-4 w-4 text-[#087F80]" />
                 Published Assignments — {activeClassroom.name}
               </h2>
-              <p className="mt-1 text-xs text-[#9BA9C2]">
+              <p className="mt-1 text-xs text-[#6F8582]">
                 Complete your QuickBite Bengaluru simulation work and submit your assignment reflection below.
               </p>
             </div>
             <Link
               to="/onboarding"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#37D6C0]/15 px-3 py-2 text-xs font-semibold text-[#37D6C0] ring-1 ring-[#37D6C0]/35 hover:bg-[#37D6C0]/25"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#DDF8F2] px-3 py-2 text-xs font-semibold text-[#087F80] ring-1 ring-[#087F80]/35 hover:bg-[#087F80]/25"
             >
               <Rocket className="h-3.5 w-3.5" />
               Launch / Resume QuickBite
@@ -482,7 +482,7 @@ export function ClassroomManagementPage() {
           {assignmentsQuery.isError && <ErrorBanner error={assignmentsQuery.error} />}
 
           {assignmentsQuery.data && assignmentsQuery.data.length === 0 && (
-            <p className="mt-4 text-xs text-[#9BA9C2]">
+            <p className="mt-4 text-xs text-[#6F8582]">
               No published assignments in this classroom yet.
             </p>
           )}
@@ -494,13 +494,13 @@ export function ClassroomManagementPage() {
               return (
                 <div
                   key={a.id}
-                  className="rounded-xl border border-white/10 bg-white/5 p-4 text-xs"
+                  className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-4 text-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold text-[#F5F7FF]">{a.title}</h3>
+                    <h3 className="text-sm font-bold text-[#172C2B]">{a.title}</h3>
                     <div className="flex items-center gap-2">
                       {a.due_at && (
-                        <span className="inline-flex items-center gap-1 text-[#9BA9C2]">
+                        <span className="inline-flex items-center gap-1 text-[#6F8582]">
                           <Clock className="h-3.5 w-3.5" />
                           Due {new Date(a.due_at).toLocaleDateString()}
                         </span>
@@ -510,10 +510,10 @@ export function ClassroomManagementPage() {
                       </Badge>
                     </div>
                   </div>
-                  {a.instructions && <p className="mt-1.5 text-[#CBD5E1]">{a.instructions}</p>}
+                  {a.instructions && <p className="mt-1.5 text-[#172C2B]">{a.instructions}</p>}
 
                   {isSubmitted ? (
-                    <p className="mt-3 inline-flex items-center gap-1.5 font-semibold text-[#39D9A5]">
+                    <p className="mt-3 inline-flex items-center gap-1.5 font-semibold text-[#087F80]">
                       <CheckCircle2 className="h-4 w-4" />
                       Submitted — visible to your educator for review.
                     </p>
@@ -536,12 +536,12 @@ export function ClassroomManagementPage() {
                           setSubmissionDrafts((prev) => ({ ...prev, [a.id]: e.target.value }))
                         }
                         placeholder="Summarize your QuickBite strategy, decisions, and key outcomes (min 10 characters)..."
-                        className="w-full rounded-xl border border-white/15 bg-[#111A2E] px-3 py-2 text-xs text-[#F5F7FF]"
+                        className="w-full rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-xs text-[#172C2B]"
                       />
                       <button
                         type="submit"
                         disabled={submitAssignmentMutation.isPending || draftText.trim().length < 10}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#8B7CFF] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#7A68F5] disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#087F80] px-3.5 py-2 text-xs font-semibold text-[#073B3A] font-bold hover:bg-[#7A68F5] disabled:opacity-50"
                       >
                         <Send className="h-3.5 w-3.5" />
                         {submitAssignmentMutation.isPending ? 'Submitting...' : 'Submit Assignment'}

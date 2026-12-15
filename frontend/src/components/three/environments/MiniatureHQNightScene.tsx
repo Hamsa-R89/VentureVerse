@@ -98,7 +98,7 @@ export function MiniatureHQNightScene({
       rows: 7,
       cols: 5,
       litWarm: '#fcd34d',
-      litCool: '#38bdf8',
+      litCool: '#a8e7f5',
       litProbability: 0.74,
       seed: mode === 'register' ? 99 : 42,
     });
@@ -165,14 +165,14 @@ export function MiniatureHQNightScene({
       rows: 4,
       cols: 4,
       litWarm: '#fde68a',
-      litCool: '#37d6c0',
+      litCool: '#38e8da',
       litProbability: 0.65,
       seed: 17,
     });
     const annexMat = new THREE.MeshStandardMaterial({
       color: '#cbd5e1',
       map: annexTex ?? undefined,
-      emissive: '#37d6c0',
+      emissive: '#38e8da',
       emissiveMap: annexTex ?? undefined,
       emissiveIntensity: 0.45,
       roughness: 0.28,
@@ -238,7 +238,7 @@ export function MiniatureHQNightScene({
     // Two Miniature Commuter Vehicles along the perimeter road
     const cars: { mesh: THREE.Group; axis: 'x' | 'z'; speed: number; offset: number }[] = [];
     const carConfigs: { color: string; axis: 'x' | 'z'; speed: number; offset: number }[] = [
-      { color: '#38bdf8', axis: 'x', speed: 1.5, offset: -4 },
+      { color: '#a8e7f5', axis: 'x', speed: 1.5, offset: -4 },
       { color: '#10b981', axis: 'z', speed: 1.25, offset: -3 },
     ];
     for (const cfg of carConfigs) {
@@ -315,18 +315,18 @@ export function MiniatureHQNightScene({
   if (useFallback) {
     return (
       <div
-        className={`flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-gradient-to-br from-[#0B132B] via-[#111A2E] to-[#0B1020] p-8 text-center ${className}`}
+        className={`flex flex-col items-center justify-center rounded-3xl border border-white/10 bg-gradient-to-br from-[#0B132B] via-[#111A2E] to-[#071c20] p-8 text-center ${className}`}
         style={{ minHeight: height }}
       >
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#10B981]/15 text-[#39D9A5]">
+        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#10B981]/15 text-[#20d6c9]">
           <Building2 className="h-7 w-7" />
         </div>
-        <h3 className="mt-4 text-lg font-bold text-[#F5F7FF]">
+        <h3 className="mt-4 text-lg font-bold text-[#f3fafc]">
           {mode === 'register'
             ? 'Your Miniature Startup Headquarters Awaits'
             : 'VentureVerse Startup Headquarters · Night View'}
         </h3>
-        <p className="mt-1.5 max-w-sm text-xs text-[#9BA9C2]">
+        <p className="mt-1.5 max-w-sm text-xs text-[#b7ccd1]">
           Interactive 3D miniature HQ is paused in 2D accessibility mode. Enable 3D mode in the top bar anytime.
         </p>
       </div>
@@ -340,11 +340,11 @@ export function MiniatureHQNightScene({
     >
       <div ref={mountRef} className="h-full w-full" aria-label="Interactive 3D Nighttime Startup Headquarters" />
       <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between gap-2">
-        <div className="rounded-xl border border-white/10 bg-[#0B1020]/80 px-3 py-1.5 backdrop-blur-md">
-          <p className="text-[11px] font-semibold text-[#39D9A5]">
+        <div className="rounded-xl border border-white/10 bg-[#071c20]/80 px-3 py-1.5 backdrop-blur-md">
+          <p className="text-[11px] font-semibold text-[#20d6c9]">
             {mode === 'register' ? 'Founder Arrival · New Venture HQ' : 'VentureVerse HQ · Live Miniature'}
           </p>
-          <p className="text-[10px] text-[#9BA9C2]">Drag to orbit · Scroll to zoom</p>
+          <p className="text-[10px] text-[#b7ccd1]">Drag to orbit · Scroll to zoom</p>
         </div>
       </div>
     </div>

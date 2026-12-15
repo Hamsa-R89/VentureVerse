@@ -235,22 +235,22 @@ export function CompanyHQPage() {
   return (
     <div className="mx-auto max-w-[1440px] space-y-3">
       {/* Compact Game-First Top HUD */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#0B1020]/90 px-4 py-2.5 backdrop-blur-md">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#39E6D0]/35 bg-[#073B3A]/92 px-4 py-2.5 backdrop-blur-md">
         <div className="flex flex-wrap items-center gap-2.5">
           <Badge variant="indigo">
             <Building2 className="h-3.5 w-3.5" />
             <span>{company.startup_name} · 3D HQ</span>
           </Badge>
-          <span className="rounded-xl border border-[#39D9A5]/30 bg-[#39D9A5]/10 px-2.5 py-1 text-xs font-bold text-[#A7F3D0]">
+          <span className="rounded-xl border border-[#39E6D0]/30 bg-[#087F80]/10 px-2.5 py-1 text-xs font-bold text-[#A7F3D0]">
             ₹{Number(company.cash_balance).toLocaleString('en-IN')} · Turn {company.turn_number}
           </span>
-          <span className="rounded-xl border border-white/10 bg-white/5 px-2.5 py-1 text-xs text-[#CBD5E1]">
-            Zone: <strong className="text-[#F5F7FF]">{currentRoom.label}</strong>
+          <span className="rounded-xl border border-[#39E6D0]/35 bg-[#0B5552] px-2.5 py-1 text-xs text-[#DDF8F2]">
+            Zone: <strong className="text-[#FFFFFF]">{currentRoom.label}</strong>
           </span>
-          <span className="hidden rounded-xl border border-[#F6C453]/30 bg-[#F6C453]/10 px-2.5 py-1 text-xs font-semibold text-[#FDE68A] xl:inline-flex">
+          <span className="hidden rounded-xl border border-[#39E6D0]/30 bg-[#087F80]/10 px-2.5 py-1 text-xs font-semibold text-[#DDF8F2] xl:inline-flex">
             Ch.{company.story_chapter}: {company.story_chapters[company.story_chapter - 1]?.title}
           </span>
-          <span className="hidden rounded-lg bg-white/5 px-2 py-1 text-[11px] font-mono text-[#9BA9C2] lg:inline">
+          <span className="hidden rounded-lg bg-[#0B5552] px-2 py-1 text-[11px] font-mono text-[#DDF8F2] lg:inline">
             {telemetry.fps} FPS
           </span>
         </div>
@@ -262,7 +262,7 @@ export function CompanyHQPage() {
               setTerminalTab('journey');
               setTerminalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#F6C453]/40 bg-[#F6C453]/15 px-3 py-1.5 text-xs font-bold text-[#FDE68A] hover:bg-[#F6C453]/25"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#39E6D0]/40 bg-[#087F80]/15 px-3 py-1.5 text-xs font-bold text-[#DDF8F2] hover:bg-[#087F80]/25"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>
@@ -276,7 +276,7 @@ export function CompanyHQPage() {
               setTerminalTab('scenarios');
               setTerminalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#37D6C0]/45 bg-[#37D6C0]/15 px-3 py-1.5 text-xs font-bold text-[#99F6E4] hover:bg-[#37D6C0]/25"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#39E6D0]/45 bg-[#087F80]/15 px-3 py-1.5 text-xs font-bold text-[#99F6E4] hover:bg-[#087F80]/25"
           >
             <MessageSquare className="h-3.5 w-3.5" />
             <span>Live Events</span>
@@ -288,7 +288,7 @@ export function CompanyHQPage() {
               setTerminalTab('messages');
               setTerminalOpen((o) => !o);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#38BDF8]/40 bg-[#38BDF8]/15 px-3 py-1.5 text-xs font-bold text-[#BAE6FD] hover:bg-[#38BDF8]/25"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#39E6D0]/40 bg-[#087F80]/15 px-3 py-1.5 text-xs font-bold text-[#BAE6FD] hover:bg-[#087F80]/25"
           >
             <Bell className="h-3.5 w-3.5" />
             <span>Inbox ({company.unread_count})</span>
@@ -301,7 +301,7 @@ export function CompanyHQPage() {
               handleToggleSit(res.seated, res.roomId);
               setPlayerState({ ...controllerRef.current.player });
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#37D6C0]/40 bg-[#37D6C0]/15 px-3 py-1.5 text-xs font-bold text-[#A7F3D0] hover:bg-[#37D6C0]/25"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#39E6D0]/40 bg-[#087F80]/15 px-3 py-1.5 text-xs font-bold text-[#A7F3D0] hover:bg-[#087F80]/25"
           >
             <Laptop className="h-3.5 w-3.5" />
             <span>{playerState.seatedDeskId ? 'Stand Up (F)' : 'Workstation (F)'}</span>
@@ -311,20 +311,20 @@ export function CompanyHQPage() {
             aria-label="Difficulty Mode"
             value={difficulty}
             onChange={(e) => setDifficulty(e.target.value as 'beginner' | 'growing' | 'advanced')}
-            className="rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-[#F5F7FF]"
+            className="rounded-xl border border-[#39E6D0]/40 bg-[#0B5552] px-2.5 py-1.5 text-xs font-semibold text-[#FFFFFF]"
           >
-            <option value="beginner" className="bg-[#0B1020]">Beginner Founder</option>
-            <option value="growing" className="bg-[#0B1020]">Growing Founder</option>
-            <option value="advanced" className="bg-[#0B1020]">Advanced Founder</option>
+            <option value="beginner" className="bg-[#073B3A]/92">Beginner Founder</option>
+            <option value="growing" className="bg-[#073B3A]/92">Growing Founder</option>
+            <option value="advanced" className="bg-[#073B3A]/92">Advanced Founder</option>
           </select>
 
           <button
             type="button"
             onClick={() => setDayMode((d) => !d)}
-            className="rounded-xl border border-white/15 bg-white/5 p-1.5 text-[#F5F7FF] hover:bg-white/10"
+            className="rounded-xl border border-[#39E6D0]/40 bg-[#0B5552] p-1.5 text-[#FFFFFF] hover:bg-[#0B5552]"
             title="Toggle Day / Night Lighting"
           >
-            {dayMode ? <Moon className="h-4 w-4 text-[#8B7CFF]" /> : <Sun className="h-4 w-4 text-[#F6B94B]" />}
+            {dayMode ? <Moon className="h-4 w-4 text-[#39E6D0]" /> : <Sun className="h-4 w-4 text-[#39E6D0]" />}
           </button>
 
           <button
@@ -334,10 +334,10 @@ export function CompanyHQPage() {
               soundEngine.setMuted(next);
               setMuted(next);
             }}
-            className="rounded-xl border border-white/15 bg-white/5 p-1.5 text-[#F5F7FF] hover:bg-white/10"
+            className="rounded-xl border border-[#39E6D0]/40 bg-[#0B5552] p-1.5 text-[#FFFFFF] hover:bg-[#0B5552]"
             title="Toggle Sound Effects"
           >
-            {muted ? <VolumeX className="h-4 w-4 text-[#9BA9C2]" /> : <Volume2 className="h-4 w-4 text-[#37D6C0]" />}
+            {muted ? <VolumeX className="h-4 w-4 text-[#DDF8F2]" /> : <Volume2 className="h-4 w-4 text-[#39E6D0]" />}
           </button>
 
           <Link to="/universe">
@@ -350,7 +350,7 @@ export function CompanyHQPage() {
           <button
             type="button"
             onClick={() => setPaused((p) => !p)}
-            className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-semibold text-[#F5F7FF] hover:bg-white/10"
+            className="inline-flex items-center gap-1 rounded-xl border border-[#39E6D0]/40 bg-[#0B5552] px-2.5 py-1.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#0B5552]"
           >
             {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
             <span>Menu</span>
@@ -360,11 +360,11 @@ export function CompanyHQPage() {
 
       {/* Secretary Daily Briefing Banner (Beginner-Friendly Coordinator) */}
       {showBriefing ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#8B7CFF]/35 bg-[#0B1020]/90 px-4 py-2 text-xs text-[#E2E8F0]">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#39E6D0]/35 bg-[#0B5552] px-4 py-2 text-xs text-[#DDF8F2]">
           <p>
-            <strong className="text-[#C4B5FD]">Meera Kapoor (Secretary):</strong> Good morning, Founder! You have{' '}
-            <strong>{company.unread_count} unread messages</strong> and{' '}
-            <strong>{company.open_assignments_count} open tasks</strong>.{' '}
+            <strong className="text-[#FFFFFF]">Meera Kapoor (Secretary):</strong> Good morning, Founder! You have{' '}
+            <strong className="text-[#FFFFFF]">{company.unread_count} unread messages</strong> and{' '}
+            <strong className="text-[#FFFFFF]">{company.open_assignments_count} open tasks</strong>.{' '}
             {difficulty === 'beginner'
               ? 'Walk down the sunlit corridor into any glass office cabin, press F at a desk to work, or click a floor button below.'
               : 'Use the elevator to inspect all 3 floors and coordinate your managers.'}
@@ -372,7 +372,7 @@ export function CompanyHQPage() {
           <button
             type="button"
             onClick={() => setShowBriefing(false)}
-            className="rounded-lg bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-[#CBD5E1] hover:bg-white/20"
+            className="rounded-lg bg-[#0B5552] px-2 py-0.5 text-[11px] font-semibold text-[#DDF8F2] hover:bg-white/20"
           >
             Dismiss
           </button>
@@ -380,7 +380,7 @@ export function CompanyHQPage() {
       ) : null}
 
       {/* Main 3D Playable Company Canvas + Interactive Overlays */}
-      <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#070D1F]">
+      <div className="relative overflow-hidden rounded-3xl border border-[#39E6D0]/35 bg-[#073B3A]/92">
         <CompanyHQCanvas
           controllerRef={controllerRef}
           activeFloor={activeFloor}
@@ -405,8 +405,8 @@ export function CompanyHQPage() {
                 onClick={() => handleSwitchFloor(fl)}
                 className={`rounded-xl border px-2.5 py-1 text-[11px] font-bold backdrop-blur-md transition ${
                   activeFloor === fl
-                    ? 'border-[#F6C453] bg-[#F6C453]/25 text-[#FEF3C7]'
-                    : 'border-white/20 bg-[#0B1020]/80 text-[#CBD5E1] hover:border-white/40'
+                    ? 'border-[#39E6D0]/45 bg-[#087F80] text-[#073B3A] font-bold shadow-sm'
+                    : 'border-[#39E6D0]/40 bg-[#073B3A]/92 text-[#DDF8F2] hover:border-[#39E6D0]/60'
                 }`}
               >
                 Floor {fl + 1}: {HQ_FLOOR_LABELS[fl].name}
@@ -424,13 +424,13 @@ export function CompanyHQPage() {
                   onClick={() => handleJumpToRoom(r.id)}
                   className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md transition ${
                     active
-                      ? 'border-[#37D6C0] bg-[#0B1020]/90 text-[#A7F3D0]'
-                      : 'border-white/20 bg-[#0B1020]/75 text-[#F8FAFC] hover:border-white/40'
+                      ? 'border-[#39E6D0]/45 bg-[#087F80] text-[#073B3A] font-bold shadow-sm'
+                      : 'border-[#39E6D0]/40 bg-[#073B3A]/92 text-[#FFFFFF] hover:border-[#39E6D0]/45'
                   }`}
                 >
                   {r.label}
                   {act?.unread_messages ? (
-                    <span className="ml-1 inline-block rounded-full bg-[#38BDF8] px-1.5 text-[9px] font-bold text-[#070D1F]">
+                    <span className="ml-1 inline-block rounded-full bg-[#087F80] px-1.5 text-[9px] font-bold text-[#073B3A] font-bold">
                       {act.unread_messages}
                     </span>
                   ) : null}
@@ -443,12 +443,12 @@ export function CompanyHQPage() {
         {/* Bottom Contextual Interaction Prompts */}
         <div className="pointer-events-none absolute inset-x-0 bottom-3 flex flex-col items-center gap-2 px-4">
           {nearbyEmployee ? (
-            <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-[#F6C453]/50 bg-[#0B1020]/90 px-4 py-2.5 shadow-xl backdrop-blur-md">
+            <div className="pointer-events-auto flex items-center gap-3 rounded-2xl border border-[#39E6D0]/50 bg-[#073B3A]/92 px-4 py-2.5 shadow-xl backdrop-blur-md">
               <div>
-                <p className="text-xs font-bold text-[#F5F7FF]">
-                  {nearbyEmployee.name} · <span className="text-[#F6C453]">{nearbyEmployee.role_title}</span>
+                <p className="text-xs font-bold text-[#FFFFFF]">
+                  {nearbyEmployee.name} · <span className="text-[#39E6D0]">{nearbyEmployee.role_title}</span>
                 </p>
-                <p className="text-[11px] text-[#9BA9C2]">{nearbyEmployee.current_task}</p>
+                <p className="text-[11px] text-[#DDF8F2]">{nearbyEmployee.current_task}</p>
               </div>
               <GlowButton
                 variant="primary"
@@ -461,7 +461,7 @@ export function CompanyHQPage() {
             </div>
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-center gap-3 rounded-full border border-white/10 bg-[#0B1020]/85 px-4 py-1.5 text-[11px] text-[#CBD5E1] backdrop-blur-md">
+          <div className="flex flex-wrap items-center justify-center gap-3 rounded-full border border-[#39E6D0]/35 bg-[#073B3A]/92 px-4 py-1.5 text-[11px] text-[#DDF8F2] backdrop-blur-md">
             <span><strong>WASD/Arrows</strong> Move</span>
             <span><strong>Shift</strong> Run</span>
             <span><strong>Space</strong> Jump</span>
@@ -469,7 +469,7 @@ export function CompanyHQPage() {
             <span><strong>F</strong> Sit &amp; Workstation</span>
             <span><strong>E</strong> Talk to Manager</span>
             <span><strong>Esc</strong> Pause</span>
-            <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] capitalize text-[#37D6C0]">
+            <span className="rounded-full bg-[#0B5552] px-2 py-0.5 text-[10px] capitalize text-[#39E6D0]">
               Posture: {playerState.posture}
             </span>
           </div>
@@ -477,13 +477,13 @@ export function CompanyHQPage() {
 
         {/* Workstation & AI Employee Messaging Drawer */}
         {terminalOpen ? (
-          <div className="absolute inset-y-3 right-3 z-20 flex w-[94%] max-w-[520px] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0B1020]/95 shadow-2xl backdrop-blur-xl">
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+          <div className="absolute inset-y-3 right-3 z-20 flex w-[94%] max-w-[520px] flex-col overflow-hidden rounded-2xl border border-[#39E6D0]/40 bg-[#073B3A]/92 shadow-2xl backdrop-blur-xl">
+            <div className="flex items-center justify-between border-b border-[#39E6D0]/35 px-4 py-3">
               <div className="flex items-center gap-2">
-                <Laptop className="h-4 w-4 text-[#37D6C0]" />
+                <Laptop className="h-4 w-4 text-[#39E6D0]" />
                 <div>
-                  <h2 className="text-sm font-bold text-[#F5F7FF]">Founder Workstation Terminal</h2>
-                  <p className="text-[11px] text-[#9BA9C2]">
+                  <h2 className="text-sm font-bold text-[#FFFFFF]">Founder Workstation Terminal</h2>
+                  <p className="text-[11px] text-[#DDF8F2]">
                     {company.startup_name} · Natural-Language Decisions &amp; Live Staff
                   </p>
                 </div>
@@ -491,14 +491,14 @@ export function CompanyHQPage() {
               <button
                 type="button"
                 onClick={() => setTerminalOpen(false)}
-                className="rounded-lg p-1 text-[#9BA9C2] hover:bg-white/10 hover:text-[#F5F7FF]"
+                className="rounded-lg p-1 text-[#DDF8F2] hover:bg-[#0B5552] hover:text-[#FFFFFF]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Tabs */}
-            <div className="flex flex-wrap gap-1 border-b border-white/10 bg-white/[0.02] px-2 py-2 text-[11px] font-semibold">
+            <div className="flex flex-wrap gap-1 border-b border-[#39E6D0]/35 bg-[#0B5552] px-2 py-2 text-[11px] font-semibold">
               {(
                 [
                   ['scenarios', 'Live Events'],
@@ -519,8 +519,8 @@ export function CompanyHQPage() {
                   onClick={() => setTerminalTab(key)}
                   className={`rounded-lg px-2 py-1 transition ${
                     terminalTab === key
-                      ? 'bg-[#37D6C0]/20 text-[#37D6C0] ring-1 ring-[#37D6C0]/40'
-                      : 'text-[#9BA9C2] hover:bg-white/5 hover:text-[#F5F7FF]'
+                      ? 'bg-[#087F80]/20 text-[#39E6D0] ring-1 ring-[#39E6D0]/40'
+                      : 'text-[#DDF8F2] hover:bg-[#0B5552] hover:text-[#FFFFFF]'
                   }`}
                 >
                   {label}
@@ -556,8 +556,8 @@ export function CompanyHQPage() {
                         onClick={() => setSelectedEmployeeId(emp.id)}
                         className={`shrink-0 rounded-xl border px-2.5 py-1.5 text-left text-[11px] transition ${
                           activeEmployee?.id === emp.id
-                            ? 'border-[#37D6C0] bg-[#37D6C0]/15 text-[#F5F7FF]'
-                            : 'border-white/10 bg-white/5 text-[#9BA9C2] hover:border-white/25'
+                            ? 'border-[#39E6D0]/45 bg-[#087F80]/15 text-[#FFFFFF]'
+                            : 'border-[#39E6D0]/35 bg-[#0B5552] text-[#DDF8F2] hover:border-white/25'
                         }`}
                       >
                         <p className="font-bold">{emp.name}</p>
@@ -568,9 +568,9 @@ export function CompanyHQPage() {
 
                   {/* Real Simulation Outcome Banner */}
                   {lastOutcome ? (
-                    <div className="rounded-2xl border border-[#39D9A5]/50 bg-[#10B981]/15 p-3 text-xs text-[#ECFDF5]">
+                    <div className="rounded-2xl border border-[#39E6D0]/50 bg-[#087F80]/15 p-3 text-xs text-[#ECFDF5]">
                       <p className="flex items-center gap-1.5 font-bold">
-                        <CheckCircle2 className="h-4 w-4 text-[#39D9A5]" />
+                        <CheckCircle2 className="h-4 w-4 text-[#39E6D0]" />
                         <span>Decision Executed in Deterministic Simulation (Turn {lastOutcome.turn_after})</span>
                       </p>
                       <p className="mt-1">
@@ -585,16 +585,16 @@ export function CompanyHQPage() {
                   {pendingForActive.map((dec: NaturalLanguageDecision) => (
                     <div
                       key={dec.id}
-                      className="rounded-2xl border border-[#F6C453]/50 bg-[#F6C453]/10 p-3.5 text-xs"
+                      className="rounded-2xl border border-[#39E6D0]/50 bg-[#087F80]/10 p-3.5 text-xs"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-1 font-bold text-[#FDE68A]">
+                        <span className="flex items-center gap-1 font-bold text-[#DDF8F2]">
                           <ShieldCheck className="h-4 w-4" />
                           <span>Validated Business Operation Proposal</span>
                         </span>
                         <Badge variant="amber">{dec.parsed_intent.replace(/_/g, ' ')}</Badge>
                       </div>
-                      <p className="mt-1.5 text-[#F5F7FF]">{dec.validation_notes}</p>
+                      <p className="mt-1.5 text-[#FFFFFF]">{dec.validation_notes}</p>
                       <div className="mt-3 flex gap-2">
                         <GlowButton
                           variant="primary"
@@ -610,7 +610,7 @@ export function CompanyHQPage() {
                         <button
                           type="button"
                           onClick={() => cancelDecisionMutation.mutate(dec.id)}
-                          className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-[#CBD5E1] hover:bg-white/10"
+                          className="rounded-xl border border-[#39E6D0]/40 bg-[#0B5552] px-3 py-1.5 text-xs text-[#DDF8F2] hover:bg-[#0B5552]"
                         >
                           Cancel
                         </button>
@@ -626,12 +626,12 @@ export function CompanyHQPage() {
                           key={m.id}
                           className={`rounded-2xl p-3 text-xs ${
                             m.sender_type === 'founder'
-                              ? 'ml-6 border border-[#37D6C0]/30 bg-[#37D6C0]/10 text-[#F5F7FF]'
-                              : 'mr-4 border border-white/10 bg-white/5 text-[#E2E8F0]'
+                              ? 'ml-6 border border-[#39E6D0]/30 bg-[#087F80]/10 text-[#FFFFFF]'
+                              : 'mr-4 border border-[#39E6D0]/35 bg-[#0B5552] text-[#DDF8F2]'
                           }`}
                         >
-                          <div className="mb-1 flex items-center justify-between text-[10px] text-[#9BA9C2]">
-                            <span className="font-bold text-[#F5F7FF]">
+                          <div className="mb-1 flex items-center justify-between text-[10px] text-[#DDF8F2]">
+                            <span className="font-bold text-[#FFFFFF]">
                               {m.sender_name} · {m.sender_role}
                             </span>
                             <span className="uppercase">{m.ai_source}</span>
@@ -640,7 +640,7 @@ export function CompanyHQPage() {
                         </div>
                       ))
                     ) : (
-                      <p className="rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-[#9BA9C2]">
+                      <p className="rounded-xl border border-[#39E6D0]/35 bg-[#0B5552] p-3 text-xs text-[#DDF8F2]">
                         Start a conversation with {activeEmployee?.name} ({activeEmployee?.role_title}). Try typing a
                         natural-language business instruction like: &ldquo;Reduce unnecessary operating costs by 10%,
                         but don&apos;t reduce employee salaries.&rdquo;
@@ -655,7 +655,7 @@ export function CompanyHQPage() {
                       value={messageInput}
                       onChange={(e) => setMessageInput(e.target.value)}
                       placeholder={`Reply to ${activeEmployee?.name ?? 'manager'} or type a business decision (e.g. "Reduce unnecessary operating costs by 10%, don't reduce salaries")...`}
-                      className="w-full rounded-xl border border-white/15 bg-[#070D1F] px-3 py-2 text-xs text-[#F5F7FF] placeholder:text-[#64748B] focus:border-[#37D6C0] focus:outline-none"
+                      className="w-full rounded-xl border border-[#39E6D0]/40 bg-[#073B3A]/92 px-3 py-2 text-xs text-[#FFFFFF] placeholder:text-[#64748B] focus:border-[#39E6D0]/45 focus:outline-none"
                     />
                     {sendMessageMutation.error ? <ErrorBanner error={sendMessageMutation.error} /> : null}
                     <GlowButton
@@ -676,19 +676,19 @@ export function CompanyHQPage() {
               {terminalTab === 'assignments' ? (
                 <div className="space-y-3">
                   {company.assignments.map((a) => (
-                    <div key={a.id} className="rounded-2xl border border-white/10 bg-white/5 p-3.5 text-xs">
+                    <div key={a.id} className="rounded-2xl border border-[#39E6D0]/35 bg-[#0B5552] p-3.5 text-xs">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-bold uppercase text-[#37D6C0]">{a.department}</span>
+                        <span className="text-[10px] font-bold uppercase text-[#39E6D0]">{a.department}</span>
                         <Badge variant={a.status === 'completed' ? 'emerald' : 'amber'}>{a.status}</Badge>
                       </div>
-                      <h3 className="mt-1 text-sm font-bold text-[#F5F7FF]">{a.title}</h3>
-                      <p className="mt-1 text-[#9BA9C2]">{a.context}</p>
-                      <p className="mt-1.5 font-medium text-[#E2E8F0]">Objective: {a.objective}</p>
-                      <p className="mt-1 text-[11px] text-[#FDE68A]">
+                      <h3 className="mt-1 text-sm font-bold text-[#FFFFFF]">{a.title}</h3>
+                      <p className="mt-1 text-[#DDF8F2]">{a.context}</p>
+                      <p className="mt-1.5 font-medium text-[#DDF8F2]">Objective: {a.objective}</p>
+                      <p className="mt-1 text-[11px] text-[#DDF8F2]">
                         Budget Limit: ₹{Number(a.budget_limit_inr).toLocaleString('en-IN')} · Reward: +{a.reward_xp} XP
                       </p>
                       {a.result_summary ? (
-                        <p className="mt-1.5 rounded-lg bg-[#10B981]/15 p-2 text-[11px] text-[#A7F3D0]">
+                        <p className="mt-1.5 rounded-lg bg-[#087F80]/15 p-2 text-[11px] text-[#A7F3D0]">
                           {a.result_summary}
                         </p>
                       ) : (
@@ -698,7 +698,7 @@ export function CompanyHQPage() {
                             if (a.employee_id) setSelectedEmployeeId(a.employee_id);
                             setTerminalTab('messages');
                           }}
-                          className="mt-2 inline-flex items-center gap-1 rounded-lg border border-[#37D6C0]/40 bg-[#37D6C0]/10 px-2.5 py-1 text-[11px] font-semibold text-[#A7F3D0]"
+                          className="mt-2 inline-flex items-center gap-1 rounded-lg border border-[#39E6D0]/40 bg-[#087F80]/10 px-2.5 py-1 text-[11px] font-semibold text-[#A7F3D0]"
                         >
                           <MessageSquare className="h-3 w-3" />
                           <span>Discuss &amp; Decide with Manager</span>
@@ -716,10 +716,10 @@ export function CompanyHQPage() {
                       e.preventDefault();
                       hireMutation.mutate();
                     }}
-                    className="space-y-2 rounded-2xl border border-[#37D6C0]/30 bg-[#37D6C0]/5 p-3 text-xs"
+                    className="space-y-2 rounded-2xl border border-[#39E6D0]/30 bg-[#087F80]/5 p-3 text-xs"
                   >
-                    <p className="flex items-center gap-1.5 font-bold text-[#F5F7FF]">
-                      <UserPlus className="h-3.5 w-3.5 text-[#37D6C0]" />
+                    <p className="flex items-center gap-1.5 font-bold text-[#FFFFFF]">
+                      <UserPlus className="h-3.5 w-3.5 text-[#39E6D0]" />
                       <span>Hire New Department Employee</span>
                     </p>
                     <div className="grid grid-cols-2 gap-2">
@@ -728,21 +728,21 @@ export function CompanyHQPage() {
                         onChange={(e) => setHireName(e.target.value)}
                         placeholder="Full Name (e.g. Kabir Sen)"
                         required
-                        className="rounded-lg border border-white/15 bg-[#070D1F] px-2.5 py-1.5 text-xs text-[#F5F7FF]"
+                        className="rounded-lg border border-[#39E6D0]/40 bg-[#073B3A]/92 px-2.5 py-1.5 text-xs text-[#FFFFFF]"
                       />
                       <input
                         value={hireRole}
                         onChange={(e) => setHireRole(e.target.value)}
                         placeholder="Role (e.g. Growth Analyst)"
                         required
-                        className="rounded-lg border border-white/15 bg-[#070D1F] px-2.5 py-1.5 text-xs text-[#F5F7FF]"
+                        className="rounded-lg border border-[#39E6D0]/40 bg-[#073B3A]/92 px-2.5 py-1.5 text-xs text-[#FFFFFF]"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       <select
                         value={hireDept}
                         onChange={(e) => setHireDept(e.target.value as typeof hireDept)}
-                        className="rounded-lg border border-white/15 bg-[#070D1F] px-2.5 py-1.5 text-xs text-[#F5F7FF]"
+                        className="rounded-lg border border-[#39E6D0]/40 bg-[#073B3A]/92 px-2.5 py-1.5 text-xs text-[#FFFFFF]"
                       >
                         <option value="Marketing">Marketing</option>
                         <option value="Finance">Finance</option>
@@ -759,7 +759,7 @@ export function CompanyHQPage() {
                         value={hireSalary}
                         onChange={(e) => setHireSalary(e.target.value)}
                         placeholder="Monthly Salary INR"
-                        className="rounded-lg border border-white/15 bg-[#070D1F] px-2.5 py-1.5 text-xs text-[#F5F7FF]"
+                        className="rounded-lg border border-[#39E6D0]/40 bg-[#073B3A]/92 px-2.5 py-1.5 text-xs text-[#FFFFFF]"
                       />
                     </div>
                     {hireMutation.error ? <ErrorBanner error={hireMutation.error} /> : null}
@@ -775,23 +775,23 @@ export function CompanyHQPage() {
 
                   <div className="space-y-2">
                     {company.employees.map((emp) => (
-                      <div key={emp.id} className="rounded-xl border border-white/10 bg-white/5 p-2.5 text-xs">
+                      <div key={emp.id} className="rounded-xl border border-[#39E6D0]/35 bg-[#0B5552] p-2.5 text-xs">
                         <div className="flex items-center justify-between">
-                          <span className="font-bold text-[#F5F7FF]">
-                            {emp.name} · <span className="text-[#37D6C0]">{emp.role_title}</span>
+                          <span className="font-bold text-[#FFFFFF]">
+                            {emp.name} · <span className="text-[#39E6D0]">{emp.role_title}</span>
                           </span>
                           <button
                             type="button"
                             onClick={() => handleOpenEmployeeChat(emp.id)}
-                            className="rounded-lg bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-[#F5F7FF] hover:bg-white/20"
+                            className="rounded-lg bg-[#0B5552] px-2 py-0.5 text-[10px] font-semibold text-[#FFFFFF] hover:bg-white/20"
                           >
                             Message
                           </button>
                         </div>
-                        <p className="mt-0.5 text-[11px] text-[#9BA9C2]">
+                        <p className="mt-0.5 text-[11px] text-[#DDF8F2]">
                           {emp.department} · {emp.work_status.replace(/_/g, ' ')} · Morale {emp.morale}%
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#CBD5E1]">{emp.current_task}</p>
+                        <p className="mt-0.5 text-[11px] text-[#DDF8F2]">{emp.current_task}</p>
                       </div>
                     ))}
                   </div>
@@ -800,20 +800,20 @@ export function CompanyHQPage() {
 
               {terminalTab === 'arenas' ? (
                 <div className="space-y-3">
-                  <div className="rounded-2xl border border-[#F6C453]/30 bg-[#F6C453]/5 p-3 text-xs">
-                    <p className="flex items-center gap-1.5 font-bold text-[#FDE68A]">
+                  <div className="rounded-2xl border border-[#39E6D0]/30 bg-[#087F80]/5 p-3 text-xs">
+                    <p className="flex items-center gap-1.5 font-bold text-[#DDF8F2]">
                       <Sparkles className="h-3.5 w-3.5" />
                       <span>Evolving Startup Story (Chapter {company.story_chapter} / 5)</span>
                     </p>
                     <div className="mt-2 space-y-1.5">
                       {company.story_chapters.map((ch) => (
                         <div key={ch.chapter_number} className="flex items-start gap-2 text-[11px]">
-                          <span className={ch.completed ? 'text-[#39D9A5]' : ch.current ? 'text-[#F6C453]' : 'text-[#64748B]'}>
+                          <span className={ch.completed ? 'text-[#39E6D0]' : ch.current ? 'text-[#39E6D0]' : 'text-[#64748B]'}>
                             {ch.completed ? '✓' : ch.current ? '▶' : '○'}
                           </span>
                           <div>
-                            <p className="font-semibold text-[#F5F7FF]">{ch.title}</p>
-                            <p className="text-[#9BA9C2]">{ch.objective}</p>
+                            <p className="font-semibold text-[#FFFFFF]">{ch.title}</p>
+                            <p className="text-[#DDF8F2]">{ch.objective}</p>
                           </div>
                         </div>
                       ))}
@@ -836,10 +836,10 @@ export function CompanyHQPage() {
                       <Link
                         key={to}
                         to={to}
-                        className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-[#F5F7FF] hover:border-[#37D6C0]/40 hover:bg-[#37D6C0]/10"
+                        className="flex items-center justify-between rounded-xl border border-[#39E6D0]/35 bg-[#0B5552] px-3 py-2 text-xs font-semibold text-[#FFFFFF] hover:border-[#39E6D0]/40 hover:bg-[#087F80]/10"
                       >
                         <span>{label}</span>
-                        <ArrowRight className="h-3.5 w-3.5 text-[#37D6C0]" />
+                        <ArrowRight className="h-3.5 w-3.5 text-[#39E6D0]" />
                       </Link>
                     ))}
                   </div>
@@ -851,10 +851,10 @@ export function CompanyHQPage() {
 
         {/* Pause & Quick Navigation Overlay */}
         {paused ? (
-          <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#070D1F]/80 backdrop-blur-md">
+          <div className="absolute inset-0 z-30 flex items-center justify-center bg-[#073B3A]/75 backdrop-blur-md">
             <GlassPanel elevated className="w-full max-w-md space-y-4 rounded-3xl p-6 text-center">
-              <h2 className="text-2xl font-extrabold text-[#F5F7FF]">Company Simulation Paused</h2>
-              <p className="text-xs text-[#9BA9C2]">
+              <h2 className="text-2xl font-extrabold text-[#172C2B]">Company Simulation Paused</h2>
+              <p className="text-xs font-medium text-[#6F8582]">
                 {company.startup_name} · Cash ₹{Number(company.cash_balance).toLocaleString('en-IN')} · Turn{' '}
                 {company.turn_number}
               </p>

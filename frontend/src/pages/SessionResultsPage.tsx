@@ -71,7 +71,7 @@ export function SessionResultsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[#C9E4DE] pb-5 sm:flex-row sm:items-end">
         <div>
           <div className="flex items-center gap-2">
             <Badge variant={data.is_completed ? 'emerald' : 'indigo'}>
@@ -80,7 +80,7 @@ export function SessionResultsPage() {
             </Badge>
             <Badge variant="slate">Session #{data.session.session_number}</Badge>
           </div>
-          <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Session Results & Performance Breakdown</h1>
+          <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">Session Results & Performance Breakdown</h1>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -89,7 +89,7 @@ export function SessionResultsPage() {
               type="button"
               disabled={completeMutation.isPending}
               onClick={() => completeMutation.mutate()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-[#172C2B] hover:bg-emerald-700 disabled:opacity-60"
             >
               <CheckCircle2 className="h-4 w-4" />
               <span>{completeMutation.isPending ? 'Completing...' : 'Complete & Lock Session Result'}</span>
@@ -99,7 +99,7 @@ export function SessionResultsPage() {
             type="button"
             disabled={replayMutation.isPending}
             onClick={() => replayMutation.mutate()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFFFFF] px-4 py-2 text-xs font-semibold text-[#172C2B] hover:bg-indigo-700 disabled:opacity-60"
           >
             <RotateCcw className="h-4 w-4" />
             <span>{replayMutation.isPending ? 'Starting Replay...' : 'Replay QuickBite (New Session)'}</span>
@@ -120,7 +120,7 @@ export function SessionResultsPage() {
           `Turns Completed: ${data.business_state.turn_number}`,
           `Status: ${data.is_completed ? 'Completed' : 'In Progress'}`,
         ]}
-        accentColor="#10b981"
+        accentColor="#12B8AE"
         height={220}
       />
 
@@ -149,16 +149,16 @@ export function SessionResultsPage() {
 
       {chartData.length > 0 ? (
         <Card className="p-6">
-          <h2 className="text-base font-semibold text-[#F5F7FF]">Turn-by-Turn Cash & Revenue History</h2>
+          <h2 className="text-base font-semibold text-[#172C2B]">Turn-by-Turn Cash & Revenue History</h2>
           <div className="mt-4 h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#087F80" />
                 <XAxis dataKey="turn" tick={{ fontSize: 12 }} />
                 <YAxis tick={{ fontSize: 12 }} />
                 <Tooltip formatter={(v: number) => formatINR(v)} />
                 <Legend />
-                <Area type="monotone" dataKey="cash" name="Cash Balance" stroke="#4f46e5" fill="#e0e7ff" />
+                <Area type="monotone" dataKey="cash" name="Cash Balance" stroke="#087F80" fill="#e0e7ff" />
                 <Area type="monotone" dataKey="revenue" name="Period Revenue" stroke="#059669" fill="#d1fae5" />
               </AreaChart>
             </ResponsiveContainer>
@@ -168,33 +168,33 @@ export function SessionResultsPage() {
 
       <div className="grid gap-6 md:grid-cols-3">
         <Card className="p-5">
-          <h3 className="text-sm font-bold uppercase text-[#9BA9C2]">Activity Summary</h3>
+          <h3 className="text-sm font-bold uppercase text-[#6F8582]">Activity Summary</h3>
           <dl className="mt-3 space-y-2 text-sm">
             <div className="flex justify-between">
-              <dt className="text-[#9BA9C2]">Decisions Executed</dt>
-              <dd className="font-bold text-[#F5F7FF]">{data.decisions.length}</dd>
+              <dt className="text-[#6F8582]">Decisions Executed</dt>
+              <dd className="font-bold text-[#172C2B]">{data.decisions.length}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#9BA9C2]">Campaigns Launched</dt>
-              <dd className="font-bold text-[#F5F7FF]">{data.campaigns.length}</dd>
+              <dt className="text-[#6F8582]">Campaigns Launched</dt>
+              <dd className="font-bold text-[#172C2B]">{data.campaigns.length}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#9BA9C2]">Crises Encountered</dt>
-              <dd className="font-bold text-[#F5F7FF]">{data.crises.length}</dd>
+              <dt className="text-[#6F8582]">Crises Encountered</dt>
+              <dd className="font-bold text-[#172C2B]">{data.crises.length}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#9BA9C2]">Reflections Submitted</dt>
-              <dd className="font-bold text-[#F5F7FF]">{data.reflections.length}</dd>
+              <dt className="text-[#6F8582]">Reflections Submitted</dt>
+              <dd className="font-bold text-[#172C2B]">{data.reflections.length}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-[#9BA9C2]">Rubric Evaluations</dt>
-              <dd className="font-bold text-[#F5F7FF]">{data.evaluations.length}</dd>
+              <dt className="text-[#6F8582]">Rubric Evaluations</dt>
+              <dd className="font-bold text-[#172C2B]">{data.evaluations.length}</dd>
             </div>
           </dl>
         </Card>
 
         <Card className="p-5 md:col-span-2">
-          <h3 className="text-sm font-bold uppercase text-[#9BA9C2]">AI Observations & Improvement Areas</h3>
+          <h3 className="text-sm font-bold uppercase text-[#6F8582]">AI Observations & Improvement Areas</h3>
           <div className="mt-3">
             <InfoCallout title="Clear Separation">
               {String(
@@ -204,16 +204,16 @@ export function SessionResultsPage() {
             </InfoCallout>
           </div>
           {data.evaluations.length === 0 ? (
-            <p className="mt-3 text-sm text-[#9BA9C2]">
+            <p className="mt-3 text-sm text-[#6F8582]">
               No rubric evaluations recorded for this session yet.
             </p>
           ) : (
-            <div className="mt-3 space-y-2 text-xs text-[#CBD5E1]">
+            <div className="mt-3 space-y-2 text-xs text-[#172C2B]">
               {data.evaluations.slice(0, 3).map((ev) => (
-                <div key={ev.id} className="rounded-lg bg-[#0B1020]/70 p-3 ring-1 ring-white/10">
+                <div key={ev.id} className="rounded-lg bg-[#FFFFFF] p-3 ring-1 ring-white/10">
                   <div className="flex items-center justify-between">
                     <strong>Score: {ev.score}/100 ({formatLabel(ev.mastery_level)})</strong>
-                    <span className="text-[#9BA9C2]">v{ev.evaluation_version}</span>
+                    <span className="text-[#6F8582]">v{ev.evaluation_version}</span>
                   </div>
                   {ev.improvements ? <p className="mt-1">Improvements: {ev.improvements}</p> : null}
                 </div>

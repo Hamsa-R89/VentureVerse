@@ -82,18 +82,18 @@ export function StartupUniversePage() {
   const buildingAssignments = company.assignments.filter((a) => a.room_id === selectedBuilding.roomId);
 
   return (
-    <div className={fullScreen ? 'fixed inset-0 z-50 overflow-y-auto bg-[#070D1F] p-4' : 'mx-auto max-w-7xl space-y-5'}>
+    <div className={fullScreen ? 'fixed inset-0 z-50 overflow-y-auto bg-[#FFFFFF] p-4' : 'mx-auto max-w-7xl space-y-5'}>
       {/* Header Bar */}
-      <div className="flex flex-col justify-between gap-3 border-b border-white/10 pb-4 lg:flex-row lg:items-end">
+      <div className="flex flex-col justify-between gap-3 border-b border-[#C9E4DE] pb-4 lg:flex-row lg:items-end">
         <div>
           <Badge variant="indigo">
             <Globe2 className="h-3.5 w-3.5" />
             <span>Realistic Cutaway 3D Miniature Headquarters · Live Company Sync</span>
           </Badge>
-          <h1 className="mt-1.5 text-2xl font-bold text-[#F5F7FF] sm:text-3xl">
+          <h1 className="mt-1.5 text-2xl font-bold text-[#172C2B] sm:text-3xl">
             {company.startup_name} — Architectural Miniature Campus
           </h1>
-          <p className="mt-1 text-xs text-[#9BA9C2]">
+          <p className="mt-1 text-xs text-[#6F8582]">
             Orbit, pan, zoom, and click any of the 11 cutaway buildings to inspect exposed interiors, active managers,
             assignments, crises, and enter the live 3D Company HQ or existing business arenas.
           </p>
@@ -103,15 +103,15 @@ export function StartupUniversePage() {
           <button
             type="button"
             onClick={() => setDayMode((d) => !d)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-[#F5F7FF] hover:bg-white/10"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#172C2B] hover:bg-[#DDF8F2]"
           >
-            {dayMode ? <Moon className="h-3.5 w-3.5 text-[#8B7CFF]" /> : <Sun className="h-3.5 w-3.5 text-[#F6B94B]" />}
+            {dayMode ? <Moon className="h-3.5 w-3.5 text-[#087F80]" /> : <Sun className="h-3.5 w-3.5 text-[#087F80]" />}
             <span>{dayMode ? 'Night Mode' : 'Day Mode'}</span>
           </button>
           <button
             type="button"
             onClick={() => setResetSignal((n) => n + 1)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-[#F5F7FF] hover:bg-white/10"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#172C2B] hover:bg-[#DDF8F2]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset Camera</span>
@@ -119,7 +119,7 @@ export function StartupUniversePage() {
           <button
             type="button"
             onClick={() => setFullScreen((f) => !f)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-[#F5F7FF] hover:bg-white/10"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#172C2B] hover:bg-[#DDF8F2]"
           >
             {fullScreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
             <span>{fullScreen ? 'Exit Full-Screen' : 'Full-Screen'}</span>
@@ -148,49 +148,49 @@ export function StartupUniversePage() {
       {/* Synchronized Live Company Telemetry Strip */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <GlassPanel className="rounded-2xl p-3.5">
-          <div className="flex items-center justify-between text-[11px] text-[#9BA9C2]">
+          <div className="flex items-center justify-between text-[11px] text-[#6F8582]">
             <span>Founder Level & HQ</span>
-            <Crown className="h-3.5 w-3.5 text-[#F6C453]" />
+            <Crown className="h-3.5 w-3.5 text-[#087F80]" />
           </div>
-          <p className="mt-1 text-base font-bold text-[#F5F7FF]">
+          <p className="mt-1 text-base font-bold text-[#172C2B]">
             Lv.{world.level} · Tier {world.hq_tier} (<span className="capitalize">{world.hq_theme}</span>)
           </p>
-          <p className="text-[11px] text-[#37D6C0]">{world.xp} / {world.xp_for_next_level} XP</p>
+          <p className="text-[11px] text-[#087F80]">{world.xp} / {world.xp_for_next_level} XP</p>
         </GlassPanel>
 
         <GlassPanel className="rounded-2xl p-3.5">
-          <div className="flex items-center justify-between text-[11px] text-[#9BA9C2]">
+          <div className="flex items-center justify-between text-[11px] text-[#6F8582]">
             <span>Live Cash & Turn</span>
-            <Sparkles className="h-3.5 w-3.5 text-[#39D9A5]" />
+            <Sparkles className="h-3.5 w-3.5 text-[#087F80]" />
           </div>
-          <p className="mt-1 text-base font-bold text-[#F5F7FF]">
+          <p className="mt-1 text-base font-bold text-[#172C2B]">
             ₹{Number(company.cash_balance).toLocaleString('en-IN')} · Turn {company.turn_number}
           </p>
-          <p className="text-[11px] text-[#9BA9C2]">{company.active_customers} Active Customers</p>
+          <p className="text-[11px] text-[#6F8582]">{company.active_customers} Active Customers</p>
         </GlassPanel>
 
         <GlassPanel className="rounded-2xl p-3.5">
-          <div className="flex items-center justify-between text-[11px] text-[#9BA9C2]">
+          <div className="flex items-center justify-between text-[11px] text-[#6F8582]">
             <span>Live Company Activity</span>
-            <MessageSquare className="h-3.5 w-3.5 text-[#38BDF8]" />
+            <MessageSquare className="h-3.5 w-3.5 text-[#087F80]" />
           </div>
-          <p className="mt-1 text-base font-bold text-[#F5F7FF]">
+          <p className="mt-1 text-base font-bold text-[#172C2B]">
             {company.unread_count} Unread · {company.open_assignments_count} Open Tasks
           </p>
-          <p className="text-[11px] text-[#9BA9C2]">
+          <p className="text-[11px] text-[#6F8582]">
             {company.employees.length} Active Staff · {company.active_crises_count} Active Crises
           </p>
         </GlassPanel>
 
         <GlassPanel className="rounded-2xl p-3.5">
-          <div className="flex items-center justify-between text-[11px] text-[#9BA9C2]">
+          <div className="flex items-center justify-between text-[11px] text-[#6F8582]">
             <span>3D Performance Telemetry</span>
-            <Activity className="h-3.5 w-3.5 text-[#8B7CFF]" />
+            <Activity className="h-3.5 w-3.5 text-[#087F80]" />
           </div>
-          <p className="mt-1 text-base font-bold text-[#F5F7FF]">
+          <p className="mt-1 text-base font-bold text-[#172C2B]">
             {telemetry.fps} FPS · {telemetry.drawCalls} Draws
           </p>
-          <p className="text-[11px] text-[#9BA9C2]">{telemetry.triangles.toLocaleString()} Triangles</p>
+          <p className="text-[11px] text-[#6F8582]">{telemetry.triangles.toLocaleString()} Triangles</p>
         </GlassPanel>
       </div>
 
@@ -214,7 +214,7 @@ export function StartupUniversePage() {
         <GlassPanel elevated className="flex flex-col justify-between space-y-4 rounded-3xl p-5 lg:col-span-4">
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#37D6C0]">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#087F80]">
                 {selectedBuilding.department}
               </span>
               <Badge variant={activeAct?.crisis_active ? 'rose' : activeAct?.meeting_active ? 'amber' : 'emerald'}>
@@ -224,60 +224,60 @@ export function StartupUniversePage() {
             </div>
 
             <div>
-              <h2 className="text-xl font-bold text-[#F5F7FF]">{selectedBuilding.name}</h2>
-              <p className="mt-1 text-xs text-[#9BA9C2]">{selectedBuilding.description}</p>
+              <h2 className="text-xl font-bold text-[#172C2B]">{selectedBuilding.name}</h2>
+              <p className="mt-1 text-xs text-[#6F8582]">{selectedBuilding.description}</p>
             </div>
 
             {/* Employees in Selected Building */}
-            <div className="rounded-2xl border border-white/10 bg-[#0B1020]/75 p-3">
-              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#9BA9C2]">
-                <Users className="h-3.5 w-3.5 text-[#37D6C0]" />
+            <div className="rounded-2xl border border-[#C9E4DE] bg-[#FFFFFF] p-3">
+              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#6F8582]">
+                <Users className="h-3.5 w-3.5 text-[#087F80]" />
                 <span>Staff Inside ({buildingEmployees.length})</span>
               </p>
               {buildingEmployees.length > 0 ? (
                 <div className="space-y-2">
                   {buildingEmployees.map((emp) => (
-                    <div key={emp.id} className="rounded-xl border border-white/10 bg-white/5 p-2 text-xs">
+                    <div key={emp.id} className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-2 text-xs">
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#F5F7FF]">{emp.name}</span>
-                        <span className="rounded-full bg-[#37D6C0]/15 px-2 py-0.5 text-[10px] text-[#A7F3D0]">
+                        <span className="font-bold text-[#172C2B]">{emp.name}</span>
+                        <span className="rounded-full bg-[#DDF8F2] px-2 py-0.5 text-[10px] text-[#172C2B]">
                           {emp.work_status.replace(/_/g, ' ')}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#9BA9C2]">{emp.role_title}</p>
-                      <p className="mt-0.5 text-[11px] text-[#CBD5E1]">{emp.current_task}</p>
+                      <p className="text-[11px] text-[#6F8582]">{emp.role_title}</p>
+                      <p className="mt-0.5 text-[11px] text-[#172C2B]">{emp.current_task}</p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-[#9BA9C2]">No assigned staff inside yet—visit HR to hire.</p>
+                <p className="text-xs text-[#6F8582]">No assigned staff inside yet—visit HR to hire.</p>
               )}
             </div>
 
             {/* Active Assignments in Building */}
-            <div className="rounded-2xl border border-white/10 bg-[#0B1020]/75 p-3">
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#9BA9C2]">
+            <div className="rounded-2xl border border-[#C9E4DE] bg-[#FFFFFF] p-3">
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#6F8582]">
                 Active Work Assignments ({buildingAssignments.filter((a) => a.status !== 'completed').length})
               </p>
               {buildingAssignments.length > 0 ? (
                 <div className="space-y-1.5">
                   {buildingAssignments.map((a) => (
-                    <div key={a.id} className="rounded-xl border border-white/10 bg-white/5 p-2 text-xs">
+                    <div key={a.id} className="rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-2 text-xs">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-[#F5F7FF]">{a.title}</span>
-                        <span className="text-[10px] font-bold uppercase text-[#F6C453]">{a.status}</span>
+                        <span className="font-semibold text-[#172C2B]">{a.title}</span>
+                        <span className="text-[10px] font-bold uppercase text-[#087F80]">{a.status}</span>
                       </div>
-                      <p className="mt-0.5 text-[11px] text-[#9BA9C2]">{a.objective}</p>
+                      <p className="mt-0.5 text-[11px] text-[#6F8582]">{a.objective}</p>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-[#9BA9C2]">No open assignments in this wing right now.</p>
+                <p className="text-xs text-[#6F8582]">No open assignments in this wing right now.</p>
               )}
             </div>
           </div>
 
-          <div className="space-y-2 border-t border-white/10 pt-3">
+          <div className="space-y-2 border-t border-[#C9E4DE] pt-3">
             <Link to={`/play/hq?room=${selectedBuilding.roomId}`} className="block">
               <GlowButton variant="primary" className="w-full justify-center">
                 <Building2 className="h-4 w-4" />
@@ -309,23 +309,23 @@ export function StartupUniversePage() {
               onClick={() => setSelectedBuilding(b)}
               className={`rounded-2xl border p-3 text-left transition ${
                 isSelected
-                  ? 'border-[#37D6C0] bg-[#37D6C0]/12 text-[#F5F7FF]'
-                  : 'border-white/10 bg-[#0B1020]/70 text-[#9BA9C2] hover:border-white/25'
+                  ? 'border-[#12B8AE]/45 bg-[#087F80]/12 text-[#FFFFFF]'
+                  : 'border-[#C9E4DE] bg-[#FFFFFF] text-[#6F8582] hover:border-[#C9E4DE]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#37D6C0]">{b.department}</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#087F80]">{b.department}</span>
                 {act?.crisis_active ? (
-                  <span className="rounded-full bg-[#FF647C]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#FDA4AF]">
+                  <span className="rounded-full bg-[#F43F5E]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#FDA4AF]">
                     CRISIS
                   </span>
                 ) : act?.unread_messages ? (
-                  <span className="rounded-full bg-[#38BDF8]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#BAE6FD]">
+                  <span className="rounded-full bg-[#DDF8F2] px-1.5 py-0.5 text-[10px] font-bold text-[#BAE6FD]">
                     {act.unread_messages} msg
                   </span>
                 ) : null}
               </div>
-              <p className="mt-1 text-sm font-bold text-[#F5F7FF]">{b.name}</p>
+              <p className="mt-1 text-sm font-bold text-[#172C2B]">{b.name}</p>
             </button>
           );
         })}

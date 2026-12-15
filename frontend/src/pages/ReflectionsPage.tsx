@@ -117,13 +117,13 @@ export function ReflectionsPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="border-b border-white/10 pb-5">
+      <div className="border-b border-[#C9E4DE] pb-5">
         <Badge variant="indigo">
           <BookOpen className="h-3.5 w-3.5" />
           <span>Learner Reflections & Rubric Evaluation</span>
         </Badge>
-        <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Reflect & Earn Rubric-Based Mastery</h1>
-        <p className="mt-1 text-sm text-[#9BA9C2]">
+        <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">Reflect & Earn Rubric-Based Mastery</h1>
+        <p className="mt-1 text-sm text-[#6F8582]">
           Document your decisions, outcomes, and learnings. Submit reflections to the real Gemini Learning Evaluator across all 5 VentureVerse rubric criteria.
         </p>
       </div>
@@ -137,14 +137,14 @@ export function ReflectionsPage() {
       {/* Reflection Form */}
       <Card className="p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-[#F5F7FF]">
+          <h2 className="text-lg font-semibold text-[#172C2B]">
             {editingId ? 'Edit Reflection (Preserves Revision History)' : 'Submit New Learner Reflection'}
           </h2>
           {editingId ? (
             <button
               type="button"
               onClick={() => setEditingId(null)}
-              className="text-xs font-semibold text-[#9BA9C2] hover:text-[#E2E8F0]"
+              className="text-xs font-semibold text-[#6F8582] hover:text-[#172C2B]"
             >
               Cancel edit
             </button>
@@ -168,7 +168,7 @@ export function ReflectionsPage() {
             { id: 'ref-nxt', label: '6. What would you change next time?', val: nextTimeChange, set: setNextTimeChange },
           ].map((field) => (
             <div key={field.id}>
-              <label htmlFor={field.id} className="block text-xs font-semibold text-[#CBD5E1]">
+              <label htmlFor={field.id} className="block text-xs font-semibold text-[#172C2B]">
                 {field.label}
               </label>
               <textarea
@@ -179,7 +179,7 @@ export function ReflectionsPage() {
                 value={field.val}
                 onChange={(e) => field.set(e.target.value)}
                 placeholder="Minimum 10 characters..."
-                className="mt-1 w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-[#C9E4DE] px-3 py-2 text-sm"
               />
             </div>
           ))}
@@ -188,7 +188,7 @@ export function ReflectionsPage() {
             <button
               type="submit"
               disabled={saveReflectionMutation.isPending}
-              className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#FFFFFF] px-5 py-2.5 text-sm font-semibold text-[#172C2B] hover:bg-indigo-700 disabled:opacity-60"
             >
               <Save className="h-4 w-4" />
               <span>
@@ -205,23 +205,23 @@ export function ReflectionsPage() {
 
       {/* Persisted Reflections */}
       <Card className="p-6">
-        <h2 className="text-lg font-semibold text-[#F5F7FF]">Saved Reflections ({reflections.length})</h2>
+        <h2 className="text-lg font-semibold text-[#172C2B]">Saved Reflections ({reflections.length})</h2>
         <div className="mt-4 space-y-4">
           {reflections.length === 0 ? (
-            <p className="text-sm text-[#9BA9C2]">No reflections submitted yet for this session.</p>
+            <p className="text-sm text-[#6F8582]">No reflections submitted yet for this session.</p>
           ) : (
             reflections.map((ref) => (
-              <div key={ref.id} className="rounded-xl border border-white/10 p-4">
+              <div key={ref.id} className="rounded-xl border border-[#C9E4DE] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Badge variant="slate">Revision {ref.revision_number}</Badge>
-                    <span className="text-xs text-[#9BA9C2]">{formatDateTime(ref.updated_at)}</span>
+                    <span className="text-xs text-[#6F8582]">{formatDateTime(ref.updated_at)}</span>
                   </div>
                   <div className="flex gap-2">
                     <button
                       type="button"
                       onClick={() => startEdit(ref)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-[#CBD5E1] hover:bg-[#0B1020]/70"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#C9E4DE] px-3 py-1.5 text-xs font-semibold text-[#172C2B] hover:bg-[#FFFFFF]"
                     >
                       <Edit3 className="h-3.5 w-3.5" />
                       <span>Edit</span>
@@ -233,14 +233,14 @@ export function ReflectionsPage() {
                         setNotice(null);
                         evaluateReflectionMutation.mutate(ref);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#172C2B] hover:bg-indigo-700 disabled:opacity-60"
                     >
                       <Sparkles className="h-3.5 w-3.5" />
                       <span>{evaluateReflectionMutation.isPending ? 'Evaluating...' : 'Evaluate with Gemini AI'}</span>
                     </button>
                   </div>
                 </div>
-                <div className="mt-3 grid gap-2 text-xs text-[#CBD5E1] sm:grid-cols-2">
+                <div className="mt-3 grid gap-2 text-xs text-[#172C2B] sm:grid-cols-2">
                   <p><strong>Decision:</strong> {ref.decision_made}</p>
                   <p><strong>Reasoning:</strong> {ref.decision_reasoning}</p>
                   <p><strong>Expected:</strong> {ref.expected_outcome}</p>
@@ -257,42 +257,42 @@ export function ReflectionsPage() {
       {/* Persisted Rubric Evaluations */}
       <Card className="p-6">
         <div className="flex items-center gap-2">
-          <Award className="h-5 w-5 text-[#8B7CFF]" />
-          <h2 className="text-lg font-semibold text-[#F5F7FF]">
+          <Award className="h-5 w-5 text-[#087F80]" />
+          <h2 className="text-lg font-semibold text-[#172C2B]">
             Rubric Evaluations ({evaluations.length})
           </h2>
         </div>
         <div className="mt-4 space-y-4">
           {evaluations.length === 0 ? (
-            <p className="text-sm text-[#9BA9C2]">
+            <p className="text-sm text-[#6F8582]">
               No evaluations yet. Click &ldquo;Evaluate with Gemini AI&rdquo; on any saved reflection above.
             </p>
           ) : (
             evaluations.map((ev: LearningEvaluationRecord) => (
-              <div key={ev.id} className="rounded-xl border border-white/10 p-5">
+              <div key={ev.id} className="rounded-xl border border-[#C9E4DE] p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-lg font-bold text-[#F5F7FF] tabular-nums">{ev.score}/100</span>
+                    <span className="text-lg font-bold text-[#172C2B] tabular-nums">{ev.score}/100</span>
                     <Badge variant={ev.mastery_level === 'mastery' ? 'emerald' : 'indigo'}>
                       {formatLabel(ev.mastery_level)}
                     </Badge>
                     <Badge variant="slate">v{ev.evaluation_version}</Badge>
                     {!ev.is_latest ? <Badge variant="amber">Superseded</Badge> : null}
                   </div>
-                  <span className="text-xs text-[#9BA9C2]">{formatDateTime(ev.created_at)}</span>
+                  <span className="text-xs text-[#6F8582]">{formatDateTime(ev.created_at)}</span>
                 </div>
 
                 {ev.rubric_breakdown.score_reasoning ? (
-                  <p className="mt-2.5 text-sm text-[#CBD5E1]">{ev.rubric_breakdown.score_reasoning}</p>
+                  <p className="mt-2.5 text-sm text-[#172C2B]">{ev.rubric_breakdown.score_reasoning}</p>
                 ) : null}
 
                 {/* 5 Rubric Criteria */}
                 {ev.rubric_breakdown.criteria_scores ? (
                   <div className="mt-4 grid gap-2 sm:grid-cols-5">
                     {Object.entries(ev.rubric_breakdown.criteria_scores).map(([k, v]) => (
-                      <div key={k} className="rounded-lg bg-[#0B1020]/70 p-2.5 text-center ring-1 ring-white/10">
-                        <p className="text-[11px] font-medium text-[#9BA9C2]">{formatLabel(k)}</p>
-                        <p className="mt-0.5 text-sm font-bold text-[#F5F7FF] tabular-nums">{v} / 20</p>
+                      <div key={k} className="rounded-lg bg-[#FFFFFF] p-2.5 text-center ring-1 ring-white/10">
+                        <p className="text-[11px] font-medium text-[#6F8582]">{formatLabel(k)}</p>
+                        <p className="mt-0.5 text-sm font-bold text-[#172C2B] tabular-nums">{v} / 20</p>
                       </div>
                     ))}
                   </div>
@@ -302,16 +302,16 @@ export function ReflectionsPage() {
                 {ev.rubric_breakdown.progress_dimensions ? (
                   <div className="mt-3 grid gap-2 sm:grid-cols-3">
                     {Object.entries(ev.rubric_breakdown.progress_dimensions).map(([k, v]) => (
-                      <div key={k} className="rounded-lg bg-[#8B7CFF]/15 p-2.5 text-xs">
-                        <span className="font-medium text-[#E0E7FF]">{formatLabel(k)}:</span>{' '}
-                        <strong className="text-[#A78BFA] tabular-nums">{v}%</strong>
+                      <div key={k} className="rounded-lg bg-[#DDF8F2] p-2.5 text-xs">
+                        <span className="font-medium text-[#172C2B]">{formatLabel(k)}:</span>{' '}
+                        <strong className="text-[#087F80] tabular-nums">{v}%</strong>
                       </div>
                     ))}
                   </div>
                 ) : null}
 
                 {ev.improvements ? (
-                  <p className="mt-3 text-xs text-[#9BA9C2]">
+                  <p className="mt-3 text-xs text-[#6F8582]">
                     <strong>Recommended improvements:</strong> {ev.improvements}
                   </p>
                 ) : null}

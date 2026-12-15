@@ -98,10 +98,10 @@ export function DashboardPage() {
             </span>
             <Badge variant="teal">Your Next Task</Badge>
           </div>
-          <h2 className="text-base font-bold text-[#F5F7FF] sm:text-lg">
+          <h2 className="text-base font-bold text-[#172C2B] sm:text-lg">
             Your next task: {playerProg.nextStage.title}
           </h2>
-          <p className="text-xs text-[#C5D1E8]">{playerProg.nextStage.whyItMatters}</p>
+          <p className="text-xs text-[#172C2B]">{playerProg.nextStage.whyItMatters}</p>
         </div>
         <Link to={nextTaskRoute} className="shrink-0">
           <GlowButton>
@@ -121,10 +121,10 @@ export function DashboardPage() {
             </Badge>
             <Badge variant="teal">Journey: {selectedJourney}</Badge>
           </div>
-          <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF] sm:text-3xl">
+          <h1 className="mt-2 text-2xl font-bold text-[#172C2B] sm:text-3xl">
             Welcome back, {user?.full_name}
           </h1>
-          <p className="mt-1 text-sm text-[#9BA9C2]">
+          <p className="mt-1 text-sm text-[#6F8582]">
             {activeSession
               ? `Active Startup: ${activeSession.startup_name || 'QuickBite Bengaluru'} (Session #${activeSession.session_number} · Turn ${activeSession.current_turn})`
               : 'Choose QuickBite Bengaluru Tutorial or create your own startup in Startup Idea Studio.'}
@@ -200,7 +200,7 @@ export function DashboardPage() {
           />
 
           <GlassPanel className="space-y-3 p-5">
-            <h2 className="text-sm font-bold text-[#F5F7FF]">Three Learning Dimensions</h2>
+            <h2 className="text-sm font-bold text-[#172C2B]">Three Learning Dimensions</h2>
             {(['concept_connections', 'decision_reasoning', 'practical_application'] as const).map(
               (dim, idx) => {
                 const raw = progress.dimension_averages[dim];
@@ -231,11 +231,11 @@ export function DashboardPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={trendData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                    <XAxis dataKey="label" stroke="#9BA9C2" tick={{ fontSize: 11 }} />
-                    <YAxis domain={[0, 100]} stroke="#9BA9C2" tick={{ fontSize: 11 }} />
+                    <XAxis dataKey="label" stroke="#6F8582" tick={{ fontSize: 11 }} />
+                    <YAxis domain={[0, 100]} stroke="#6F8582" tick={{ fontSize: 11 }} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#111A2E',
+                        backgroundColor: '#FFFFFF',
                         borderColor: 'rgba(139,124,255,0.4)',
                         borderRadius: 12,
                       }}
@@ -243,9 +243,9 @@ export function DashboardPage() {
                     <Line
                       type="monotone"
                       dataKey="score"
-                      stroke="#37D6C0"
+                      stroke="#12B8AE"
                       strokeWidth={2.5}
-                      dot={{ fill: '#8B7CFF', r: 4 }}
+                      dot={{ fill: '#087F80', r: 4 }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -261,26 +261,26 @@ export function DashboardPage() {
 
         <GlassPanel className="p-5 lg:col-span-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-[#F5F7FF]">Recent Startup Sessions</h2>
-            <Link to="/compare" className="text-xs font-semibold text-[#8B7CFF] hover:underline">
+            <h2 className="text-base font-semibold text-[#172C2B]">Recent Startup Sessions</h2>
+            <Link to="/compare" className="text-xs font-semibold text-[#087F80] hover:underline">
               Compare →
             </Link>
           </div>
           <div className="mt-3 space-y-2.5">
             {sessions.length === 0 ? (
-              <p className="text-xs text-[#9BA9C2]">No sessions yet.</p>
+              <p className="text-xs text-[#6F8582]">No sessions yet.</p>
             ) : (
               sessions.slice(0, 4).map((s) => (
                 <Link
                   key={s.id}
                   to={s.status === 'completed' ? `/sessions/${s.id}/results` : `/sessions/${s.id}/hub`}
-                  className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 p-3 transition-colors hover:border-[#8B7CFF]/45"
+                  className="flex items-center justify-between rounded-xl border border-[#C9E4DE] bg-[#FFFFFF] p-3 transition-colors hover:border-[#12B8AE]/45"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-[#F5F7FF]">
+                    <p className="text-sm font-semibold text-[#172C2B]">
                       QuickBite Session #{s.session_number}
                     </p>
-                    <p className="text-[11px] text-[#9BA9C2]">
+                    <p className="text-[11px] text-[#6F8582]">
                       Turn {s.current_turn} · {formatDateTime(s.started_at)}
                     </p>
                   </div>
@@ -288,7 +288,7 @@ export function DashboardPage() {
                     <Badge variant={s.status === 'completed' ? 'emerald' : 'indigo'}>
                       {formatLabel(s.status)}
                     </Badge>
-                    <ArrowRight className="h-3.5 w-3.5 text-[#9BA9C2]" />
+                    <ArrowRight className="h-3.5 w-3.5 text-[#6F8582]" />
                   </div>
                 </Link>
               ))

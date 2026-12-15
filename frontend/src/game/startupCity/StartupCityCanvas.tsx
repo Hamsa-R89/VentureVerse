@@ -14,9 +14,9 @@ import { CITY_BOUND, StartupCityController, type CityPlayerState } from './cityE
 
 const HQ_THEME_HEX: Record<HQTheme, string> = {
   emerald: '#10b981',
-  cyan: '#37d6c0',
-  violet: '#8b7cff',
-  gold: '#f6c453',
+  cyan: '#38e8da',
+  violet: '#20d6c9',
+  gold: '#38e8da',
 };
 
 interface StartupCityCanvasProps {
@@ -110,7 +110,7 @@ export function StartupCityCanvas({
     scene.add(roadNS, roadEW);
 
     // Subtle Grid Helper for spatial depth
-    const grid = new THREE.GridHelper(CITY_BOUND * 2, 34, '#37d6c0', '#1e293b');
+    const grid = new THREE.GridHelper(CITY_BOUND * 2, 34, '#38e8da', '#1e293b');
     grid.position.y = 0.02;
     scene.add(grid);
 
@@ -193,8 +193,8 @@ export function StartupCityCanvas({
       const beacon = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.42, 0),
         new THREE.MeshStandardMaterial({
-          color: b.unlocked ? accent : '#f6b94b',
-          emissive: b.unlocked ? accent : '#f6b94b',
+          color: b.unlocked ? accent : '#20d6c9',
+          emissive: b.unlocked ? accent : '#20d6c9',
           emissiveIntensity: 1.0,
         }),
       );
@@ -381,7 +381,7 @@ export function StartupCityCanvas({
   if (!webglOk) {
     return (
       <div className="flex h-full min-h-[480px] items-center justify-center rounded-3xl border border-white/10 bg-[#080E1F] p-8 text-center">
-        <p className="text-sm text-[#9BA9C2]">WebGL is required for Full 3D Startup City. Use the 2D Miniature World Directory instead.</p>
+        <p className="text-sm text-[#b7ccd1]">WebGL is required for Full 3D Startup City. Use the 2D Miniature World Directory instead.</p>
       </div>
     );
   }

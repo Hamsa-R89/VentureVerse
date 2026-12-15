@@ -43,13 +43,13 @@ export function ProgressDashboardPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="border-b border-white/10 pb-5">
+      <div className="border-b border-[#C9E4DE] pb-5">
         <Badge variant="indigo">
           <BarChart3 className="h-3.5 w-3.5" />
           <span>Learner Progress Dashboard</span>
         </Badge>
-        <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Your Learning Analytics & Mastery</h1>
-        <p className="mt-1 text-sm text-[#9BA9C2]">
+        <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">Your Learning Analytics & Mastery</h1>
+        <p className="mt-1 text-sm text-[#6F8582]">
           Computed strictly from your persisted PostgreSQL sessions, missions, and latest rubric evaluations. Unassessed work is never counted as zero.
         </p>
       </div>
@@ -79,20 +79,20 @@ export function ProgressDashboardPage() {
 
       {/* 3 Learning Progress Dimensions */}
       <Card className="p-6">
-        <h2 className="text-base font-semibold text-[#F5F7FF]">Three Core Learning Dimensions</h2>
+        <h2 className="text-base font-semibold text-[#172C2B]">Three Core Learning Dimensions</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-3">
           {(['concept_connections', 'decision_reasoning', 'practical_application'] as const).map((dim) => {
             const val = p.dimension_averages[dim];
             const pct = val !== null && val !== undefined ? toNumber(val) : null;
             return (
-              <div key={dim} className="rounded-xl border border-white/10 p-4">
+              <div key={dim} className="rounded-xl border border-[#C9E4DE] p-4">
                 <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-[#CBD5E1]">{formatLabel(dim)}</span>
-                  <span className="text-[#A78BFA] tabular-nums">{pct !== null ? `${pct.toFixed(1)}%` : 'Unassessed'}</span>
+                  <span className="text-[#172C2B]">{formatLabel(dim)}</span>
+                  <span className="text-[#087F80] tabular-nums">{pct !== null ? `${pct.toFixed(1)}%` : 'Unassessed'}</span>
                 </div>
-                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#DDF8F2]">
                   <div
-                    className="h-full rounded-full bg-indigo-600 transition-all"
+                    className="h-full rounded-full bg-[#FFFFFF] transition-all"
                     style={{ width: `${pct !== null ? Math.min(100, Math.max(0, pct)) : 0}%` }}
                   />
                 </div>
@@ -105,15 +105,15 @@ export function ProgressDashboardPage() {
       {/* Learning Trends Chart */}
       {trendData.length > 0 ? (
         <Card className="p-6">
-          <h2 className="text-base font-semibold text-[#F5F7FF]">Evaluation Score Trend Over Time</h2>
+          <h2 className="text-base font-semibold text-[#172C2B]">Evaluation Score Trend Over Time</h2>
           <div className="mt-4 h-60 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={trendData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#087F80" />
                 <XAxis dataKey="label" tick={{ fontSize: 12 }} />
                 <YAxis domain={[0, 100]} tick={{ fontSize: 12 }} />
                 <Tooltip />
-                <Line type="monotone" dataKey="score" name="Evaluation Score" stroke="#4f46e5" strokeWidth={2.5} />
+                <Line type="monotone" dataKey="score" name="Evaluation Score" stroke="#087F80" strokeWidth={2.5} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -128,10 +128,10 @@ export function ProgressDashboardPage() {
       {/* Concept Mastery */}
       {p.concept_mastery.length > 0 ? (
         <Card className="p-6">
-          <h2 className="text-base font-semibold text-[#F5F7FF]">Concept-Level Mastery</h2>
+          <h2 className="text-base font-semibold text-[#172C2B]">Concept-Level Mastery</h2>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/10 text-xs uppercase text-[#9BA9C2]">
+              <thead className="border-b border-[#C9E4DE] text-xs uppercase text-[#6F8582]">
                 <tr>
                   <th className="py-2 pr-4">Concept</th>
                   <th className="py-2 pr-4">Latest Score</th>
@@ -139,17 +139,17 @@ export function ProgressDashboardPage() {
                   <th className="py-2">Last Evaluated</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/10">
+              <tbody className="divide-y divide-[#C9E4DE]">
                 {p.concept_mastery.map((cm) => (
                   <tr key={cm.concept_id}>
-                    <td className="py-2.5 pr-4 font-semibold text-[#F5F7FF]">{cm.concept_name}</td>
+                    <td className="py-2.5 pr-4 font-semibold text-[#172C2B]">{cm.concept_name}</td>
                     <td className="py-2.5 pr-4 tabular-nums">{cm.latest_score}/100</td>
                     <td className="py-2.5 pr-4">
                       <Badge variant={cm.mastery_level === 'mastery' ? 'emerald' : 'indigo'}>
                         {formatLabel(cm.mastery_level)}
                       </Badge>
                     </td>
-                    <td className="py-2.5 text-xs text-[#9BA9C2]">{formatDateTime(cm.last_evaluated_at)}</td>
+                    <td className="py-2.5 text-xs text-[#6F8582]">{formatDateTime(cm.last_evaluated_at)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -20,10 +20,10 @@ export function ChooseJourneyPage() {
           <Compass className="h-3.5 w-3.5" />
           <span>Step 1 of Your Adventure · Choose Your Path</span>
         </Badge>
-        <h1 className="mt-3 text-3xl font-extrabold text-[#F5F7FF] sm:text-4xl">
+        <h1 className="mt-3 text-3xl font-extrabold text-[#172C2B] sm:text-4xl">
           Choose Your Startup Journey
         </h1>
-        <p className="mx-auto mt-2 max-w-2xl text-sm text-[#9BA9C2]">
+        <p className="mx-auto mt-2 max-w-2xl text-sm text-[#6F8582]">
           Start with our guided beginner training world or jump straight into building your own startup in any
           industry. You can switch between both worlds at any time.
         </p>
@@ -46,8 +46,8 @@ export function ChooseJourneyPage() {
             </div>
 
             <div>
-              <h2 className="text-2xl font-bold text-[#F5F7FF]">QuickBite Guided Tutorial</h2>
-              <p className="mt-2 text-sm text-[#C5D1E8]">
+              <h2 className="text-2xl font-bold text-[#172C2B]">QuickBite Guided Tutorial</h2>
+              <p className="mt-2 text-sm text-[#172C2B]">
                 Learn how to build and operate a business by playing a guided startup simulation.
               </p>
             </div>
@@ -57,19 +57,19 @@ export function ChooseJourneyPage() {
               industryCode="foodtech"
               title="QuickBite Bengaluru · Miniature Ops Hub"
               metrics={['Seed Capital: ₹5,00,000', '9 Guided Lessons', '5 Departments']}
-              accentColor="#37d6c0"
+              accentColor="#12B8AE"
               height={175}
             />
 
-            <div className="rounded-2xl border border-white/10 bg-[#080D1C]/65 p-4 text-xs text-[#9BA9C2] space-y-2">
-              <p className="font-semibold text-[#37D6C0]">What you will master in QuickBite Bengaluru:</p>
+            <div className="rounded-2xl border border-[#C9E4DE] bg-[#FFFFFF] p-4 text-xs text-[#6F8582] space-y-2">
+              <p className="font-semibold text-[#087F80]">What you will master in QuickBite Bengaluru:</p>
               {[
                 'How a ₹5,00,000 seed-funded startup earns revenue and manages cash flow',
                 'How Marketing, Finance, Operations, HR, and Technology depend on each other',
                 'Executing real simulation turns, campaigns, crises, and verified missions',
               ].map((item) => (
                 <div key={item} className="flex gap-2">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#39D9A5]" />
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#087F80]" />
                   <span>{item}</span>
                 </div>
               ))}
@@ -100,14 +100,14 @@ export function ChooseJourneyPage() {
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>Any Industry · AI Studio</span>
               </Badge>
-              <span className="rounded-full bg-[#8B7CFF]/20 px-2.5 py-0.5 text-[11px] font-bold text-[#C4B5FD]">
+              <span className="rounded-full bg-[#DDF8F2] px-2.5 py-0.5 text-[11px] font-bold text-[#087F80]">
                 7+ Business Models
               </span>
             </div>
 
             <div>
-              <h2 className="text-2xl font-bold text-[#F5F7FF]">Create My Own Startup</h2>
-              <p className="mt-2 text-sm text-[#C5D1E8]">
+              <h2 className="text-2xl font-bold text-[#172C2B]">Create My Own Startup</h2>
+              <p className="mt-2 text-sm text-[#172C2B]">
                 Bring your own startup idea and build your own business.
               </p>
             </div>
@@ -117,19 +117,19 @@ export function ChooseJourneyPage() {
               industryCode="saas"
               title="Founder's Startup Studio · Any Industry"
               metrics={['7+ Business Models', 'AI Business Canvas', 'Custom Capital']}
-              accentColor="#10b981"
+              accentColor="#12B8AE"
               height={175}
             />
 
-            <div className="rounded-2xl border border-white/10 bg-[#080D1C]/65 p-4 text-xs text-[#9BA9C2] space-y-2">
-              <p className="font-semibold text-[#A78BFA]">Build across any industry:</p>
+            <div className="rounded-2xl border border-[#C9E4DE] bg-[#FFFFFF] p-4 text-xs text-[#6F8582] space-y-2">
+              <p className="font-semibold text-[#087F80]">Build across any industry:</p>
               {[
                 'SaaS, FinTech, HealthTech, EdTech, AgriTech, E-commerce, TravelTech, or Custom',
                 'Generate an editable AI Business Model Canvas with clear assumptions',
                 'Approve your custom capital & model to launch an independent playable venture',
               ].map((item) => (
                 <div key={item} className="flex gap-2">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8B7CFF]" />
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#087F80]" />
                   <span>{item}</span>
                 </div>
               ))}
@@ -151,7 +151,7 @@ export function ChooseJourneyPage() {
       <div className="flex justify-center">
         <Link
           to="/universe"
-          className="inline-flex items-center gap-2 text-xs font-medium text-[#37D6C0] hover:underline"
+          className="inline-flex items-center gap-2 text-xs font-medium text-[#087F80] hover:underline"
         >
           <Globe2 className="h-4 w-4" />
           <span>Or explore the 3D Startup Universe Map first</span>

@@ -111,13 +111,13 @@ export function FinanceManagementPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <div className="border-b border-white/10 pb-5">
+      <div className="border-b border-[#C9E4DE] pb-5">
         <Badge variant="emerald">
           <Wallet className="h-3.5 w-3.5" />
           <span>Finance Control Room · Deterministic Decimal Ledger</span>
         </Badge>
-        <h1 className="mt-2 text-2xl font-bold text-[#F5F7FF]">Financial Management &amp; Control Room</h1>
-        <p className="mt-1 text-sm text-[#9BA9C2]">
+        <h1 className="mt-2 text-2xl font-bold text-[#172C2B]">Financial Management &amp; Control Room</h1>
+        <p className="mt-1 text-sm text-[#6F8582]">
           Real-time cash position, cumulative revenue/expenses, monthly burn, and backend-computed Decimal break-even modeling.
         </p>
       </div>
@@ -131,7 +131,7 @@ export function FinanceManagementPage() {
           `Net Profit: ${formatINR(netProfit)}`,
           `Runway: ${runwayMonths}`,
         ]}
-        accentColor="#39d9a5"
+        accentColor="#087F80"
         height={220}
       />
 
@@ -172,13 +172,13 @@ export function FinanceManagementPage() {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                <XAxis dataKey="turn" stroke="#9BA9C2" tick={{ fontSize: 11 }} />
-                <YAxis stroke="#9BA9C2" tick={{ fontSize: 11 }} />
+                <XAxis dataKey="turn" stroke="#6F8582" tick={{ fontSize: 11 }} />
+                <YAxis stroke="#6F8582" tick={{ fontSize: 11 }} />
                 <Tooltip
                   formatter={(v: number) => formatINR(v)}
-                  contentStyle={{ backgroundColor: '#111A2E', borderColor: 'rgba(139,124,255,0.4)', borderRadius: 12 }}
+                  contentStyle={{ backgroundColor: '#FFFFFF', borderColor: 'rgba(139,124,255,0.4)', borderRadius: 12 }}
                 />
-                <Area type="monotone" dataKey="cash" name="Cash Balance" stroke="#8B7CFF" fill="rgba(139,124,255,0.22)" />
+                <Area type="monotone" dataKey="cash" name="Cash Balance" stroke="#087F80" fill="rgba(139,124,255,0.22)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -189,15 +189,15 @@ export function FinanceManagementPage() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" />
-                <XAxis dataKey="turn" stroke="#9BA9C2" tick={{ fontSize: 11 }} />
-                <YAxis stroke="#9BA9C2" tick={{ fontSize: 11 }} />
+                <XAxis dataKey="turn" stroke="#6F8582" tick={{ fontSize: 11 }} />
+                <YAxis stroke="#6F8582" tick={{ fontSize: 11 }} />
                 <Tooltip
                   formatter={(v: number) => formatINR(v)}
-                  contentStyle={{ backgroundColor: '#111A2E', borderColor: 'rgba(55,214,192,0.4)', borderRadius: 12 }}
+                  contentStyle={{ backgroundColor: '#FFFFFF', borderColor: 'rgba(55,214,192,0.4)', borderRadius: 12 }}
                 />
                 <Legend />
-                <Bar dataKey="revenue" name="Revenue" fill="#39D9A5" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="expenses" name="Expenses" fill="#FF647C" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="revenue" name="Revenue" fill="#087F80" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="expenses" name="Expenses" fill="#F43F5E" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -208,8 +208,8 @@ export function FinanceManagementPage() {
       <GlassPanel elevated className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Calculator className="h-5 w-5 text-[#37D6C0]" />
-            <h2 className="text-lg font-semibold text-[#F5F7FF]">Decimal Break-Even Analyzer (Persisted)</h2>
+            <Calculator className="h-5 w-5 text-[#087F80]" />
+            <h2 className="text-lg font-semibold text-[#172C2B]">Decimal Break-Even Analyzer (Persisted)</h2>
           </div>
           {latestBe ? (
             <Badge variant="emerald">
@@ -238,7 +238,7 @@ export function FinanceManagementPage() {
           className="mt-4 grid gap-4 sm:grid-cols-3"
         >
           <div>
-            <label htmlFor="fin-fixed" className="block text-xs font-semibold text-[#9BA9C2]">
+            <label htmlFor="fin-fixed" className="block text-xs font-semibold text-[#6F8582]">
               Fixed Costs (INR)
             </label>
             <input
@@ -252,7 +252,7 @@ export function FinanceManagementPage() {
             />
           </div>
           <div>
-            <label htmlFor="fin-var" className="block text-xs font-semibold text-[#9BA9C2]">
+            <label htmlFor="fin-var" className="block text-xs font-semibold text-[#6F8582]">
               Variable Cost / Order (INR)
             </label>
             <input
@@ -266,7 +266,7 @@ export function FinanceManagementPage() {
             />
           </div>
           <div>
-            <label htmlFor="fin-price" className="block text-xs font-semibold text-[#9BA9C2]">
+            <label htmlFor="fin-price" className="block text-xs font-semibold text-[#6F8582]">
               Price / Order (INR)
             </label>
             <input
@@ -280,7 +280,7 @@ export function FinanceManagementPage() {
             />
           </div>
           <div className="sm:col-span-3">
-            <label htmlFor="fin-notes" className="block text-xs font-semibold text-[#9BA9C2]">
+            <label htmlFor="fin-notes" className="block text-xs font-semibold text-[#6F8582]">
               Financial Notes
             </label>
             <input

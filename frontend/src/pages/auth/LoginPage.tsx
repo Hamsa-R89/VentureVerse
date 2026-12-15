@@ -39,21 +39,21 @@ export function LoginPage() {
       <div className="flex items-center justify-center px-4 py-12 lg:col-span-5 lg:px-10">
         <div className="w-full max-w-md space-y-6">
           <div>
-            <Link to="/" className="inline-flex items-center gap-2 font-bold text-[#F5F7FF]">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#8B7CFF] to-[#37D6C0] text-xs font-extrabold text-[#0B1020]">
+            <Link to="/" className="inline-flex items-center gap-2 font-bold text-[#172C2B]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#087F80] to-[#12B8AE] text-xs font-extrabold text-[#FFFFFF]">
                 VV
               </span>
               <span className="text-lg">VentureVerse</span>
             </Link>
-            <h1 className="mt-5 text-2xl font-bold text-[#F5F7FF]">Sign in to VentureVerse</h1>
-            <p className="mt-1.5 text-sm text-[#9BA9C2]">
+            <h1 className="mt-5 text-2xl font-bold text-[#172C2B]">Sign in to VentureVerse</h1>
+            <p className="mt-1.5 text-sm text-[#6F8582]">
               Resume your QuickBite Bengaluru startup simulation and learning analytics.
             </p>
           </div>
 
           <GlassPanel elevated className="p-6 sm:p-7">
             {sessionExpiredNotice ? (
-              <div className="mb-4 rounded-xl border border-[#F6B94B]/40 bg-[#F6B94B]/10 p-3 text-xs text-[#FDE68A]">
+              <div className="mb-4 rounded-xl border border-[#12B8AE]/45 bg-[#DDF8F2] p-3 text-xs text-[#172C2B]">
                 {sessionExpiredNotice}
               </div>
             ) : null}
@@ -66,11 +66,11 @@ export function LoginPage() {
 
             <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
               <div>
-                <label htmlFor="login-email" className="block text-xs font-semibold uppercase tracking-wide text-[#9BA9C2]">
+                <label htmlFor="login-email" className="block text-xs font-semibold uppercase tracking-wide text-[#6F8582]">
                   Email address
                 </label>
                 <div className="relative mt-1.5">
-                  <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#9BA9C2]" />
+                  <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#6F8582]" />
                   <input
                     id="login-email"
                     type="email"
@@ -85,11 +85,11 @@ export function LoginPage() {
               </div>
 
               <div>
-                <label htmlFor="login-password" className="block text-xs font-semibold uppercase tracking-wide text-[#9BA9C2]">
+                <label htmlFor="login-password" className="block text-xs font-semibold uppercase tracking-wide text-[#6F8582]">
                   Password
                 </label>
                 <div className="relative mt-1.5">
-                  <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#9BA9C2]" />
+                  <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#6F8582]" />
                   <input
                     id="login-password"
                     type={showPassword ? 'text' : 'password'}
@@ -104,7 +104,7 @@ export function LoginPage() {
                     type="button"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-3 top-2.5 text-[#9BA9C2] hover:text-[#F5F7FF]"
+                    className="absolute right-3 top-2.5 text-[#6F8582] hover:text-[#172C2B]"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -117,9 +117,9 @@ export function LoginPage() {
               </GlowButton>
             </form>
 
-            <p className="mt-6 text-center text-xs text-[#9BA9C2]">
+            <p className="mt-6 text-center text-xs text-[#6F8582]">
               New to VentureVerse?{' '}
-              <Link to="/register" className="font-semibold text-[#8B7CFF] hover:text-[#A78BFA]">
+              <Link to="/register" className="font-semibold text-[#087F80] hover:text-[#087F80]">
                 Create a learner account
               </Link>
             </p>
@@ -128,7 +128,7 @@ export function LoginPage() {
       </div>
 
       {/* Right Split: Realistic Nighttime Miniature Startup HQ + AI Mentor */}
-      <div className="hidden flex-col justify-center gap-5 border-l border-white/10 bg-[#0B1020]/60 p-10 lg:col-span-7 lg:flex">
+      <div className="hidden flex-col justify-center gap-5 border-l border-[#C9E4DE] bg-[#FFFFFF] p-10 lg:col-span-7 lg:flex">
         <MiniatureHQNightScene mode="login" height={400} />
         <AICharacterCard
           agent="business_mentor"
