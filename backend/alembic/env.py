@@ -51,6 +51,21 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode using a live SQLAlchemy connection."""
+    existing_connection = config.attributes.get("connection")
+    if existing_connection is not None:
+        # Caller owns the connection lifecycle (e.g. startup bootstrap holding an advisory lock).
+        # Do not close or dispose the caller-owned connection here.
+        context.configure(
+            connection=existing_connection,
+            target_metadata=target_metadata,
+            compare_type=True,
+            compare_server_default=True,
+        )
+
+        with context.begin_transaction():
+            context.run_migrations()
+        return
+
     url = get_database_url()
     section = config.get_section(config.config_ini_section, {})
     section["sqlalchemy.url"] = url

@@ -252,7 +252,13 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(SQLAlchemyError)
     async def handle_sqlalchemy_error(request: Request, exc: SQLAlchemyError) -> JSONResponse:
         request.state.error_category = "database_error"
-        logger.error("Database operation failed: %s", exc.__class__.__name__)
+        orig = getattr(exc, "orig", None)
+        sqlstate = getattr(orig, "sqlstate", None) or getattr(orig, "pgcode", None)
+        logger.error(
+            "Database operation failed: %s (sqlstate=%s)",
+            exc.__class__.__name__,
+            sqlstate or "unknown",
+        )
         return JSONResponse(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content=_error_payload(

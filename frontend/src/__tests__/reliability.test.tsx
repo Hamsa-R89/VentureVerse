@@ -75,4 +75,52 @@ describe('Frontend Reliability & Anti-Freeze Guards', () => {
     expect(mockRenderer.forceContextLoss).toHaveBeenCalledTimes(1);
     expect(parent.contains(domElement)).toBe(false);
   });
+
+  it('surfaces specific field validation details on 422 and preserves backend 503 messages', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          error: {
+            code: 'validation_error',
+            message: 'Request validation failed.',
+            details: [
+              {
+                loc: ['body', 'password'],
+                msg: 'Value error, Password must include at least one uppercase letter.',
+              },
+            ],
+          },
+        }),
+        { status: 422, headers: { 'content-type': 'application/json' } },
+      ),
+    );
+
+    await expect(
+      apiRequest('/auth/register', { method: 'POST', body: {}, skipAuth: true }),
+    ).rejects.toMatchObject({
+      status: 422,
+      code: 'validation_error',
+      message: 'password: Password must include at least one uppercase letter.',
+    });
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          error: {
+            code: 'database_error',
+            message: 'A database error occurred while processing the request.',
+          },
+        }),
+        { status: 503, headers: { 'content-type': 'application/json' } },
+      ),
+    );
+
+    await expect(
+      apiRequest('/auth/register', { method: 'POST', body: {}, skipAuth: true }),
+    ).rejects.toMatchObject({
+      status: 503,
+      code: 'database_error',
+      message: 'A database error occurred while processing the request.',
+    });
+  });
 });

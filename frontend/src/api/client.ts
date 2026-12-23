@@ -113,24 +113,40 @@ export async function attemptCookieTokenRefresh(): Promise<boolean> {
   return activeRefreshPromise;
 }
 
+function formatValidationDetails(details: unknown): string | null {
+  if (!Array.isArray(details) || details.length === 0) return null;
+  const formatted: string[] = [];
+  for (const item of details.slice(0, 3)) {
+    if (!item || typeof item !== 'object') continue;
+    const entry = item as Record<string, unknown>;
+    const rawMsg = typeof entry.msg === 'string' ? entry.msg.replace(/^Value error,\s*/i, '').trim() : '';
+    if (!rawMsg) continue;
+    const locParts = Array.isArray(entry.loc)
+      ? entry.loc.filter((part) => part !== 'body' && part !== 'query' && part !== 'path').map(String)
+      : [];
+    formatted.push(locParts.length > 0 ? `${locParts.join('.')}: ${rawMsg}` : rawMsg);
+  }
+  return formatted.length > 0 ? formatted.join(' ') : null;
+}
+
 function extractErrorPayload(data: unknown, fallback: string): { message: string; code: string } {
   if (data && typeof data === 'object') {
     const obj = data as Record<string, unknown>;
     if (obj.error && typeof obj.error === 'object') {
       const errObj = obj.error as Record<string, unknown>;
+      const code = typeof errObj.code === 'string' ? errObj.code : 'api_error';
+      const detailMessage = code === 'validation_error' ? formatValidationDetails(errObj.details) : null;
       return {
-        message: typeof errObj.message === 'string' ? errObj.message : fallback,
-        code: typeof errObj.code === 'string' ? errObj.code : 'api_error',
+        message: detailMessage || (typeof errObj.message === 'string' ? errObj.message : fallback),
+        code,
       };
     }
     if (typeof obj.detail === 'string') {
       return { message: obj.detail, code: 'validation_error' };
     }
-    if (Array.isArray(obj.detail) && obj.detail.length > 0) {
-      const first = obj.detail[0] as Record<string, unknown>;
-      const loc = Array.isArray(first.loc) ? first.loc.join('.') : '';
-      const msg = typeof first.msg === 'string' ? first.msg : fallback;
-      return { message: loc ? `${loc}: ${msg}` : msg, code: 'validation_error' };
+    const detailMessage = formatValidationDetails(obj.detail);
+    if (detailMessage) {
+      return { message: detailMessage, code: 'validation_error' };
     }
   }
   return { message: fallback, code: 'api_error' };
