@@ -1,0 +1,144 @@
+VENTUREVERSE PROPRIETARY SOFTWARE LICENSE — ALL RIGHTS RESERVED
+
+================================================================================
+1. COPYRIGHT NOTICE
+================================================================================
+
+Copyright © 2026 Hamsa R, Ankitha P, and Deepthi R. All Rights Reserved.
+
+Project Attribution:
+- Primary Project Owner: Hamsa R
+- Additional Contributors: Ankitha P, Deepthi R
+
+This license governs the original source code, architecture, 3D scenes,
+simulation engines, user interfaces, documentation, and related proprietary
+materials of the VentureVerse software project ("VentureVerse" or the
+"Software").
+
+================================================================================
+2. PROPRIETARY OWNERSHIP AND RIGHTS
+================================================================================
+
+VentureVerse is proprietary, closed-source software. All rights, title, and
+interest in and to the original work contained in this repository — including
+all intellectual property rights worldwide — are strictly reserved by the
+applicable rights holders.
+
+Nothing in this repository or in this License grants, by implication, estoppel,
+or otherwise, any open-source license, public-domain dedication, ownership
+interest, or implied right to use VentureVerse beyond viewing publicly visible
+materials where expressly authorized by the rights holders.
+
+================================================================================
+3. RESTRICTIONS ON UNAUTHORIZED USE
+================================================================================
+
+Without prior, express written authorization from the applicable rights
+holders, no individual, team, institution, or organization may:
+
+  a. Copy, duplicate, or reproduce VentureVerse source code, compiled bundles,
+     or original assets, in whole or in part;
+  b. Redistribute, mirror, upload, publish, or republish the Software on any
+     public or private platform, repository, or distribution channel;
+  c. Modify, adapt, translate, reverse-engineer (except to the extent
+     expressly permitted by non-waivable applicable law), or create derivative
+     works based on VentureVerse;
+  d. Rebrand, white-label, remove or alter copyright/attribution notices, or
+     claim VentureVerse or any substantial portion of it as their own work;
+  e. Sell, rent, lease, sublicense, host as a paid or public service, or
+     otherwise commercially exploit the Software; or
+  f. Reuse, republish, or incorporate proprietary VentureVerse documentation,
+     original UI/UX designs, 3D architectural scenes, simulation logic, or
+     project assets into other projects or products.
+
+================================================================================
+4. PROHIBITION OF REDISTRIBUTION
+================================================================================
+
+Redistribution of VentureVerse — whether in source form, compiled/minified
+form, container image form, or packaged format, and whether for free or for
+compensation — is strictly prohibited without prior written permission from the
+applicable rights holders.
+
+================================================================================
+5. PROHIBITION OF COMMERCIAL EXPLOITATION
+================================================================================
+
+Commercial use, monetization, resale, paid hosting, SaaS deployment, paid
+training/curriculum resale, or sublicensing of VentureVerse or any part thereof
+is strictly prohibited without a separate written commercial license executed
+by the applicable rights holders.
+
+================================================================================
+6. MODIFICATION AND DERIVATIVE WORKS
+================================================================================
+
+Creating, publishing, or distributing modified versions, forks intended for
+redistribution, ports, or derivative works of VentureVerse without prior
+written authorization from the applicable rights holders is strictly
+prohibited. Unauthorized derivative works do not grant the modifier any rights
+in VentureVerse.
+
+================================================================================
+7. TRADEMARKS, BRANDING AND PROJECT IDENTITY
+================================================================================
+
+The name "VentureVerse", along with its original branding, visual identity,
+Teal Fusion design tokens, logo marks, and project presentation materials,
+identifies this project and its origin. No party may use the VentureVerse name,
+branding, or project identity to endorse, promote, or misrepresent any third-
+party product, service, or fork without prior written permission.
+
+================================================================================
+8. THIRD-PARTY SOFTWARE AND OPEN-SOURCE COMPONENTS
+================================================================================
+
+VentureVerse incorporates and depends on third-party open-source libraries,
+frameworks, fonts, and infrastructure tools (including, without limitation,
+Python, FastAPI, SQLAlchemy, Alembic, Pydantic, React, TypeScript, Vite,
+Tailwind CSS, Three.js, React Flow, Recharts, Lucide React, PostgreSQL, Redis,
+Nginx, Caddy, Prometheus, Grafana, Alertmanager, and SIL-licensed web fonts).
+
+All third-party software, libraries, fonts, icons, and external assets remain
+the property of their respective copyright holders and are governed strictly by
+their own respective licenses. Nothing in this License claims ownership over
+third-party components, removes third-party copyright notices, or overrides
+the terms of any third-party open-source license or applicable law.
+
+================================================================================
+9. NO WARRANTY
+================================================================================
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, VENTUREVERSE IS PROVIDED
+"AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
+INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
+
+================================================================================
+10. LIMITATION OF LIABILITY
+================================================================================
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, IN NO EVENT SHALL THE
+COPYRIGHT HOLDERS OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES, LOSS OF USE, DATA, OR
+PROFITS, OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY ARISING OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THIS LICENSE.
+
+================================================================================
+11. PERMISSION AND LICENSING REQUESTS
+================================================================================
+
+Requests for written permission, academic/institutional evaluation access, or
+commercial licensing inquiries must be submitted to the Primary Project Owner
+via the contact channel listed in COPYRIGHT.md or the official VentureVerse
+repository. No permission is valid unless granted explicitly in writing.
+
+================================================================================
+12. RESERVATION OF RIGHTS
+================================================================================
+
+All rights not expressly granted in writing by the applicable rights holders
+are strictly reserved. This License does not supersede or override non-waivable
+provisions of applicable law or the governing licenses of third-party
+components.

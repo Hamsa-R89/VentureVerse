@@ -16,7 +16,35 @@
 
 VentureVerse helps students learn how to start, manage, and grow a real business through an interactive **3D startup simulation platform powered by AI**.
 
-Instead of only reading business textbooks or memorizing formulas, a student steps into VentureVerse as a **company founder**. They can create their own startup in any industry, walk inside a **3-floor 3D corporate headquarters**, talk to AI managers and employees, reply to office messages, assign tasks, make financial and marketing decisions, solve unexpected boardroom crises, ask a **Google Gemini AI Business Mentor** for guidance, and play **Startup Rush** 3D business challenges — all without risking real money. Meanwhile, **educators** can create classrooms, approve students, publish assignments, review submissions, and track real student progress in one place.
+Instead of only reading business textbooks or memorizing formulas, a student steps into VentureVerse as a **company founder**. They can create their own startup in any industry, walk inside a **3-floor 3D corporate headquarters**, talk to AI managers and employees, reply to office messages, assign tasks, resolve live company events, make financial and marketing decisions, solve unexpected boardroom crises, ask a **Google Gemini AI Business Mentor** for guidance, and play **Startup Rush** 3D business challenges — all without risking real money. Meanwhile, **educators** can create classrooms, approve students, publish assignments, review submissions, and track real student progress in one place.
+
+---
+
+## Quick Start (Local Docker Compose — Windows PowerShell)
+
+> **Prerequisite:** Start **Docker Desktop** and wait until the Docker engine is running before executing any `docker compose` command.
+
+```powershell
+# 1. Clone the repository and enter the project root
+git clone https://github.com/Hamsa-R89/VentureVerse.git
+cd VentureVerse
+
+# 2. Create backend/.env from the template (edit JWT_SECRET_KEY and optional GEMINI_API_KEY)
+Copy-Item backend\.env.example backend\.env
+
+# 3. Start the full development stack on port 8088 (builds images and runs Alembic migrations)
+$env:FRONTEND_HOST_PORT="8088"
+$env:CORS_ORIGINS="http://localhost:8088,http://127.0.0.1:8088"
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+
+# 4. Verify containers and backend health
+docker compose -f docker-compose.yml -f docker-compose.dev.yml ps
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/health
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/ready
+```
+
+- **Open VentureVerse:** `http://localhost:8088`
+- **Stop safely (preserves database volumes):** `docker compose -f docker-compose.yml -f docker-compose.dev.yml down`
 
 ---
 
@@ -30,12 +58,15 @@ Instead of only reading business textbooks or memorizing formulas, a student ste
 6. [System & AI Architecture](#6-system--ai-architecture)
 7. [Database Overview](#7-database-overview)
 8. [Technology Stack](#8-technology-stack)
-9. [Installation & Running Instructions](#9-installation--running-instructions)
-10. [Testing, Quality & Known Limitations](#10-testing-quality--known-limitations)
-11. [Security & Data Isolation](#11-security--data-isolation)
-12. [Educational Impact & Future Scope](#12-educational-impact--future-scope)
-13. [Documentation Index](#13-documentation-index)
-14. [Hackathon, Team & License](#14-hackathon-team--license)
+9. [Installation, Configuration & Running Instructions](#9-installation-configuration--running-instructions)
+10. [Testing, Type Checking, Build & Verification Status](#10-testing-type-checking-build--verification-status)
+11. [Troubleshooting](#11-troubleshooting)
+12. [Security & Data Isolation](#12-security--data-isolation)
+13. [Current Deployment Status](#13-current-deployment-status)
+14. [Educational Impact & Future Scope](#14-educational-impact--future-scope)
+15. [Documentation Index](#15-documentation-index)
+16. [Hackathon & Team](#16-hackathon--team)
+17. [LICENSE & COPYRIGHT](#license--copyright)
 
 ---
 
@@ -113,9 +144,10 @@ Every feature listed below is implemented and verified in the current repository
 - **Miniature 3D HQ (`/universe`):** Cutaway architectural 3D miniature campus with orbit/zoom camera controls, live department staff status, and one-click entry into rooms and arenas.
 - **3D Startup City (`/play/city`):** Explorable 3D business city with mini-map, day/night toggle, customizable HQ tier/theme, and interactive district buildings.
 
-### AI Employees, Communication & Delegation
+### AI Employees, Communication, Delegation & Live Events
 - **Secretary & Company Inbox:** Daily briefing from Secretary Meera Kapoor, threaded conversations with AI department managers (Finance, Marketing, Sales, Operations, HR, Product, Support), and live natural-language business decision parsing with explicit founder confirmation before execution.
 - **Employee Task Delegation & Hiring:** Assign real tasks with priority and due turns to department employees, track task progress, and hire new employees into the 3D company.
+- **Live Company Events (Dynamic Scenarios):** Real-time operational and market scenarios generated from your company state (`/api/v1/company/scenarios`), with department discussion, resolution choices, and escalation checks.
 
 ### Business Simulation Arenas
 - **Decision Arena (`/sessions/:id/decision-arena`):** Multi-turn capital allocation across Marketing, Operational Capacity, Team & HR, Technology, Unit Price, and Discount %, with strategic rationale and atomic PostgreSQL turn execution.
@@ -243,12 +275,12 @@ For full schema and entity details, see [docs/DATABASE_DOCUMENTATION.md](docs/DA
 
 ---
 
-## 9. Installation & Running Instructions
+## 9. Installation, Configuration & Running Instructions
 
 ### Prerequisites
-- **Docker Desktop** (with Docker Compose v2) running on Windows, macOS, or Linux.
+- **Docker Desktop** (with Docker Compose v2) installed and **running** before starting VentureVerse.
 - **Git** for cloning the repository.
-- *(Optional for local non-Docker development/testing)* **Python 3.12+** and **Node.js 20+ / npm**.
+- *(Optional, for running local tests or dev servers outside Docker)* **Python 3.12+** and **Node.js 20+ / npm**.
 
 ### 1. Clone the Repository
 ```powershell
@@ -256,121 +288,207 @@ git clone https://github.com/Hamsa-R89/VentureVerse.git
 cd VentureVerse
 ```
 
-### 2. Configure Environment Variables (Including Gemini API)
-Copy the example environment file and configure your local settings without committing secrets:
+### 2. Configure Environment Variables
+`docker-compose.yml` loads `backend/.env` via `env_file` for the `migrate` and `backend` services. Create it from the template before starting containers:
+
 ```powershell
 Copy-Item backend\.env.example backend\.env
 ```
-Open `backend/.env` and set:
-- `JWT_SECRET_KEY` (a strong random string of 32+ characters)
-- `POSTGRES_PASSWORD` (matching your Compose environment)
-- `GEMINI_API_KEY` (your Google AI Studio Gemini API key; if omitted, VentureVerse automatically uses its grounded deterministic fallback)
 
-> **Security Note:** Never commit `.env` files, API keys, passwords, or tokens to Git. `.env` is excluded by `.gitignore`.
+Edit `backend/.env` (never commit real secrets):
+- `JWT_SECRET_KEY`: Set a strong random string (at least 32 characters). Required in production; recommended locally.
+- `GEMINI_API_KEY`: Optional Google AI Studio API key for live Gemini responses (`GEMINI_MODEL=gemini-flash-lite-latest`). If omitted or left as placeholder, VentureVerse automatically falls back to grounded deterministic coaching and labels the response source transparently.
+- `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `REDIS_PASSWORD`: Used by `docker-compose.yml` via shell environment variables (falling back to local development defaults when unset). **Warning:** If the `ventureverse_pgdata` Docker volume already exists, do not change `POSTGRES_PASSWORD` without updating the PostgreSQL user password inside the existing database.
+- `FRONTEND_HOST_PORT` and `CORS_ORIGINS`: Set in PowerShell before running `docker compose up` (default `FRONTEND_HOST_PORT` in `docker-compose.yml` is `8080`; set to `8088` for the recommended local setup).
 
-### 3. Start the Full Stack with Docker Compose (Windows PowerShell)
+### 3. Development vs. Production Docker Compose Configurations
+
+| Configuration | Command | Purpose & Differences |
+| :--- | :--- | :--- |
+| **Development (`docker-compose.yml` + `docker-compose.dev.yml`)** | `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build` | Recommended for local use. Exposes `frontend` (`8088`), `backend` (`127.0.0.1:8000`), `postgres` (`127.0.0.1:5433`), `redis` (`127.0.0.1:6380`), `prometheus` (`127.0.0.1:9090`), `alertmanager` (`127.0.0.1:9093`), and `grafana` (`127.0.0.1:3001`). Enables Swagger/ReDoc (`/docs`) and `ENVIRONMENT=development`. |
+| **Production (`docker-compose.yml` + `docker-compose.prod.yml`)** | `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build` | Intended for a cloud Linux VM with DNS configured (`DOMAIN`, `ACME_EMAIL`, `CORS_ORIGINS`). Unpublishes direct frontend HTTP port and routes all traffic through **Caddy** on ports `80`/`443` with automatic HTTPS. Keeps PostgreSQL, Redis, Backend, Prometheus, Grafana, and Alertmanager internal. Sets `ENVIRONMENT=production`, `AUTH_COOKIE_SECURE=true`, and `ENABLE_API_DOCS=false`. |
+
+### 4. Start VentureVerse (Windows PowerShell — Development Stack)
+Ensure Docker Desktop is running, then run from the repository root:
+
 ```powershell
 $env:FRONTEND_HOST_PORT="8088"
 $env:CORS_ORIGINS="http://localhost:8088,http://127.0.0.1:8088"
 
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
 ```
-The `migrate` service automatically runs `alembic upgrade head` against PostgreSQL 18 before `backend` becomes healthy.
 
-### 4. Verify Services & Access the Application
+Startup order is handled automatically via Docker healthchecks:
+1. `ventureverse-postgres` (PostgreSQL 18) and `ventureverse-redis` (Redis 7) start and pass healthchecks.
+2. `ventureverse-migrate` runs `alembic upgrade head` and seeds the QuickBite tutorial scenario, then exits with code `0`.
+3. `ventureverse-backend` (FastAPI) starts and passes `/api/v1/ready`.
+4. `ventureverse-frontend` (Nginx SPA + `/api/` reverse proxy) starts on port `8088`.
+5. Monitoring and backup services (`prometheus`, `alertmanager`, `grafana`, `backup`) start alongside the stack.
+
+### 5. Verify Services & Access the Application
 ```powershell
 docker compose -f docker-compose.yml -f docker-compose.dev.yml ps
 Invoke-RestMethod http://127.0.0.1:8000/api/v1/health
 Invoke-RestMethod http://127.0.0.1:8000/api/v1/ready
 ```
 
-| Service | Local URL |
-| :--- | :--- |
-| **VentureVerse Web Application (Docker Nginx)** | `http://127.0.0.1:8088` |
-| **FastAPI Backend API** | `http://127.0.0.1:8000` |
-| **Health / Readiness Endpoints** | `http://127.0.0.1:8000/api/v1/health` · `/api/v1/ready` |
-| **Prometheus / Grafana / Alertmanager** | `http://127.0.0.1:9090` · `http://127.0.0.1:3001` · `http://127.0.0.1:9093` |
+| Service | Verified Local URL | Notes |
+| :--- | :--- | :--- |
+| **VentureVerse Web Application** | `http://localhost:8088` | Served by `ventureverse-frontend` (Nginx on port `8080` mapped to host `8088`) |
+| **Backend Health (Liveness)** | `http://127.0.0.1:8000/api/v1/health` | Returns `{"status":"ok", ...}` without querying external dependencies |
+| **Backend Readiness (DB Check)** | `http://127.0.0.1:8000/api/v1/ready` | Actively verifies PostgreSQL connectivity (`{"status":"ready", ...}`) |
+| **Interactive API Docs (Dev Only)** | `http://127.0.0.1:8000/docs` | Enabled by `docker-compose.dev.yml` (`ENABLE_API_DOCS=true`) |
+| **Prometheus / Grafana / Alertmanager** | `http://127.0.0.1:9090` · `http://127.0.0.1:3001` · `http://127.0.0.1:9093` | Local observability stack bound to `127.0.0.1` |
 
-Open in Microsoft Edge:
+Note: `/api/v1/health` and `/api/v1/ready` are also reachable through the Nginx reverse proxy at `http://localhost:8088/api/v1/health` and `http://localhost:8088/api/v1/ready`.
+
+### 6. Database Migration Instructions
+Migrations run automatically on every `docker compose ... up` via the one-shot `migrate` service (`ventureverse-migrate`).
+
+To check the current Alembic revision or apply migrations manually inside Docker:
 ```powershell
-Start-Process msedge.exe -ArgumentList "http://127.0.0.1:8088"
+docker exec ventureverse-backend alembic current
+docker exec ventureverse-backend alembic upgrade head
 ```
 
-### 5. Running Database Migrations, Dev Servers, Tests & Build Manually
-
-**Apply Alembic Migrations (if running backend outside Docker):**
+To apply migrations manually outside Docker (using a local Python virtual environment):
 ```powershell
 cd backend
+.\.venv\Scripts\alembic.exe current
 .\.venv\Scripts\alembic.exe upgrade head
 ```
 
-**Run Backend Dev Server:**
+### 7. Inspect Container Logs
 ```powershell
-cd backend
-.\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000 --reload
+# Stream logs for all services
+docker compose -f docker-compose.yml -f docker-compose.dev.yml logs -f
+
+# Inspect a specific service (backend, frontend, postgres, redis, migrate)
+docker compose -f docker-compose.yml -f docker-compose.dev.yml logs --tail=100 backend
+docker compose -f docker-compose.yml -f docker-compose.dev.yml logs --tail=100 migrate
 ```
 
-**Run Frontend Dev Server (Vite on port `5173`):**
-```powershell
-cd frontend
-npm install
-npm run dev
-```
+### 8. Stop, Restart & Rebuild Safely
 
-**Run Backend Tests (`pytest`):**
-```powershell
-cd backend
-.\.venv\Scripts\pytest.exe -q
-```
-
-**Run Frontend TypeScript Check, Unit/Integration Tests & Production Build:**
-```powershell
-cd frontend
-npx tsc --noEmit
-npx vitest run
-npm run build
-```
-
-### 6. Stop VentureVerse Safely (Preserving Database Data)
+**Stop VentureVerse safely (preserves all PostgreSQL, Grafana, Prometheus, and backup volumes):**
 ```powershell
 docker compose -f docker-compose.yml -f docker-compose.dev.yml down
 ```
-> **Important:** Do **not** run `docker compose down -v` unless you intend to permanently erase all PostgreSQL and monitoring volumes.
+> **Important:** **Never** run `docker compose down -v` unless you intend to permanently erase all PostgreSQL data (`ventureverse_pgdata`) and monitoring volumes.
+
+**Restart running services without rebuilding:**
+```powershell
+docker compose -f docker-compose.yml -f docker-compose.dev.yml restart
+```
+Or, if stopped, start again with:
+```powershell
+$env:FRONTEND_HOST_PORT="8088"
+$env:CORS_ORIGINS="http://localhost:8088,http://127.0.0.1:8088"
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+```
+
+**Rebuild images after code or dependency changes:**
+```powershell
+$env:FRONTEND_HOST_PORT="8088"
+$env:CORS_ORIGINS="http://localhost:8088,http://127.0.0.1:8088"
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+```
 
 ---
 
-## 10. Testing, Quality & Known Limitations
+## 10. Testing, Type Checking, Build & Verification Status
 
-### Latest Verified Test & Build Results (Executed December 15, 2026)
+### Local Execution Verification (Verified December 23, 2026)
+Full details and command outputs are recorded in [docs/LOCAL_EXECUTION_VERIFICATION.md](docs/LOCAL_EXECUTION_VERIFICATION.md).
 
-| Check | Command | Verified Result |
+| Verification Check | Result |
+| :--- | :--- |
+| **Docker Stack (`ps`)** | **PASS** — 8/8 long-running services healthy (`postgres`, `redis`, `backend`, `frontend`, `prometheus`, `alertmanager`, `grafana`, `backup`); `migrate` exited `0` |
+| **Frontend (`http://localhost:8088`)** | **PASS** — HTTP `200`, Nginx `/nginx-health` returns `ok`, SPA renders in headless Microsoft Edge |
+| **Backend Health & Readiness** | **PASS** — `/api/v1/health` (`status: ok`) and `/api/v1/ready` (`status: ready`, `database: up`) |
+| **PostgreSQL 18 & Alembic Head** | **PASS** — `pg_isready` accepting connections, `SELECT 1` succeeded, Alembic at `20261214_0016 (head)` |
+| **Redis 7** | **PASS** — `redis-cli ping` returned `PONG` |
+| **End-to-End Application Flows** | **PASS** — Dedicated test learner/educator registration & login, Startup Idea Studio analysis & launch, 3D HQ state, Live Events generation, Startup City/Rush world state & leaderboard, AI Business Mentor (live `gemini-flash-lite-latest`), Educator classroom creation & analytics |
+
+### Running Automated Tests, Type Checks & Production Build (Instructions)
+
+> **Note:** The commands below are **instructions** for local development environments with `backend/.venv` and `frontend/node_modules` installed. They were not re-executed during the December 23, 2026 Docker-only verification run; the table below also preserves the most recent full test suite results from December 15, 2026.
+
+**Backend Tests (`pytest`):**
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\pip.exe install -r requirements.txt -r requirements-dev.txt
+.\.venv\Scripts\pytest.exe -q
+```
+
+**Frontend Unit/Integration Tests (`Vitest`):**
+```powershell
+cd frontend
+npm install
+npm test
+# or: npx vitest run
+```
+
+**Frontend TypeScript Check & Production Build:**
+```powershell
+cd frontend
+npm run typecheck
+# or: npx tsc --noEmit
+
+npm run build
+# runs: tsc -b && vite build
+```
+
+**Previous Full Test & Build Run (Executed December 15, 2026):**
+
+| Check | Command | Recorded Result |
 | :--- | :--- | :--- |
 | **Backend Test Suite** | `pytest -q` (in `backend/`) | **PASS — 91 passed, 0 failed** (8 Starlette deprecation warnings, 143.13s) |
 | **Frontend Test Suite** | `npx vitest run` (in `frontend/`) | **PASS — 7/7 test files, 34/34 tests passed** (18.40s) |
 | **TypeScript Type Check** | `npx tsc --noEmit` | **PASS — 0 errors** |
 | **Frontend Production Build** | `npm run build` (`tsc -b && vite build`) | **PASS — Built cleanly in 8.30s** |
-| **Database Migration State** | `docker exec ventureverse-backend alembic current` | **`20261214_0016 (head)`** |
-| **Docker Stack Health** | `docker compose -f docker-compose.yml -f docker-compose.dev.yml ps` | **8/8 containers running & healthy** (Postgres 18, Redis 7, Backend, Frontend, Prometheus, Grafana, Alertmanager, Backup) |
 
 ### Known Limitations (Reported Honestly)
-- **Local / Staging Deployment:** Verified locally on Windows with Docker Compose (`http://127.0.0.1:8088`). No public cloud production URL is claimed.
 - **Three.js Bundle Size Warning:** `vite build` reports `vendor-three` at ~563 kB minified (~140 kB gzipped), which is standard for full Three.js WebGL scenes and already code-split into a separate vendor chunk.
 - **External AI Network Dependency:** Live Google Gemini calls require a valid `GEMINI_API_KEY` and outbound HTTPS access; when unavailable or rate-limited, VentureVerse falls back to deterministic grounded coaching and labels the response source transparently.
 - **No Separate `creator` Role:** Startup creation is available to `learner` accounts via Startup Idea Studio, while classroom/assignment creation belongs to `educator` accounts.
 
 ---
 
-## 11. Security & Data Isolation
+## 11. Troubleshooting
 
-- **Password Security:** `bcrypt` hashing with strict password complexity validation on registration and password changes.
-- **Token Security:** Short-lived JWT access tokens paired with rotating refresh tokens and CSRF protection.
-- **Role-Based Access Control (RBAC):** Backend dependencies enforce role permissions (`learner` vs. `educator` vs. `admin`) and strict per-user / per-classroom ownership checks so learners cannot view another student's sessions or educator dashboards.
-- **Rate Limiting:** Redis-backed request rate limiting on authentication and AI endpoints.
-- **Input Validation:** Strict Pydantic v2 schemas on backend routes and numeric/domain bounds on simulation inputs.
+| Issue | Likely Cause | Fix |
+| :--- | :--- | :--- |
+| **`permission denied while trying to connect to the docker API` / pipe not found** | Docker Desktop is not running or still starting. | Open **Docker Desktop**, wait until Engine status is *Running*, then re-run `docker compose`. |
+| **`env file .../backend/.env not found`** | `backend/.env` has not been created yet. | Run `Copy-Item backend\.env.example backend\.env` from the repository root and set `JWT_SECRET_KEY`. |
+| **Port already in use (`8088`, `8000`, `5433`, `6380`, `9090`, `9093`, `3001`)** | Another local service or an existing VentureVerse container is using the port. | Check listeners with `Get-NetTCPConnection -State Listen` or stop an existing stack with `docker compose -f docker-compose.yml -f docker-compose.dev.yml down`. You can also change `FRONTEND_HOST_PORT` or `REDIS_DEV_HOST_PORT`. |
+| **Container name conflict (`The container name "/ventureverse-..." is already in use`)** | Containers were previously started from another directory copy of the repository. | Stop the existing stack from its original folder (or pass `-p ventureverse` to `docker compose ... down`) **without `-v`**, then start from your current folder. |
+| **PostgreSQL authentication failure on startup** | `POSTGRES_PASSWORD` does not match the password stored in the existing `ventureverse_pgdata` volume. | Restore the original `POSTGRES_PASSWORD` used when `ventureverse_pgdata` was initialized, rather than deleting the volume. |
+| **HTTP `503` on login or AI endpoints (Redis rate limiter)** | `RATE_LIMIT_BACKEND=redis` fails closed if `ventureverse-redis` is unhealthy or `REDIS_PASSWORD` mismatches. | Check `docker compose -f docker-compose.yml -f docker-compose.dev.yml ps` and `docker logs ventureverse-redis`, ensuring `REDIS_PASSWORD` is consistent across services. |
+| **AI Mentor uses fallback instead of live Gemini** | `GEMINI_API_KEY` is missing, placeholder, expired, or rate-limited. | Set a valid `GEMINI_API_KEY` in `backend/.env` and recreate the backend container (`docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d backend`). |
 
 ---
 
-## 12. Educational Impact & Future Scope
+## 12. Security & Data Isolation
+
+- **Secrets Hygiene:** Never commit `.env` files, `JWT_SECRET_KEY`, `GEMINI_API_KEY`, database passwords, or tokens to Git. `.env` is excluded by `.gitignore`.
+- **Password Security:** `bcrypt` hashing with strict password complexity validation on registration and password changes.
+- **Token Security:** Short-lived JWT access tokens paired with rotating HttpOnly refresh tokens and CSRF protection (`X-CSRF-Token`).
+- **Role-Based Access Control (RBAC):** Backend dependencies enforce role permissions (`learner` vs. `educator` vs. `admin`) and strict per-user / per-classroom ownership checks so learners cannot view another student's sessions or educator dashboards.
+- **Rate Limiting:** Redis-backed request rate limiting on authentication and AI endpoints (fails closed with HTTP `503` if Redis is unavailable).
+- **Production TLS:** Local Docker Compose runs over HTTP (`http://localhost:8088`). For production cloud deployment, use `docker-compose.prod.yml` so Caddy terminates HTTPS/TLS and enforces `AUTH_COOKIE_SECURE=true` and `ENABLE_API_DOCS=false`.
+
+---
+
+## 13. Current Deployment Status
+
+- **Current Status:** Verified for **local execution via Docker Compose** on Windows (`http://localhost:8088`).
+- **Public Cloud Deployment:** **Not yet deployed.** No public cloud URL is currently live. Production Compose (`docker-compose.prod.yml`) and deployment scripts (`ops/deploy/deploy.sh`) are prepared in the repository for future cloud deployment.
+
+---
+
+## 14. Educational Impact & Future Scope
 
 ### Educational Impact
 - **Risk-Free Practical Learning:** Students experience cash burn, pricing elasticity, capacity bottlenecks, hiring trade-offs, and customer satisfaction drops without losing real capital.
@@ -385,10 +503,11 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml down
 
 ---
 
-## 13. Documentation Index
+## 15. Documentation Index
 
 | Document | Description |
 | :--- | :--- |
+| [docs/LOCAL_EXECUTION_VERIFICATION.md](docs/LOCAL_EXECUTION_VERIFICATION.md) | Verified local Docker Compose run, health checks, endpoint tests, and status |
 | [docs/BACKEND_DOCUMENTATION.md](docs/BACKEND_DOCUMENTATION.md) | Backend architecture, API modules, simulation engine, and security |
 | [docs/FRONTEND_DOCUMENTATION.md](docs/FRONTEND_DOCUMENTATION.md) | React 19 architecture, 3D Three.js scenes, routing, and state management |
 | [docs/DATABASE_DOCUMENTATION.md](docs/DATABASE_DOCUMENTATION.md) | PostgreSQL 18 schema, ER overview, and Alembic migration history |
@@ -398,9 +517,26 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml down
 
 ---
 
-## 14. Hackathon, Team & License
+## 16. Hackathon & Team
 
 - **Hackathon:** **PromptEd 2026 — IIM Bangalore**
 - **Repository:** [https://github.com/Hamsa-R89/VentureVerse](https://github.com/Hamsa-R89/VentureVerse)
-- **Team / Maintainer:** VentureVerse Team (`Hamsa-R89`)
-- **License:** No open-source `LICENSE` file is currently included in this repository. All rights reserved by the project authors unless a license is explicitly added.
+- **Primary Project Owner:** Hamsa R
+- **Additional Contributors:** Ankitha P, Deepthi R
+
+---
+
+## LICENSE & COPYRIGHT
+
+**Status:** **PROPRIETARY — ALL RIGHTS RESERVED**
+
+```text
+Copyright © 2026 Hamsa R, Ankitha P, and Deepthi R. All Rights Reserved.
+```
+
+- **Primary Project Owner:** Hamsa R
+- **Contributors:** Ankitha P, Deepthi R
+
+VentureVerse is proprietary software governed by the [VentureVerse Proprietary Software License](LICENSE) (see also [COPYRIGHT.md](COPYRIGHT.md)). Without prior written authorization from the applicable rights holders, unauthorized copying, reproduction, redistribution, republication, modification, derivative works, rebranding, or commercial exploitation of VentureVerse source code, original 3D scenes, documentation, or design assets is strictly prohibited.
+
+Third-party open-source dependencies, libraries, icons, and fonts used by VentureVerse (see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [ASSETS.md](ASSETS.md)) remain the property of their respective authors and retain their respective licenses.
