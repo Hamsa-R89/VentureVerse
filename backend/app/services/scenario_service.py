@@ -16,6 +16,8 @@ from app.models.scenario import (
     Mission,
     Scenario,
 )
+from app.models.startup import Startup, StartupMembership
+from app.models.user import User
 from app.schemas.scenario import (
     BusinessConceptResponse,
     ConceptGraphResponse,
@@ -29,11 +31,39 @@ from app.schemas.scenario import (
 )
 
 
-def _get_scenario_by_slug(db: Session, slug: str) -> Scenario:
-    scenario = db.scalar(select(Scenario).where(Scenario.slug == slug, Scenario.is_active.is_(True)))
+def _user_can_access_private_scenario(db: Session, scenario: Scenario, user: User | None) -> bool:
+    """Return True if the user owns or belongs to the private startup linked to this scenario."""
+    if user is None:
+        return False
+    if user.role == "admin":
+        return True
+    startup = db.scalar(select(Startup).where(Startup.scenario_id == scenario.id))
+    if startup is None:
+        return False
+    if startup.owner_user_id == user.id:
+        return True
+    membership = db.scalar(
+        select(StartupMembership.id).where(
+            StartupMembership.startup_id == startup.id,
+            StartupMembership.user_id == user.id,
+            StartupMembership.is_active.is_(True),
+        )
+    )
+    return membership is not None
+
+
+def get_accessible_scenario_by_slug(db: Session, slug: str, *, user: User | None = None) -> Scenario:
+    """Resolve an active public scenario or a private startup scenario owned by the user."""
+    scenario = db.scalar(select(Scenario).where(Scenario.slug == slug))
     if scenario is None:
         raise NotFoundError(f"Scenario '{slug}' was not found.")
+    if not scenario.is_active and not _user_can_access_private_scenario(db, scenario, user):
+        raise NotFoundError(f"Scenario '{slug}' was not found.")
     return scenario
+
+
+def _get_scenario_by_slug(db: Session, slug: str, *, user: User | None = None) -> Scenario:
+    return get_accessible_scenario_by_slug(db, slug, user=user)
 
 
 def list_scenarios(db: Session) -> list[ScenarioSummaryResponse]:
@@ -42,9 +72,9 @@ def list_scenarios(db: Session) -> list[ScenarioSummaryResponse]:
     return [ScenarioSummaryResponse.model_validate(row) for row in rows]
 
 
-def get_scenario_detail(db: Session, slug: str) -> ScenarioDetailResponse:
+def get_scenario_detail(db: Session, slug: str, *, user: User | None = None) -> ScenarioDetailResponse:
     """Return full scenario details, departments, and missions."""
-    scenario = _get_scenario_by_slug(db, slug)
+    scenario = _get_scenario_by_slug(db, slug, user=user)
     departments = db.scalars(
         select(Department)
         .where(Department.scenario_id == scenario.id)
@@ -76,9 +106,9 @@ def get_scenario_detail(db: Session, slug: str) -> ScenarioDetailResponse:
     )
 
 
-def get_scenario_departments(db: Session, slug: str) -> ScenarioDepartmentsResponse:
+def get_scenario_departments(db: Session, slug: str, *, user: User | None = None) -> ScenarioDepartmentsResponse:
     """Return all departments and directed inter-department relationships for a scenario."""
-    scenario = _get_scenario_by_slug(db, slug)
+    scenario = _get_scenario_by_slug(db, slug, user=user)
     departments = db.scalars(
         select(Department)
         .where(Department.scenario_id == scenario.id)
@@ -121,9 +151,10 @@ def get_scenario_concepts(
     *,
     category: str | None = None,
     department_slug: str | None = None,
+    user: User | None = None,
 ) -> list[BusinessConceptResponse]:
     """Return scenario-scoped and global business concepts with optional filtering."""
-    scenario = _get_scenario_by_slug(db, slug)
+    scenario = _get_scenario_by_slug(db, slug, user=user)
     departments = db.scalars(select(Department).where(Department.scenario_id == scenario.id)).all()
     dept_slug_by_id = {d.id: d.slug for d in departments}
     dept_id_by_slug = {d.slug: d.id for d in departments}
@@ -140,6 +171,14 @@ def get_scenario_concepts(
         stmt = stmt.where(BusinessConcept.department_id == target_dept_id)
 
     concepts = db.scalars(stmt.order_by(BusinessConcept.name)).all()
+    # Custom startup scenarios inherit core business concepts from the active reference catalog when none are custom-seeded.
+    if not concepts and not scenario.is_active and not department_slug:
+        ref_stmt = select(BusinessConcept).join(Scenario, BusinessConcept.scenario_id == Scenario.id).where(
+            Scenario.is_active.is_(True)
+        )
+        if category:
+            ref_stmt = ref_stmt.where(BusinessConcept.category == category.strip().lower())
+        concepts = db.scalars(ref_stmt.order_by(BusinessConcept.name)).all()
     return [
         BusinessConceptResponse(
             id=c.id,
@@ -158,10 +197,10 @@ def get_scenario_concepts(
     ]
 
 
-def get_scenario_concept_graph(db: Session, slug: str) -> ConceptGraphResponse:
+def get_scenario_concept_graph(db: Session, slug: str, *, user: User | None = None) -> ConceptGraphResponse:
     """Return the complete department + business concept dependency graph for a scenario."""
-    dept_payload = get_scenario_departments(db, slug)
-    concepts = get_scenario_concepts(db, slug)
+    dept_payload = get_scenario_departments(db, slug, user=user)
+    concepts = get_scenario_concepts(db, slug, user=user)
     concept_ids = [c.id for c in concepts]
     concept_slug_by_id = {c.id: c.slug for c in concepts}
 

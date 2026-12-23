@@ -3,7 +3,7 @@ import {
   attemptCookieTokenRefresh,
   clearAuthTokens,
   getAccessToken,
-  getCsrfTokenFromCookie,
+  hasStoredRefreshSession,
   registerSessionExpiredListener,
   setAuthTokens,
 } from '../api/client';
@@ -51,7 +51,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     async function bootstrap() {
       // Phase 11: Access token lives in memory; on reload/new tab, restore via HttpOnly refresh cookie + CSRF cookie.
       let hasToken = Boolean(getAccessToken());
-      if (!hasToken && getCsrfTokenFromCookie()) {
+      if (!hasToken && hasStoredRefreshSession()) {
         hasToken = await attemptCookieTokenRefresh();
       }
       if (!hasToken) {

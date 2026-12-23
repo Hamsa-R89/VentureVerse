@@ -189,10 +189,10 @@ def _create_session_for_scenario(db: Session, user: User, scenario: Scenario) ->
 
 
 def create_game_session(db: Session, user: User, scenario_slug: str) -> GameSessionDetailResponse:
-    """Start a new game session for an active scenario."""
-    scenario = db.scalar(select(Scenario).where(Scenario.slug == scenario_slug, Scenario.is_active.is_(True)))
-    if scenario is None:
-        raise NotFoundError(f"Scenario '{scenario_slug}' was not found.")
+    """Start a new game session for an active public scenario or owned private startup scenario."""
+    from app.services.scenario_service import get_accessible_scenario_by_slug
+
+    scenario = get_accessible_scenario_by_slug(db, scenario_slug, user=user)
     return _create_session_for_scenario(db, user, scenario)
 
 

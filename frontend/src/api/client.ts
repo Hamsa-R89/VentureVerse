@@ -2,13 +2,34 @@ import type { TokenResponse } from '../types/api';
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || '/api/v1';
 const CSRF_COOKIE_NAME = 'vv_csrf_token';
+const CROSS_ORIGIN_REFRESH_KEY = 'vv_session_refresh';
 
 /**
  * Security (Phase 11): Short-lived access tokens are held ONLY in memory (never localStorage).
- * Long-lived refresh tokens are stored exclusively in HttpOnly cookies managed by FastAPI
- * and protected by double-submit CSRF tokens (`X-CSRF-Token`).
+ * On same-origin deployments (/api/v1), refresh tokens live strictly in HttpOnly cookies + CSRF.
+ * On cross-origin deployments (e.g. separate static frontend + API domain where PSL blocks
+ * cross-site SameSite=Lax cookies), the rotating refresh token is held in tab-scoped
+ * sessionStorage so page refreshes preserve the session and logout revokes & clears it.
  */
 let inMemoryAccessToken: string | null = null;
+
+function isCrossOriginApi(): boolean {
+  if (typeof window === 'undefined' || !/^https?:\/\//i.test(API_BASE_URL)) return false;
+  try {
+    return new URL(API_BASE_URL).origin !== window.location.origin;
+  } catch {
+    return false;
+  }
+}
+
+export function getCrossOriginRefreshToken(): string | null {
+  if (!isCrossOriginApi() || typeof sessionStorage === 'undefined') return null;
+  try {
+    return sessionStorage.getItem(CROSS_ORIGIN_REFRESH_KEY);
+  } catch {
+    return null;
+  }
+}
 
 export class ApiError extends Error {
   status: number;
@@ -30,12 +51,30 @@ export function getAccessToken(): string | null {
   return inMemoryAccessToken;
 }
 
-export function setAuthTokens(tokens: Pick<TokenResponse, 'access_token'>): void {
+export function setAuthTokens(tokens: Pick<TokenResponse, 'access_token'> & Partial<Pick<TokenResponse, 'refresh_token'>>): void {
   inMemoryAccessToken = tokens.access_token;
+  if (isCrossOriginApi() && tokens.refresh_token && typeof sessionStorage !== 'undefined') {
+    try {
+      sessionStorage.setItem(CROSS_ORIGIN_REFRESH_KEY, tokens.refresh_token);
+    } catch {
+      // Ignore storage quota/privacy restrictions
+    }
+  }
 }
 
 export function clearAuthTokens(): void {
   inMemoryAccessToken = null;
+  if (typeof sessionStorage !== 'undefined') {
+    try {
+      sessionStorage.removeItem(CROSS_ORIGIN_REFRESH_KEY);
+    } catch {
+      // Ignore storage access restrictions
+    }
+  }
+}
+
+export function hasStoredRefreshSession(): boolean {
+  return Boolean(getCsrfTokenFromCookie() || getCrossOriginRefreshToken());
 }
 
 export function getCsrfTokenFromCookie(): string | null {
@@ -83,9 +122,16 @@ export async function attemptCookieTokenRefresh(): Promise<boolean> {
   activeRefreshPromise = (async () => {
     try {
       const headers: Record<string, string> = {};
-      const csrf = getCsrfTokenFromCookie();
-      if (csrf) {
-        headers['X-CSRF-Token'] = csrf;
+      const crossOriginRefresh = getCrossOriginRefreshToken();
+      let body: string | undefined;
+      if (crossOriginRefresh) {
+        headers['Content-Type'] = 'application/json';
+        body = JSON.stringify({ refresh_token: crossOriginRefresh });
+      } else {
+        const csrf = getCsrfTokenFromCookie();
+        if (csrf) {
+          headers['X-CSRF-Token'] = csrf;
+        }
       }
       const response = await fetchWithTimeout(
         `${API_BASE_URL}/auth/refresh`,
@@ -93,6 +139,7 @@ export async function attemptCookieTokenRefresh(): Promise<boolean> {
           method: 'POST',
           credentials: 'include',
           headers,
+          body,
         },
         REFRESH_REQUEST_TIMEOUT_MS,
       );

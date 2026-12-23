@@ -420,3 +420,105 @@ def test_postgres_phase3_and_phase4_full_gameplay_workflow(postgres_test_url: st
             db.execute(delete(User).where(User.email == test_email))
             db.commit()
         pg_manager.dispose()
+
+
+def test_postgres_custom_startup_scenario_retrieval_and_tenant_isolation(postgres_test_url: str) -> None:
+    """Custom startup scenarios (startup-*) are retrievable by their owner, hidden from public catalog, and isolated from other users."""
+    from app.database.bootstrap import run_startup_bootstrap
+
+    pg_settings = Settings(
+        app_name="VentureVerse PG Scenario Isolation Test",
+        app_version="0.1.0-pg-test",
+        environment="test",
+        database_url=SecretStr(postgres_test_url),
+        jwt_secret_key=SecretStr("x" * 40),
+        rate_limit_backend="memory",
+    )
+    run_startup_bootstrap(pg_settings, lock_timeout_seconds=10, seed_catalog=True)
+
+    pg_engine = create_db_engine(postgres_test_url)
+    pg_manager = DatabaseManager(engine=pg_engine)
+    owner_email = f"pg.freshbite.owner.{uuid.uuid4().hex[:8]}@example.com"
+    other_email = f"pg.freshbite.other.{uuid.uuid4().hex[:8]}@example.com"
+
+    try:
+        application = create_app(settings=pg_settings, db_manager=pg_manager)
+        with TestClient(application) as client:
+            owner_reg = client.post(
+                "/api/v1/auth/register",
+                json={
+                    "full_name": "FreshBite Owner",
+                    "email": owner_email,
+                    "password": "ValidPassword!123",
+                    "role": "learner",
+                },
+            )
+            assert owner_reg.status_code == 201, owner_reg.text
+            owner_token = owner_reg.json()["tokens"]["access_token"]
+
+            other_reg = client.post(
+                "/api/v1/auth/register",
+                json={
+                    "full_name": "Other Learner",
+                    "email": other_email,
+                    "password": "ValidPassword!123",
+                    "role": "learner",
+                },
+            )
+            assert other_reg.status_code == 201, other_reg.text
+            other_token = other_reg.json()["tokens"]["access_token"]
+
+            # Create custom startup (creates private scenario startup-freshbite-...)
+            idea_resp = client.post(
+                "/api/v1/startups/analyze-idea",
+                headers=_auth(owner_token),
+                json={
+                    "name": "FreshBite",
+                    "industry": "FoodTech",
+                    "idea_summary": "Hyperlocal fresh meal kits delivered in 25 minutes.",
+                    "target_customers": "Urban working professionals",
+                    "initial_capital": 500000,
+                },
+            )
+            assert idea_resp.status_code == 201, idea_resp.text
+            startup_id = idea_resp.json()["startup"]["id"]
+
+            approve_resp = client.post(
+                f"/api/v1/startups/{startup_id}/approve",
+                headers=_auth(owner_token),
+                json={},
+            )
+            assert approve_resp.status_code == 200, approve_resp.text
+            session_id = approve_resp.json()["session_id"]
+
+            sess_detail = client.get(f"/api/v1/sessions/{session_id}", headers=_auth(owner_token))
+            assert sess_detail.status_code == 200
+            scenario_slug = sess_detail.json()["scenario_slug"]
+            assert scenario_slug.startswith("startup-freshbite")
+
+            # 1. Owner can retrieve scenario detail, departments, concepts, and concept-graph
+            sc_detail = client.get(f"/api/v1/scenarios/{scenario_slug}", headers=_auth(owner_token))
+            assert sc_detail.status_code == 200, sc_detail.text
+            assert sc_detail.json()["slug"] == scenario_slug
+            assert len(sc_detail.json()["departments"]) > 0
+
+            sc_graph = client.get(f"/api/v1/scenarios/{scenario_slug}/concept-graph", headers=_auth(owner_token))
+            assert sc_graph.status_code == 200, sc_graph.text
+            assert len(sc_graph.json()["concepts"]) > 0
+
+            # 2. Private startup scenario does NOT leak into public scenario catalog
+            public_slugs = [s["slug"] for s in client.get("/api/v1/scenarios", headers=_auth(other_token)).json()]
+            assert scenario_slug not in public_slugs
+
+            # 3. Another user cannot access owner's private startup scenario (strict tenant isolation -> 404)
+            other_get = client.get(f"/api/v1/scenarios/{scenario_slug}", headers=_auth(other_token))
+            assert other_get.status_code == 404
+
+            # 4. Nonexistent slug still returns clean 404
+            missing = client.get("/api/v1/scenarios/nonexistent-scenario-xyz", headers=_auth(owner_token))
+            assert missing.status_code == 404
+    finally:
+        with pg_manager.session_factory() as db:
+            db.execute(delete(User).where(User.email.in_([owner_email, other_email])))
+            db.commit()
+        pg_manager.dispose()

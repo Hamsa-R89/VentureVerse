@@ -315,7 +315,7 @@ export function LiveScenariosPanel({ company }: Props) {
                     </div>
                     <p>{turn.message}</p>
                     {turn.follow_up_question && !isFounder ? (
-                      <p className="mt-1 font-semibold text-[#BAE6FD]">
+                      <p className="mt-1 font-semibold text-[#087F80]">
                         Follow-up: {turn.follow_up_question}
                       </p>
                     ) : null}
@@ -423,7 +423,7 @@ export function LiveScenariosPanel({ company }: Props) {
               </div>
             </>
           ) : (
-            <div className="rounded-xl border border-[#12B8AE]/45 bg-[#DDF8F2] p-2.5 text-[11px] text-[#D1FAE5]">
+            <div className="rounded-xl border border-[#12B8AE]/45 bg-[#DDF8F2] p-2.5 text-[11px] text-[#073B3A]">
               <p className="font-bold">Resolved — Learning Takeaway</p>
               <p className="mt-0.5">{activeEvent.learning_feedback}</p>
               <p className="mt-1 text-[10px] opacity-85">

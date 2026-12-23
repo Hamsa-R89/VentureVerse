@@ -55,11 +55,11 @@ def list_scenarios(
 )
 def get_scenario(
     slug: str,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db_session),
 ) -> ScenarioDetailResponse:
     """Return full details, initial conditions, departments, and missions for a scenario."""
-    return scenario_service.get_scenario_detail(db, slug)
+    return scenario_service.get_scenario_detail(db, slug, user=current_user)
 
 
 @router.get(
@@ -70,11 +70,11 @@ def get_scenario(
 )
 def get_scenario_departments(
     slug: str,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db_session),
 ) -> ScenarioDepartmentsResponse:
     """Return the five business departments and their operational/financial relationships."""
-    return scenario_service.get_scenario_departments(db, slug)
+    return scenario_service.get_scenario_departments(db, slug, user=current_user)
 
 
 @router.get(
@@ -87,7 +87,7 @@ def get_scenario_concepts(
     slug: str,
     category: str | None = Query(default=None, max_length=80),
     department_slug: str | None = Query(default=None, max_length=60),
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db_session),
 ) -> list[BusinessConceptResponse]:
     """Return business concepts for the scenario, optionally filtered by category or department."""
@@ -96,6 +96,7 @@ def get_scenario_concepts(
         slug,
         category=category,
         department_slug=department_slug,
+        user=current_user,
     )
 
 
@@ -107,8 +108,8 @@ def get_scenario_concepts(
 )
 def get_scenario_concept_graph(
     slug: str,
-    _current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db_session),
 ) -> ConceptGraphResponse:
     """Return all department and concept nodes plus directed dependency edges."""
-    return scenario_service.get_scenario_concept_graph(db, slug)
+    return scenario_service.get_scenario_concept_graph(db, slug, user=current_user)
